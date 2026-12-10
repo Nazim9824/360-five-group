@@ -7,7 +7,7 @@ This is the persistent development workspace for the existing 360 Five Group cor
 - **Pages (4, from the client Word file):** Home / About Us, Services (7 services as sections), Our Team, Contact Us.
 - **Header and footer:** one copy each in `public/index.html`, shared by every page.
 - **Backend:** none. The enquiry form, team portraits, Privacy Policy and Terms are pending. Do not add fake submission behaviour.
-- **Design:** black, white, charcoal and neutral gray. Original logo and assets unchanged.
+- **Design:** homepage, header and footer use a light palette (warm white, sand, sage, sky, slate-blue accent) with Inter Display (styles in the "Homepage redesign" block at the end of `styles.css`). Services, Our Team and Contact Us still use the earlier neutral styling. Original logo and assets unchanged.
 
 ## Where to edit (UI changes only)
 | Change | File |

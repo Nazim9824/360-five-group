@@ -124,3 +124,11 @@
 - Removed about 166 unused CSS rules left from deleted pages. Screenshots of every route at 1440, 768 and 390 px match the previous version pixel for pixel.
 - README rewritten with a where-to-edit guide and URL table.
 
+
+## 2026-12-10 — Homepage redesign (light palette, Inter Display)
+- Homepage re-laid out with a reference-inspired editorial style: centred hero with large display headline and wide illustration panel, About Us with highlighted promise card, Regional Presence cards with roadmap panel, Vision/Mission cards, Core Values cards.
+- Light refined palette (warm white, sand, sage, soft sky) with a muted slate-blue accent. No red accents, no black sections, no homepage animation.
+- Inter Display as primary font (loaded as Inter with optical size 32 from Google Fonts; "Inter Display" is used first if installed locally).
+- Shared header restyled to match; shared footer changed from black to light sand.
+- Homepage text is unchanged (verified word-for-word against the previous version). Services, Our Team and Contact Us pages not redesigned.
+- Checkpoint tag before editing: checkpoint/pre-home-redesign-2026-12-10 (local) / parent commit 8f91157.
