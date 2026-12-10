@@ -3,32 +3,47 @@
 This is the persistent development workspace for the existing 360 Five Group corporate website. It keeps the existing source, approved content, image assets, and all saved V1.0–V1.17 checkpoints together.
 
 ## Current status
-- **Website version:** V1.17 (Services layout repair after V1.16)
-- **Hosted preview:** private at https://five-360-group-preview.rightseahorse512.chatgpt.site (ChatGPT sign-in required)
-- **Technology:** static HTML, CSS, and vanilla JavaScript
-- **Pages:** 15 hash-routed pages: Home, About, Services, seven service details, Presence, Team, Contact, Privacy Policy, and Terms & Disclaimer
-- **Current functionality:** responsive navigation and service menu, hash routing, regional presence selector, email CTA, company website link
-- **Backend:** none is connected. The enquiry form/backend and team portraits are pending; the current approved contact flow is the email link. Do not represent pending items as implemented or add fake submission behavior.
-- **Design:** black, white, charcoal, and neutral gray; red visual styling is paused. The original logo and approved assets remain unchanged.
+- **Technology:** static HTML, CSS and vanilla JavaScript. No backend, no build step needed to edit.
+- **Pages (4, from the client Word file):** Home / About Us, Services (7 services as sections), Our Team, Contact Us.
+- **Header and footer:** one copy each in `public/index.html`, shared by every page.
+- **Backend:** none. The enquiry form, team portraits, Privacy Policy and Terms are pending. Do not add fake submission behaviour.
+- **Design:** black, white, charcoal and neutral gray. Original logo and assets unchanged.
+
+## Where to edit (UI changes only)
+| Change | File |
+| --- | --- |
+| Text, layout or markup of a page | `public/index.html`, inside `<template id="page-home">`, `page-services`, `page-team` or `page-contact` |
+| Header / menu / footer | `public/index.html` (top `<header>` and bottom `<footer>`) |
+| Colours, fonts, spacing | `public/styles.css` |
+| Images | `public/assets/` |
+| URLs, redirects, tab titles | `public/app.js`, the `ROUTES` table at the top (nothing else in app.js needs editing) |
+
+## URLs
+| URL | Shows |
+| --- | --- |
+| `#home` (or no hash) | Home / About Us |
+| `#about` | Home, scrolled to About Us |
+| `#services` | Services |
+| `#market-entry`, `#investment-advisory`, `#gateway-to-asean`, `#gateway-to-india`, `#compliance`, `#cfo-advisory`, `#management-consulting` | Services, scrolled to that service |
+| `#team` | Our Team |
+| `#contact` | Contact Us |
+| `#presence`, `#regional-presence` (old) | Redirect to Home, scrolled to Our Regional Presence |
+| `#privacy`, `#terms` (old) | Redirect to Home until those pages exist |
+| anything else | Redirect to Home |
+
+To add a page: add a `<template id="page-NAME">` in `index.html`, add `NAME: { page: 'NAME', title: '…' }` to `ROUTES`, and link to `#NAME`.
 
 ## Project structure
-- `public/` — editable website source
-- `content/` — approved content JSON and unchanged client source document
+- `public/` — the website (`index.html`, `styles.css`, `app.js`, `assets/`)
+- `content/` — approved content JSON and the unchanged client Word file
 - `assets/brand/` — original logo variants
-- `docs/references/` — supplied design-reference screenshots
-- `docs/` — sitemap, content questions, and QA notes
-- `versions/archives/` — V1.0–V1.6 recovery packages
-- `scripts/build-site.mjs` — copies the site source to the hosting output `dist/`
-- `.openai/hosting.json` — private Site identity and static hosting configuration
+- `docs/` — website plan, Word-to-site content map, design-reference screenshots
+- `versions/` — history notes for earlier V1.x checkpoints
+- `scripts/build-site.mjs` — copies `public/` to `dist/` for hosting
+- `.openai/hosting.json` — private preview hosting configuration
 
 ## Local validation
 Run `node scripts/build-site.mjs` to prepare `dist/`. Run `node --check public/app.js` to validate the client router. No npm install or backend service is required.
-
-## Review status
-- Static build, JavaScript syntax, route-target scan, and whitespace checks pass.
-- The private preview is owner-only and requires ChatGPT sign-in; V1.5 build and browser checks are recorded below.
-- Browser review at the available 681 px viewport confirmed the redesigned homepage, Services, Regional Presence, Contact, and Team layouts; the mobile menu/Services mega menu, country selector, contact CTA, and service route are working. Exact 1440px, 768px, 390px, and 360px screenshots remain unverified because the managed browser viewport cannot be resized in this session.
-- The managed browser does not provide a desktop-width viewport in this session, so desktop visual review remains unverified. Browser console errors were limited to extension metadata, not the website.
 
 ## Preview and publishing
 The private Sites preview uses one stable URL. Each approved implementation is committed in the Site source repository, packaged from `dist/`, saved as a recoverable Site version, and deployed to that same private preview. Production-domain release remains separate and requires explicit approval.

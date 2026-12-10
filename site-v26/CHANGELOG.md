@@ -116,3 +116,11 @@
 - Corrected the Services benefit-card structure so its icon and arrow share a full-width top row, followed by a full-width title and description. This fixes the collapsed description column caused by a three-column grid applied to only three direct children, one of which already contained both icon and arrow.
 - Kept the existing two-column desktop/tablet grid and single-column phone grid; service wording, order, destinations, icons, and other sections are unchanged.
 - Static build, JavaScript syntax, and whitespace checks passed. The managed browser could not reopen the local preview under its URL policy, so updated visual checks at 1440, 768, 390, and 360 px are not claimed.
+
+## 2026-12-10 — Simpler developer structure (no visual change)
+- Page content moved out of JavaScript strings into plain HTML `<template>` blocks in `public/index.html`; header and footer stay as one shared copy.
+- `public/app.js` is now routing only, driven by one `ROUTES` table: clear tab titles, section links, and redirects for removed pages (`#presence`, `#regional-presence`, `#privacy`, `#terms`); unknown hashes go to Home and the address bar is cleaned up.
+- Removed the duplicate pre-rendered Home markup from `<main>` and the office addresses hard-coded in JavaScript (now `data-address` on the Regional Presence buttons).
+- Removed about 166 unused CSS rules left from deleted pages. Screenshots of every route at 1440, 768 and 390 px match the previous version pixel for pixel.
+- README rewritten with a where-to-edit guide and URL table.
+
