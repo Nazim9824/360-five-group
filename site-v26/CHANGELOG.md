@@ -132,3 +132,7 @@
 - Shared header restyled to match; shared footer changed from black to light sand.
 - Homepage text is unchanged (verified word-for-word against the previous version). Services, Our Team and Contact Us pages not redesigned.
 - Checkpoint tag before editing: checkpoint/pre-home-redesign-2026-12-10 (local) / parent commit 8f91157.
+
+## 2026-12-10 — Services, Our Team, Contact Us restyled to match homepage
+- Same light palette, Inter Display and button style as the homepage; CSS only, no markup or text changes.
+- Light page title bands; services as heading-left / details-right rows; leadership bios with soft portrait panels; associate partners as a card grid; contact addresses as cards.
