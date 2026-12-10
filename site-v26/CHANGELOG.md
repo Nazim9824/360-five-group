@@ -136,3 +136,6 @@
 ## 2026-12-10 — Services, Our Team, Contact Us restyled to match homepage
 - Same light palette, Inter Display and button style as the homepage; CSS only, no markup or text changes.
 - Light page title bands; services as heading-left / details-right rows; leadership bios with soft portrait panels; associate partners as a card grid; contact addresses as cards.
+
+## 2026-12-10 — Footer back to black and white
+- Per DP, the shared footer returns to the black-and-white design (logo in white); only its font follows the new Inter Display system. Team photo boxes stay as placeholders.

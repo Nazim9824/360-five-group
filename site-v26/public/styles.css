@@ -637,21 +637,9 @@ main[data-page="home"] .hx-card h2 { margin-bottom:20px; font-size:clamp(28px, 2
 .hx-values-grid p { margin:0; color:var(--hx-text); font-size:17px; line-height:1.6; }
 .hx-values-grid strong { display:block; margin-bottom:8px; color:var(--hx-ink); font-size:clamp(22px, 1.9vw, 26px); font-weight:600; line-height:1.2; letter-spacing:-.02em; font-variation-settings:"opsz" 32; }
 
-/* Footer (shared): light sand, replaces the earlier black footer */
-.site-footer {
-  --footer-text:var(--hx-ink);
-  --footer-muted:var(--hx-text);
-  --footer-soft:var(--hx-muted);
-  --footer-rule:#dcd5ca;
-  color:var(--footer-text);
-  background:var(--hx-sand);
-  font-family:var(--font-display);
-}
-.site-footer a:focus-visible { outline-color:var(--hx-accent); }
-.footer-logo img { filter:none; }
-.footer-statement { font-weight:500; font-variation-settings:"opsz" 32; }
-.footer-statement span { color:var(--hx-accent); }
-.footer-col a:hover, .footer-legal-links a:hover { color:var(--hx-accent); }
+/* Footer (shared): stays black and white (DP, 2026-12-10); only the font matches the new system */
+.site-footer { font-family:var(--font-display); }
+.footer-statement { font-variation-settings:"opsz" 32; }
 
 @media (max-width:900px) {
   .hx-about-grid, .hx-section-head, .hx-roadmap, .hx-belief-grid { grid-template-columns:minmax(0,1fr); }
