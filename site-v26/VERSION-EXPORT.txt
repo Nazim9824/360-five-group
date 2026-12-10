@@ -1,0 +1,5 @@
+360 Five Group Site source export
+Site version: 26
+Source commit: 9ff079418f472bf9ba89c7372afadc289e5f7bce
+Source ref: detached checkout from the Site editor source repository
+Export contains the tracked files from the source commit above. Git history metadata is not included.
