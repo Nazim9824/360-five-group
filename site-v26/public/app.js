@@ -62,15 +62,17 @@ function closeMobileMenu() {
 function render() {
   const requestedKey = location.hash.slice(1) || 'home';
   const serviceTarget = serviceRoutes.has(requestedKey) && requestedKey !== 'services' ? requestedKey : null;
+  const aboutTarget = requestedKey === 'about';
   const key = serviceTarget ? 'services' : (Object.hasOwn(pages, requestedKey) ? requestedKey : 'home');
   main.dataset.page = key;
   main.innerHTML = pages[key];
   document.title = `360 Five Group | ${key.replaceAll('-', ' ')}`;
   updateCurrentNavigation(serviceTarget || key);
+  document.title = aboutTarget ? '360 Five Group | about us' : document.title;
   closeMobileMenu();
   serviceMenu.open = false;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const target = serviceTarget && main.querySelector(`#svc-${serviceTarget}`);
+  const target = serviceTarget ? main.querySelector(`#svc-${serviceTarget}`) : aboutTarget ? main.querySelector('.company-story') : null;
   if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
   else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   bindCountrySelector();
@@ -103,5 +105,6 @@ document.querySelector('.skip').addEventListener('click', (event) => {
   main.focus({ preventScroll: true });
   main.scrollIntoView();
 });
+document.querySelectorAll('[data-year]').forEach((node) => { node.textContent = String(new Date().getFullYear()); });
 window.addEventListener('hashchange', render);
 render();
