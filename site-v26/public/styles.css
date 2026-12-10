@@ -580,8 +580,7 @@ main[data-page="home"] .leader-two { margin-top:0; }
 .audience-panel:not(.enterprise):not(.growth) .panel-arrow { border-color:var(--line); color:var(--ink); }
 
 /* The page-level address grid owns the details when it is present. */
-body:has(main[data-page="presence"],main[data-page="contact"]) .footer-office-details { display:none; }
-body:has(main[data-page="presence"],main[data-page="contact"]) .footer .links { margin-top:0; }
+body:has(main[data-page="contact"]) .footer { display:none; }
 .home-facts-grid .fact-experience { font-size:var(--type-h2); }
 
 /* Homepage hero only. Preserve the existing section's vertical rhythm. */
