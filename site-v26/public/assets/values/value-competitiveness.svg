@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Competitiveness: three ascending blocks, brighter as they rise (growth and performance) -->
+  <rect x="0" y="50" width="32" height="50" fill="#D71920"/>
+  <rect x="34" y="25" width="32" height="75" fill="#EF5B62"/>
+  <rect x="68" y="0" width="32" height="100" fill="#FFB7BB"/>
+</svg>

@@ -82,7 +82,7 @@ function observeSections() {
 function closeMobileMenu() {
   nav.classList.remove('open');
   toggle.setAttribute('aria-expanded', 'false');
-  toggle.textContent = 'Menu';
+  toggle.setAttribute('aria-label', 'Open menu');
 }
 
 function resolveRoute() {
@@ -121,7 +121,7 @@ function render() {
 toggle.addEventListener('click', () => {
   const open = nav.classList.toggle('open');
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.textContent = open ? 'Close' : 'Menu';
+  toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
@@ -143,6 +143,11 @@ document.querySelector('.skip').addEventListener('click', (event) => {
   closeMobileMenu();
   main.focus({ preventScroll: true });
   main.scrollIntoView();
+});
+// Footer back-to-top: jump straight to the top (no smooth scroll) and move focus to the header logo.
+document.querySelector('[data-back-to-top]')?.addEventListener('click', () => {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  document.querySelector('.site-header .logo')?.focus({ preventScroll: true });
 });
 document.querySelectorAll('[data-year]').forEach((node) => { node.textContent = String(new Date().getFullYear()); });
 window.addEventListener('hashchange', render);
