@@ -1,0 +1,13 @@
+{
+  "name": "services-3d-graphics",
+  "private": true,
+  "description": "Renders the seven homepage Services card graphics (public/assets/services-3d/). Not part of the website itself.",
+  "scripts": {
+    "render": "node render.cjs",
+    "export": "python3 export.py"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0",
+    "three": "0.170.0"
+  }
+}

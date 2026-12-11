@@ -139,3 +139,26 @@
 
 ## 2026-12-10 — Footer back to black and white
 - Per DP, the shared footer returns to the black-and-white design (logo in white); only its font follows the new Inter Display system. Team photo boxes stay as placeholders.
+
+
+## 2026-12-11 — Modern UI redesign and client content compliance (`70f116c`)
+- Hero with the red curves photo and white text; "GROUP" removed next to the logo; three-dot menu button on phones.
+- Regional Presence and Core Values redesigned (black band with SVG motifs); black footer logo.
+- Wording checked against the client Word file: footer tagline removed, footer description and "CFO & Financial Advisory Services" made exact, Quick Links and Current Presence corrected, Core Values headings keep their colons. Report: `docs/content-compliance-report.md`.
+
+## 2026-12-11 — Services mega menu image cards, full-width footer (`060acf9`)
+- The Services mega menu shows the seven services as equal cards: 4 columns on desktop, 2 on tablet, a compact list on phones. Keyboard, focus and Escape behaviour kept.
+- Card photos are not added yet: the cards show a dark fallback, and the photo rules are commented out in `styles.css`.
+- Footer is full width with square corners.
+
+## 2026-12-11 — Services page header banner (`a9d503d`)
+- Red banner image behind the Services page title with white text and a soft shade for readability; the short accent line above the title removed.
+
+## 2026-12-11 — Homepage Services cards with 3D graphics (`6fa5ac8`)
+- New homepage Services section after About Us: seven cards with the exact Word titles, each linking to its section on the Services page.
+- Original red 3D graphics (transparent WebP, 12–28 KB each) in `public/assets/services-3d/`.
+- 4 columns on desktop, 2 on tablet, 1 on phones; checked at 1440, 1024, 768, 390 and 360 px.
+
+## 2026-12-11 — Developer handoff
+- Added `docs/HANDOFF.md`, `docs/content-compliance-report.md` and the 3D graphics source in `tools/services-3d/`; README brought up to date.
+- `.preview/` and the 3D render output are ignored by Git.

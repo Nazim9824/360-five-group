@@ -3,7 +3,7 @@
 Private client website project. Singapore-based cross-border business consulting and corporate services across ASEAN and India.
 
 ## Project status
-Planning and design foundation. No production website, backend or deployment yet.
+The website source is in `site-v26/` on the branch `work/v26-design`. Start with `site-v26/docs/HANDOFF.md`. No backend or production deployment yet.
 
 ## Design direction
 Original red, black and white corporate identity; Vistra is a reference for information architecture, not a design to copy. Editable Figma design and responsive website source are separate deliverables.
