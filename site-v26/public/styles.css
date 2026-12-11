@@ -417,8 +417,8 @@ main[data-page="home"] .hero-visual > svg {
   --footer-text:#111111;
   --footer-muted:#666666;
   --footer-border:#e5e5e5;
-  --footer-radius:12px;
-  --footer-margin:clamp(10px, 1.7vw, 24px);
+  --footer-radius:0px;
+  --footer-margin:0px;
   --footer-pad-x:max(20px, calc(var(--gutter) - var(--footer-margin)));
   --footer-pad-y:clamp(32px, 4.2vw, 64px);
   --footer-split:minmax(0, 48fr) minmax(0, 52fr);
@@ -585,6 +585,81 @@ main[data-page="home"] .hero-visual > svg {
 .mobile[aria-expanded="true"] .mobile-icon-open { display:none; }
 .mobile[aria-expanded="true"] .mobile-icon-close { display:block; }
 @media (hover:hover) { .site-header .mobile:hover { background:#f0f0f0; } }
+
+/* ==========================================================================
+   Services mega menu: seven photo cards (4 + 3) aligned to the content container.
+   PHOTOS: one file per service in assets/services/. To change a photo, replace
+   the file with one of the same name, or edit its path below. Layout is unaffected.
+   If a photo is missing, the card falls back to a dark grey background.
+   ========================================================================== */
+/* Photos are being added; until then the cards show the dark fallback colour.
+.mega-card[data-service="market-entry"]          { --mega-photo:url("assets/services/market-entry.webp"); }
+.mega-card[data-service="investment-advisory"]   { --mega-photo:url("assets/services/investment-advisory.webp"); }
+.mega-card[data-service="gateway-to-asean"]      { --mega-photo:url("assets/services/gateway-to-asean.webp"); }
+.mega-card[data-service="gateway-to-india"]      { --mega-photo:url("assets/services/gateway-to-india.webp"); }
+.mega-card[data-service="compliance"]            { --mega-photo:url("assets/services/compliance.webp"); }
+.mega-card[data-service="cfo-advisory"]          { --mega-photo:url("assets/services/cfo-advisory.webp"); }
+.mega-card[data-service="management-consulting"] { --mega-photo:url("assets/services/management-consulting.webp"); }
+*/
+
+.site-header .mega {
+  left:0;
+  right:0;
+  width:auto;
+  transform:none;
+  display:block;
+  max-height:calc(100dvh - 96px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:16px;
+  border:1px solid #e5e5e5;
+  border-radius:12px;
+  background:#ffffff;
+  box-shadow:0 12px 32px rgba(17,17,17,.08);
+}
+.site-header .mega-intro { display:none; }
+.mega-cards { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; }
+.mega-card {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:12px;
+  aspect-ratio:16 / 10;
+  min-width:0;
+  padding:16px;
+  overflow:hidden;
+  border-radius:6px;
+  color:#ffffff;
+  background:#2a2a2a var(--mega-photo, none) center / cover no-repeat;
+  font-family:var(--font-display);
+}
+/* Subtle dark overlay, a little stronger at the top where the name sits */
+.mega-card::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(0,0,0,.58) 0%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.42) 100%); }
+@media (hover:hover) { .mega-card:hover::before { background:linear-gradient(180deg, rgba(0,0,0,.66) 0%, rgba(0,0,0,.38) 55%, rgba(0,0,0,.52) 100%); } }
+.mega-card-name { max-width:24ch; font-size:18px; font-weight:500; line-height:1.25; letter-spacing:-.01em; overflow-wrap:break-word; text-wrap:balance; }
+.mega-card-arrow { align-self:flex-end; flex:none; width:20px; height:20px; }
+.mega-card-arrow svg { display:block; width:100%; height:100%; fill:none; stroke:#ffffff; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.site-header .mega .mega-card:focus-visible { outline:2px solid #111111; outline-offset:2px; box-shadow:none; }
+
+/* Tablet: two columns; the panel scrolls inside itself if taller than the screen */
+@media (min-width:761px) and (max-width:1023px) {
+  .mega-cards { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phone: keep the existing in-menu structure (intro, then the services list) as compact text rows, no photos */
+@media (max-width:760px) {
+  .site-header .mega { max-height:none; overflow:visible; margin-top:4px; padding:7px; border:0; border-radius:13px; box-shadow:none; background:var(--mist); }
+  .site-header .mega-intro { display:flex; }
+  .mega-cards { grid-template-columns:minmax(0, 1fr); gap:1px; padding-top:5px; }
+  .mega-card { flex-direction:row; align-items:center; aspect-ratio:auto; min-height:48px; padding:10px 12px; border-radius:9px; color:var(--hx-ink); background:transparent; }
+  .mega-card::before { display:none; }
+  .mega-card-name { max-width:none; font-size:var(--type-support); font-weight:500; line-height:1.35; }
+  .mega-card-arrow { align-self:center; width:14px; height:14px; color:#777777; }
+  .mega-card-arrow svg { stroke:currentColor; }
+  @media (hover:hover) { .mega-card:hover { background:#ffffff; } }
+}
 
 /* Homepage base */
 main[data-page="home"] { background:var(--hx-bg); color:var(--hx-ink); font-family:var(--font-display); }
