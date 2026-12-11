@@ -818,6 +818,26 @@ main:not([data-page="home"]) .page-hero .accent { width:40px; height:3px; margin
 main:not([data-page="home"]) .page-hero h1 { max-width:20ch; margin:0 0 28px; font-size:clamp(38px, 5vw, 72px); font-weight:600; line-height:1.04; letter-spacing:-.04em; text-wrap:balance; }
 main:not([data-page="home"]) .page-hero p { max-width:62ch; margin:0 0 16px; color:var(--hx-text); font-size:clamp(17px, 1.3vw, 19px); line-height:1.65; }
 main:not([data-page="home"]) .page-hero p:last-child { margin-bottom:0; }
+/* Services page header: red banner image (assets/banners/services-banner.webp) with white text */
+main[data-page="services"] .page-hero {
+  color:#ffffff;
+  /* A soft deep-red shade on the text side keeps white text readable on the brightest reds */
+  background:
+    linear-gradient(90deg, rgba(70,6,0,.42) 0%, rgba(70,6,0,.30) 45%, rgba(70,6,0,.06) 80%, rgba(70,6,0,0) 100%),
+    #d8331f url("assets/banners/services-banner.webp") center / cover no-repeat;
+  border-bottom:0;
+}
+main[data-page="services"] .page-hero h1,
+main[data-page="services"] .page-hero p { color:#ffffff; }
+/* Narrow screens: text spans the whole width, so the shade is even across the banner */
+@media (max-width:900px) {
+  main[data-page="services"] .page-hero {
+    background:
+      linear-gradient(rgba(70,6,0,.36), rgba(70,6,0,.36)),
+      #d8331f url("assets/banners/services-banner.webp") center / cover no-repeat;
+  }
+}
+main[data-page="services"] .page-hero .accent { display:none; }
 
 /* Services: heading left, detail right */
 .service-full > .wrap { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px, 6vw, 96px); align-items:start; }
