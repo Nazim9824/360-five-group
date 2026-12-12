@@ -1,0 +1,111 @@
+import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { HOME_ABOUT } from "../../src/content/home";
+import { watchPage } from "./helpers";
+import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
+
+/*
+ * Homepage About Us (Phase 06B), compared with the approved static section
+ * (<section class="hx-section hx-about" id="about">). Both sites use the same element structure,
+ * so one selector finds the element on each. Compared: computed styles (type, colours, spacing,
+ * grid columns, card padding, corners and colour) and each element's position and size on the page,
+ * plus the number of text lines in every paragraph.
+ */
+const S = "#about";
+const PARTS: Part[] = [
+  { name: "section", sel: S },
+  { name: "grid", sel: `${S} > div` },
+  { name: "text column", sel: `${S} > div > div` },
+  { name: "title", sel: `${S} h2` },
+  { name: "paragraph 1", sel: `${S} > div > div > p:nth-of-type(1)` },
+  { name: "paragraph 2", sel: `${S} > div > div > p:nth-of-type(2)` },
+  { name: "promise card", sel: `${S} aside` },
+  { name: "promise", sel: `${S} aside > p` },
+];
+const TEXTS = PARTS.filter((p) => ["title", "paragraph 1", "paragraph 2", "promise"].includes(p.name));
+
+const lines = (page: Page, sel: string) =>
+  page.locator(sel).evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  });
+
+async function compare(staticPage: Page, nextPage: Page, label: string) {
+  const out = differences(await measure(staticPage, PARTS), await measure(nextPage, PARTS), label);
+  for (const { name, sel } of TEXTS) {
+    const a = await lines(staticPage, sel);
+    const b = await lines(nextPage, sel);
+    if (a !== b) out.push(`${label} · ${name}: ${a} lines on the static site vs ${b} migrated`);
+  }
+  return out;
+}
+
+test.describe("homepage About Us matches the approved static site", () => {
+  test("computed styles, positions, sizes and line breaks", async ({ page, browser }) => {
+    const staticPage = await browser.newPage({ viewport: page.viewportSize() });
+    await openStatic(staticPage, "home");
+    await openNext(page, "home");
+    const mismatches = await compare(staticPage, page, `${page.viewportSize()!.width}px`);
+    await staticPage.close();
+    expect(mismatches).toEqual([]);
+  });
+
+  test("just below, at and above each breakpoint", async ({ page, browser }, info) => {
+    test.skip(info.project.name !== "chromium-1440", "the widths are set by this test; once is enough");
+    test.setTimeout(180_000);
+    const staticPage = await browser.newPage();
+    await openStatic(staticPage, "home");
+    await openNext(page, "home");
+    const mismatches: string[] = [];
+    // Page gutters change at 1080, 760, 430 and 370; the columns stack at 900; text gets smaller at 760.
+    const widths = [1920, 1081, 1080, 1079, 901, 900, 899, 761, 760, 759, 431, 430, 429, 371, 370, 369, 320];
+    for (const width of widths) {
+      await staticPage.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: 900 });
+      mismatches.push(...(await compare(staticPage, page, `${width}px`)));
+    }
+    await staticPage.close();
+    expect(mismatches).toEqual([]);
+  });
+});
+
+test.describe("homepage About Us: content, links and accessibility", () => {
+  test("approved text in the same elements; the promise card is a side note (aside)", async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto("/");
+    const about = page.locator(S);
+    await expect(about.locator("h2")).toHaveText(HOME_ABOUT.title);
+    const paragraphs = about.locator("div > div > p");
+    await expect(paragraphs).toHaveCount(HOME_ABOUT.paragraphs.length);
+    for (const [i, p] of HOME_ABOUT.paragraphs.entries()) {
+      await expect(paragraphs.nth(i)).toHaveText(p.text);
+      await expect(paragraphs.nth(i)).toHaveAttribute("data-source", String(p.source));
+    }
+    await expect(about.locator("aside > p")).toHaveText(HOME_ABOUT.promise.text);
+    await expect(about.locator("aside > p")).toHaveAttribute("data-source", String(HOME_ABOUT.promise.source));
+    // Section order: Hero, then About Us.
+    expect(await page.locator("main > section").nth(1).getAttribute("id")).toBe("about");
+    expect(problems).toEqual([]);
+  });
+
+  test("old and footer links to About Us land on this section", async ({ page }) => {
+    await page.goto("/team/");
+    await page.locator('footer a[href="/#about"]').click();
+    await page.waitForURL((u) => u.pathname === "/" && u.hash === "#about");
+    await expect(page.locator(`${S} h2`)).toBeInViewport();
+    await page.goto("/#about");
+    await expect(page.locator(`${S} h2`)).toBeInViewport();
+  });
+
+  test("no accessibility violations in the section, and nothing overflows sideways", async ({ page }) => {
+    await page.goto("/");
+    const results = await new AxeBuilder({ page })
+      .include(S)
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
+      .analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});

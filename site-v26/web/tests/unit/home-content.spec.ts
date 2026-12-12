@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { HOME_HERO } from "../../src/content/home";
+import { HOME_ABOUT, HOME_HERO } from "../../src/content/home";
 
 /* Homepage text must be the approved static site's, character for character, in the same element. */
 const INDEX = readFileSync(path.resolve(__dirname, "../../../public/index.html"), "utf8");
@@ -22,4 +22,16 @@ test("hero: label, title, introduction and buttons match the static hero exactly
     variant: m[1] === "primary" ? "light" : "outline-light",
   }));
   expect(buttons).toEqual(HOME_HERO.actions.map((a) => ({ label: a.label, href: a.href, variant: a.variant })));
+});
+
+test("About Us: title, paragraphs and promise match the static section exactly", () => {
+  const start = home.indexOf('<section class="hx-section hx-about" id="about">');
+  expect(start).toBeGreaterThan(-1);
+  const about = home.slice(start, home.indexOf("</section>", start));
+  expect(about).toContain(`<h2>${HOME_ABOUT.title}</h2>`);
+  const paragraphs = [...about.matchAll(/<p data-source="(\d+)">([^<]+)<\/p>/g)].map((m) => ({ source: Number(m[1]), text: m[2] }));
+  expect(paragraphs).toEqual(HOME_ABOUT.paragraphs.map((p) => ({ source: p.source, text: p.text })));
+  expect(about).toContain(`<aside class="hx-about-card">`);
+  expect(about).toContain(`<p data-source="${HOME_ABOUT.promise.source}" class="hx-promise">${HOME_ABOUT.promise.text}</p>`);
+  expect(HOME_ABOUT.id).toBe("about");
 });

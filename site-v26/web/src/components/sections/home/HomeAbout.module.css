@@ -1,0 +1,5 @@
+/* About Us styles no design-system component covers, copied unchanged from site-v26/public/styles.css
+   (lines 752–754): title spacing and the paragraph measure and spacing. */
+.title { margin:0 0 28px; }
+.copy p { max-width:62ch; margin:0 0 18px; }
+.copy p:last-child { margin-bottom:0; }

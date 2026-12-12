@@ -18,3 +18,14 @@ export const HOME_HERO = {
     { label: "Contact Us", href: "/contact/", variant: "outline-light" },
   ],
 } as const;
+
+/** About Us (static: <section class="hx-section hx-about" id="about">). The title has no Word number on the static site. */
+export const HOME_ABOUT = {
+  id: "about",
+  title: "About Us",
+  paragraphs: [
+    { source: 4, text: "With an established presence in Singapore, Cambodia and India, we help international investors, multinational companies, SMEs and entrepreneurs navigate new markets, establish businesses, explore investment opportunities and manage their regional operations." },
+    { source: 5, text: "We bring together experienced professionals, local market knowledge and an integrated network of business advisors to make cross-border business expansion simpler, more efficient and accessible." },
+  ],
+  promise: { source: 6, text: "From market entry to business expansion, we are your partner in navigating opportunities across borders." },
+} as const;
