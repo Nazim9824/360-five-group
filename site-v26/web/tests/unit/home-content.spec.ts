@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { HOME_ABOUT, HOME_HERO, HOME_PRESENCE, HOME_SERVICES } from "../../src/content/home";
+import { HOME_ABOUT, HOME_BELIEF, HOME_HERO, HOME_PRESENCE, HOME_SERVICES, HOME_VALUES } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
 
 /* Homepage text must be the approved static site's, character for character, in the same element. */
@@ -68,4 +68,35 @@ test("Regional Presence and Roadmap: title, introduction, three cards with exact
   const chips = section.slice(section.indexOf(`<ul class="hx-chips" aria-label="${HOME_PRESENCE.roadmap.label}">`));
   expect([...chips.slice(0, chips.indexOf("</ul>")).matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1])).toEqual([...HOME_PRESENCE.roadmap.countries]);
   expect(section).toContain(`<p data-source="${HOME_PRESENCE.roadmap.text.source}">${HOME_PRESENCE.roadmap.text.text}</p>`);
+});
+
+test("Vision and Mission: titles and texts match the static section exactly", () => {
+  const start = home.indexOf('<section class="hx-section hx-belief">');
+  expect(start).toBeGreaterThan(-1);
+  const section = home.slice(start, home.indexOf("</section>", start));
+  const [vision, mission] = HOME_BELIEF.cards;
+  expect(section).toContain(
+    `<article class="hx-card hx-card-vision">\n      <h2>${vision.title}</h2>\n      <p class="section-statement" data-source="${vision.text.source}">${vision.text.text}</p>\n    </article>`,
+  );
+  expect(section).toContain(
+    `<article class="hx-card hx-card-mission">\n      <h2>${mission.title}</h2>\n      <p data-source="${mission.text.source}">${mission.text.text}</p>\n    </article>`,
+  );
+  expect(section.match(/<article/g)?.length).toBe(2);
+  expect([vision.tone, mission.tone]).toEqual(["sky", "sage"]);
+});
+
+test("Core Values: title and the three values (illustrations, titles, texts, order) match the static section exactly", () => {
+  const start = home.indexOf('<section class="hx-section hx-values">');
+  expect(start).toBeGreaterThan(-1);
+  const section = home.slice(start, home.indexOf("</section>", start));
+  expect(section).toContain(`<h2 data-source="${HOME_VALUES.title.source}">${HOME_VALUES.title.text}</h2>`);
+  const values = [
+    ...section.matchAll(/<article class="hx-value" data-source="(\d+)"><img class="hx-value-motif" src="([^"]+)" alt="" width="100" height="100"\/><h3>([^<]+)<\/h3><p>([^<]+)<\/p><\/article>/g),
+  ].map((m) => ({ source: Number(m[1]), motif: `/${m[2]}`, title: m[3], text: m[4] }));
+  expect(values).toEqual(HOME_VALUES.values.map((v) => ({ ...v })));
+});
+
+test("the homepage has the six approved sections in the static order", () => {
+  const order = [...home.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]);
+  expect(order).toEqual(["hx-hero", "hx-section hx-about", "hx-section hx-services", "hx-section hx-presence", "hx-section hx-belief", "hx-section hx-values"]);
 });

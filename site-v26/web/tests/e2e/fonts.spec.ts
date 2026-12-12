@@ -12,7 +12,8 @@ test.describe("Inter Display web font", () => {
       await page.evaluate(() => document.fonts.ready);
       const fonts = [
         ...(await renderedFonts(page, "h1")),
-        ...(await renderedFonts(page, ".fdn-notice")),
+        // Body text: the homepage is fully migrated (its About Us paragraph); the other pages still show the placeholder notice.
+        ...(await renderedFonts(page, route.path === "/" ? "#about p" : ".fdn-notice")),
         ...(await renderedFonts(page, 'nav[aria-label="Main navigation"] a')),
         // The main navigation is hidden on phones until opened; the footer link is always shown.
         ...(await renderedFonts(page, "body > footer a")),

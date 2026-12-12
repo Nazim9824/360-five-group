@@ -1,0 +1,152 @@
+import { expect, test, type Page } from "@playwright/test";
+import { watchPage } from "./helpers";
+import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
+
+/*
+ * The complete homepage (Phase 06E): all six approved sections, compared as a whole with the approved
+ * static homepage. Each section is compared in detail by its own spec (home-hero, home-about,
+ * home-services, home-presence, home-belief-values); this one checks the page together: section order,
+ * every section's position, size and background, the page height, all shown text, every picture,
+ * the keyboard order, and moving between sections within the page.
+ */
+const SECTION_COUNT = 6;
+const section = (n: number) => `main[data-page="home"] > section:nth-of-type(${n})`;
+const PARTS: Part[] = [
+  { name: "main", sel: 'main[data-page="home"]' },
+  ...Array.from({ length: SECTION_COUNT }, (_, i) => ({ name: `section ${i + 1}`, sel: section(i + 1) })),
+  { name: "footer", sel: "body footer" },
+];
+const BOX = ["box x", "box y", "box width", "box height", "background-color", "background-image", "padding-top", "padding-bottom", "color"];
+
+async function pageShape(page: Page) {
+  const all = await measure(page, PARTS);
+  const keep = Object.fromEntries(Object.entries(all).map(([k, row]) => [k, Object.fromEntries(Object.entries(row).filter(([p]) => BOX.includes(p) || p === "element"))]));
+  keep.document = { "page height": String(await page.evaluate(() => document.documentElement.scrollHeight)) };
+  return keep;
+}
+
+/** Shown text of the page content, section by section. */
+const sectionTexts = (page: Page) =>
+  page.locator('main[data-page="home"] > section').evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, " ").trim()));
+
+/** Loads every picture on the page (some load only when scrolled to), then lists them. */
+async function pictures(page: Page) {
+  return page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll<HTMLImageElement>('main[data-page="home"] img')];
+    for (const img of imgs) img.loading = "eager";
+    await Promise.all(imgs.map((i) => i.decode().catch(() => undefined)));
+    return imgs.map((i) => ({ file: new URL(i.currentSrc || i.src).pathname.replace(/^\//, ""), alt: i.alt, shown: i.naturalWidth > 0 }));
+  });
+}
+
+/** Everything in the page content that Tab reaches, in order (tag and text). */
+const tabOrder = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('main[data-page="home"] a[href], main[data-page="home"] button, main[data-page="home"] summary, main[data-page="home"] [tabindex]:not([tabindex="-1"])')]
+      .filter((e) => e.getClientRects().length > 0)
+      .map((e) => `${e.tagName} ${e.innerText.replace(/\s+/g, " ").trim()}`),
+  );
+
+test.describe("complete homepage matches the approved static homepage", () => {
+  test("six sections in order; positions, sizes, backgrounds and page height", async ({ page, browser }) => {
+    const staticPage = await browser.newPage({ viewport: page.viewportSize() });
+    await openStatic(staticPage, "home");
+    await openNext(page, "home");
+    await expect(page.locator('main[data-page="home"] > section')).toHaveCount(SECTION_COUNT);
+    await expect(staticPage.locator('main[data-page="home"] > section')).toHaveCount(SECTION_COUNT);
+    await expect(page.locator('main[data-page="home"] > :not(section)')).toHaveCount(0); // no placeholders left
+    const mismatches = differences(await pageShape(staticPage), await pageShape(page), `${page.viewportSize()!.width}px`);
+    await staticPage.close();
+    expect(mismatches).toEqual([]);
+  });
+
+  test("page layout just below, at and above every breakpoint", async ({ page, browser }, info) => {
+    test.skip(info.project.name !== "chromium-1440", "the widths are set by this test; once is enough");
+    test.setTimeout(180_000);
+    const staticPage = await browser.newPage();
+    await openStatic(staticPage, "home");
+    await openNext(page, "home");
+    const mismatches: string[] = [];
+    const widths = [1920, 1440, 1081, 1080, 1079, 1024, 1023, 901, 900, 899, 768, 761, 760, 759, 431, 430, 429, 390, 371, 370, 369, 360, 320];
+    for (const width of widths) {
+      await staticPage.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: 900 });
+      mismatches.push(...differences(await pageShape(staticPage), await pageShape(page), `${width}px`));
+    }
+    await staticPage.close();
+    expect(mismatches).toEqual([]);
+  });
+
+  test("all shown text, every picture and the keyboard order are the same", async ({ page, browser }) => {
+    const staticPage = await browser.newPage({ viewport: page.viewportSize() });
+    await openStatic(staticPage, "home");
+    await openNext(page, "home");
+    expect(await sectionTexts(page)).toEqual(await sectionTexts(staticPage));
+    const mine = await pictures(page);
+    const theirs = await pictures(staticPage);
+    expect(mine.map(({ file, alt }) => ({ file, alt }))).toEqual(theirs.map(({ file, alt }) => ({ file, alt })));
+    expect(mine.every((p) => p.shown), JSON.stringify(mine)).toBe(true);
+    expect(await tabOrder(page)).toEqual(await tabOrder(staticPage));
+    await staticPage.close();
+  });
+});
+
+test.describe("complete homepage behaves correctly", () => {
+  test("no errors while the page starts and is scrolled to the end; no horizontal overflow", async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    });
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect(problems).toEqual([]); // includes React hydration errors, which are logged to the console
+  });
+
+  test("moving between sections within the page: footer link and old links", async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const inView = (sel: string) =>
+      expect
+        .poll(() => page.evaluate((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }, sel), { timeout: 15_000 })
+        .toBe(true);
+    // The footer's About Us link, followed from the homepage itself.
+    await page.locator('footer a[href="/#about"]').click();
+    await page.waitForURL((u) => u.pathname === "/" && u.hash === "#about");
+    await inView("#about");
+    // Old static-site links typed or followed while already on the homepage.
+    for (const [old, target] of [["#presence", "#regional-stage"], ["#regional-presence", "#regional-stage"], ["#about", "#about"]] as const) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate((h) => { window.location.hash = h; }, old);
+      await page.waitForURL((u) => u.pathname === "/" && u.hash === target);
+      await inView(target);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test("keyboard: every link and button in the content shows a visible focus ring", async ({ page }) => {
+    await openNext(page, "home");
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Shift");
+    const targets = page.locator('main[data-page="home"] a[href], main[data-page="home"] button');
+    const count = await targets.count();
+    expect(count).toBeGreaterThan(10);
+    const missing: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const t = targets.nth(i);
+      if (!(await t.isVisible())) continue;
+      await t.focus();
+      const ring = await t.evaluate((e) => {
+        const cs = getComputedStyle(e);
+        return e.matches(":focus-visible") && (cs.outlineStyle !== "none" && cs.outlineWidth !== "0px" || cs.boxShadow !== "none");
+      });
+      if (!ring) missing.push(await t.innerText());
+    }
+    expect(missing).toEqual([]);
+  });
+});

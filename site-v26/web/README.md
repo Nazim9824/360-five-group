@@ -2,14 +2,15 @@
 
 This folder is the Next.js version of the 360 Five Group website (branch `work/nextjs-migration`).
 
-**Status:** technical foundation + reusable design system + shared header, navigation and footer + homepage Hero, About Us, Services and Regional Presence.
+**Status:** technical foundation + reusable design system + shared header, navigation and footer + the complete homepage (Hero, About Us, Services, Regional Presence, Vision and Mission, Core Values).
 - The **shared header** (logo, main navigation, Services mega menu, phone menu), **footer** and **back-to-top** button are migrated: same look, text, links and behaviour as the approved static site, checked automatically against it (`tests/e2e/shared-chrome.spec.ts`).
 - The **homepage Hero** (company label, heading, introduction, Services and Contact Us buttons, red-curves background) is migrated, checked automatically against the static site (`tests/e2e/home-hero.spec.ts`).
 - The **homepage About Us** section (title, two paragraphs, promise statement in its side card) is migrated, checked the same way (`tests/e2e/home-about.spec.ts`).
 - The **homepage Services** section (title and the seven service cards with their original 3D illustrations) is migrated, checked the same way (`tests/e2e/home-services.spec.ts`). The separate Services page is not migrated yet.
 - The **homepage Regional Presence** section (title, introduction, the three country cards with their address panel, and Our Expansion Roadmap) is migrated, checked the same way (`tests/e2e/home-presence.spec.ts`). Only the country cards and address panel run in the browser (`CountrySelector`, a small client component); the rest is plain HTML from the build.
-- The rest of the page content (the other homepage sections, and the Services, Our Team and Contact pages) is still a plain **technical placeholder**. It is not a design.
-- The design system (tokens and components, copied from the approved site) is ready: see [`docs/design-system.md`](docs/design-system.md). The homepage Hero, About Us, Services and Regional Presence are built from it.
+- The **homepage Vision and Mission** cards and **Our Core Values** band (with the three original illustrations) are migrated, checked the same way (`tests/e2e/home-belief-values.spec.ts`). The homepage is now complete: all six sections in the approved order, checked as a whole by `tests/e2e/home-page.spec.ts`.
+- The Services, Our Team and Contact pages are still a plain **technical placeholder**. It is not a design.
+- The design system (tokens and components, copied from the approved site) is ready: see [`docs/design-system.md`](docs/design-system.md). The whole homepage is built from it.
 - The approved website is still the static site in `../public/`. It stays unchanged, for visual comparison and rollback.
 - The permanent static fallback is branch `work/v26-design` (baseline `5e550cfe8c773763bd95a5c60ddb2936edb0b8a1`).
 
@@ -165,7 +166,7 @@ site-v26/
     │   ├── components/
     │   │   ├── layout/     ← SiteHeader + MainNav (Services menu, phone menu), SiteFooter +
     │   │   │                 BackToTop, SkipLink (all migrated); Container, Section, Grid
-    │   │   ├── sections/   ← page sections: home/HomeHero, home/HomeAbout, home/HomeServices, home/HomePresence + CountrySelector (migrated); the rest later
+    │   │   ├── sections/   ← page sections: home/HomeHero, home/HomeAbout, home/HomeServices, home/HomePresence + CountrySelector, home/HomeBelief, home/HomeValues (migrated); the other pages later
     │   │   ├── ui/         ← design-system components: Heading, Text, Eyebrow, Button,
     │   │   │                 ButtonGroup, CtaPanel, Card, ServiceCard, PresenceCard, InfoPanel,
     │   │   │                 ChipList, NumberedList, InlineLink, icons; CurrentYear
@@ -223,7 +224,9 @@ npm run verify
 | `tests/e2e/home-about.spec.ts` | Homepage About Us: the same computed styles and the same position and size (to 0.5 px) as the static site for the section, grid, text column, title, both paragraphs, promise card and promise, and the same number of text lines, at each test width and at 1 px below, at and above every breakpoint that affects it (370, 430, 760, 900, 1080). Approved text and Word numbers, side card as `<aside>`, section order, footer and old `/#about` links land on it, axe, no overflow |
 | `tests/e2e/home-services.spec.ts` | Homepage Services: the same computed styles and the same position and size (to 0.5 px) as the static site for the section, title, grid and every part of all seven cards (item, card, name row, name, arrow, illustration), and the same name line breaks, at each test width and at 1 px below, at and above every breakpoint that affects it (370, 380, 430, 760, 1023/1024, 1080, 1199/1200). Hover and keyboard-focus states; Tab order; approved names, order and links, each card opening its service; illustrations byte-identical to the originals, fully loaded, not stretched; axe; nothing clipped; no overflow |
 | `tests/e2e/home-presence.spec.ts` | Homepage Regional Presence and Roadmap: the same computed styles, position and size (to 0.5 px) and text lines as the static site for every part, with nothing selected and after selecting each country, at each test width and at 1 px below, at and above every breakpoint that affects it (370, 430, 760, 900, 1080). Hover and keyboard-focus states; selection by mouse, Enter and Space; the one address panel shows the selected address with its line breaks; Tab order; server HTML starts unselected and no errors while the page starts (hydration); old and section links; original card image; axe with and without a selection; nothing clipped; no overflow |
-| `tests/unit/home-content.spec.ts` | Hero, About Us, Services and Regional Presence text (including the three addresses and six roadmap countries), Word paragraph numbers and button links match the static `index.html` exactly (old `#services`/`#contact` map to `/services/` and `/contact/`) |
+| `tests/e2e/home-belief-values.spec.ts` | Homepage Vision and Mission cards and Core Values band: the same computed styles, position and size (to 0.5 px), text and text lines as the static site for every part, at each test width and at 1 px below, at and above every breakpoint that affects them (370, 430, 760, 900, 1080). Approved text and order; the three illustrations are the original files and load; axe; nothing clipped (compared with the static site); no overflow |
+| `tests/e2e/home-page.spec.ts` | The complete homepage: six sections in the static order with nothing else in the content; each section's position, size and background and the page height match the static site at every test width and around every breakpoint (320–1920 px); all shown text, every picture and the keyboard order are the same; no errors while starting and scrolling (hydration); moving within the page by the footer link and by old links; a visible focus ring on every link and button |
+| `tests/unit/home-content.spec.ts` | Hero, About Us, Services, Regional Presence (including the three addresses and six roadmap countries), Vision and Mission and Core Values text, Word paragraph numbers and button links match the static `index.html` exactly (old `#services`/`#contact` map to `/services/` and `/contact/`); the six sections are in the static order |
 | `tests/unit/navigation-content.spec.ts` | Every header, Services menu and footer text appears word-for-word in the static header or footer; card and footer links in the same order with the same destinations; footer placeholders (phones, social, UEN) stay unpublished |
 
 The e2e suites run at **1440, 1024, 768, 390 and 360 px**.
@@ -294,7 +297,7 @@ Record the manual results for each migrated section next to its screenshot compa
 - **Images are not optimised by Next.js** (`images.unoptimized`). The static site's images are already hand-sized WebP.
 - **404 page:** a static host must be set up to serve `404.html` for unknown addresses. Cloudflare Pages does this automatically (to confirm when the preview is set up); `scripts/serve-out.mjs` does it locally.
 - **Copyright year:** the HTML carries the build year; the browser then shows the visitor's current year.
-- **Placeholders:** the page content and the 404 page are technical placeholders until each approved part is migrated. Delete `src/components/foundation/` and `src/styles/foundation.css` then. (The header, footer, homepage Hero, About Us, Services and Regional Presence are migrated.)
+- **Placeholders:** the page content and the 404 page are technical placeholders until each approved part is migrated. Delete `src/components/foundation/` and `src/styles/foundation.css` then. (The header, footer and the complete homepage are migrated.)
 - **Header see-through effect:** the header has the static site's translucent, blurred background. On the homepage the Hero now shows through it as on the static site; until the other pages are migrated, their plain placeholders show through it instead of the approved banner images, so screenshots of the header alone differ only in what shows through.
 - **ESLint coverage:** no jsx-a11y accessibility lint rules yet (see "Dependency versions"). axe-core browser tests cover the WCAG rules automatically; manual checks are still required (see "Accessibility").
 - **Font files are large** (109–114 KB each; full character set). Subsetting to the characters the site needs is permitted by the licence and can be considered later.

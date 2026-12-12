@@ -65,3 +65,24 @@ export const HOME_PRESENCE = {
     text: { source: 13, text: "Our objective is to progressively strengthen our regional footprint and develop an integrated professional services network across key Asian markets." },
   },
 } as const;
+
+/**
+ * Our Vision and Our Mission (static: <section class="hx-section hx-belief">). The titles have no Word
+ * number on the static site; "Our Vision " keeps its trailing space and the Mission text its spelling.
+ */
+export const HOME_BELIEF = {
+  cards: [
+    { key: "vision", tone: "sky", title: "Our Vision ", text: { source: 15, text: "To simplify business expansion and cross-border operations by providing one stop and integrated professional services, local market expertise and reliable business connections." } },
+    { key: "mission", tone: "sage", title: "Our Mission:", text: { source: 18, text: "In the world where everything is getting automated, we want to work with our estimeed clients with more human touch and personalized professional services." } },
+  ],
+} as const;
+
+/** Our Core Values (static: <section class="hx-section hx-values">). `source` is on each value's <article>. */
+export const HOME_VALUES = {
+  title: { source: 19, text: "Our Core Values" },
+  values: [
+    { source: 20, motif: "/assets/values/value-reliability.svg", title: "Reliability:", text: "You can trust us and the partners we connect you with." },
+    { source: 21, motif: "/assets/values/value-professionalism.svg", title: "Professionalism:", text: "You receive quality services from experienced professionals." },
+    { source: 22, motif: "/assets/values/value-competitiveness.svg", title: "Competitiveness:", text: "You receive excellent value for your investment." },
+  ],
+} as const;

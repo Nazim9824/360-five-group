@@ -1,8 +1,9 @@
-import TechnicalPlaceholder from "@/components/foundation/TechnicalPlaceholder";
 import HomeAbout from "@/components/sections/home/HomeAbout";
+import HomeBelief from "@/components/sections/home/HomeBelief";
 import HomeHero from "@/components/sections/home/HomeHero";
 import HomePresence from "@/components/sections/home/HomePresence";
 import HomeServices from "@/components/sections/home/HomeServices";
+import HomeValues from "@/components/sections/home/HomeValues";
 import LegacyHashRedirect from "@/components/routing/LegacyHashRedirect";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -16,10 +17,8 @@ export default function HomePage() {
       <HomeAbout />
       <HomeServices />
       <HomePresence />
-      {/* Not migrated yet: Vision and Mission, Core Values. */}
-      <div className="wrap">
-        <TechnicalPlaceholder />
-      </div>
+      <HomeBelief />
+      <HomeValues />
     </main>
   );
 }

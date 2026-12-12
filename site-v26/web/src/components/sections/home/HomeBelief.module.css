@@ -1,0 +1,7 @@
+/* Copied unchanged from site-v26/public/styles.css. */
+/* main[data-page="home"] .hx-card h2 */
+.title { margin:0 0 20px; }
+/* .hx-card p */
+.text { max-width:48ch; }
+/* The Vision paragraph's .section-statement: the one rule that .hx-card p does not override. */
+.statement { width:100%; }
