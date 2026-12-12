@@ -1,0 +1,37 @@
+/* Body text styles of the approved site. Outer margins belong to the section:
+   the zero margin is wrapped in :where() so any section class can set its own. */
+:where(.text) { margin:0; }
+.text { font-family:var(--font-display); }
+.preserveLines { white-space:pre-line; }
+
+/* Home hero introduction. Static: .hx-lede */
+.lede { font-size:var(--text-lede); line-height:1.6; text-wrap:pretty; }
+/* Inner page introduction. Static: .page-hero p */
+.ledePage { font-size:var(--text-lede); line-height:1.65; }
+/* Opening sentence of a service, 19px. Static: .details > p:first-child */
+.lead { font-size:19px; line-height:1.55; }
+/* Section introduction, 18px. Static: .hx-presence-intro p */
+.intro { font-size:18px; line-height:1.6; }
+/* Large body text, 18px → 17px on phones. Static: .hx-about-copy p, .hx-card p */
+.large { font-size:18px; line-height:1.65; }
+/* Inner-page body text, 17px → 16px on phones. Static: .details > p, .bio p */
+.medium { font-size:17px; line-height:1.65; }
+/* Biography text, 17px → 16px on phones, more line spacing. Static: .bio p */
+.relaxed { font-size:17px; line-height:1.7; }
+/* Standard body text, 16px. Static: .hx-value p, .contact-addresses .tile p */
+.regular { font-size:16px; line-height:1.6; }
+/* Promise statement. Static: .hx-promise */
+.promise { font-size:var(--text-promise); font-weight:500; line-height:1.3; letter-spacing:-.02em; font-variation-settings:var(--font-optical); }
+
+@media (max-width:760px) {
+  .large { font-size:17px; }
+  .medium, .relaxed { font-size:16px; }
+}
+
+.body { color:var(--hx-text); }
+.ink { color:var(--hx-ink); }
+.strong { color:var(--color-ink-strong); }
+.grey { color:var(--color-grey-text); }
+.soft { color:var(--color-on-image-soft); }
+.white { color:var(--color-white); }
+.onDarkMuted { color:var(--color-on-dark-muted); }

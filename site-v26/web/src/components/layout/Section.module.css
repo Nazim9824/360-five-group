@@ -1,0 +1,6 @@
+/* Page sections (static: .hx-section, .hx-values). Vertical padding 64px → 120px. */
+.section { padding-block:var(--section-y); }
+.surface { background:var(--hx-surface); }
+.bg { background:var(--hx-bg); }
+/* Full-width black band (Core Values) */
+.band { padding-block:var(--section-y-band); color:var(--color-white); background:var(--color-band); text-align:center; }

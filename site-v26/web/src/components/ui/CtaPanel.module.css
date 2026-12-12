@@ -1,0 +1,5 @@
+/* Closing call to action: a sage panel with a lead sentence and one button.
+   Static: the Services page's last section (.service-close .details). */
+.panel { padding:var(--pad-card-lg); border-radius:var(--radius-panel); background:var(--hx-sage); }
+.lead { max-width:62ch; margin:0 0 28px; color:var(--hx-ink); font-family:var(--font-display); font-size:var(--text-cta-lead); line-height:1.55; white-space:pre-line; }
+.lead + * { margin-top:9px; }

@@ -1,0 +1,5 @@
+/* A row of buttons, centred (static: .hx-actions). Narrow phones: stacked, full width. */
+.group { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+@media (max-width:430px) {
+  .group { flex-direction:column; align-items:stretch; width:100%; max-width:340px; }
+}

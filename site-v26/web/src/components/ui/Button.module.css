@@ -1,0 +1,27 @@
+/*
+ * Buttons of the approved site: pill shape, Inter Display 16px SemiBold, arrow icon.
+ *   light          white button on the red hero photo       (static: .hx-hero .hx-btn-primary)
+ *   outline-light  white outline button on the hero photo   (static: .hx-hero .hx-btn-secondary)
+ *   accent         blue-grey button on light pages          (static: main .btn)
+ *   compact size   the header "Contact Us" button           (static: .site-header nav .btn)
+ */
+.button { min-height:50px; display:inline-flex; align-items:center; justify-content:center; padding:12px 24px; border:1px solid transparent; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:16px; font-weight:600; line-height:1.2; }
+
+.light, .outlineLight { gap:10px; transition:background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease; }
+.light { color:var(--color-ink-strong); background:var(--color-white); border-color:var(--color-white); }
+.light:hover { background:var(--color-hover-light); border-color:var(--color-hover-light); }
+.outlineLight { color:var(--color-white); background-color:transparent; border-color:var(--color-white); }
+.outlineLight:hover { background:rgba(255,255,255,.12); }
+.light:focus-visible, .outlineLight:focus-visible { outline:var(--focus-ring-on-image); outline-offset:var(--focus-offset); box-shadow:none; }
+
+/* Keyboard focus: the site-wide ring (base.css), without the white halo, as on the static site. */
+.accent { gap:12px; color:var(--color-white); background:var(--hx-accent); border-color:var(--hx-accent); box-shadow:none; transition:background var(--duration-fast) ease; }
+.accent:hover { background:var(--hx-accent-hover); border-color:var(--hx-accent-hover); }
+.accent:focus-visible { box-shadow:none; }
+
+.compact { min-height:42px; padding:9px 18px; font-size:var(--type-support); }
+
+/* Narrow phones: hero buttons fill the width (static: .hx-btn at ≤430px). */
+@media (max-width:430px) {
+  .light, .outlineLight { width:100%; }
+}

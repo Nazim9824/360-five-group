@@ -1,0 +1,2 @@
+/* White panel with a soft border, for details revealed by a selection. Static: .hx-country-info */
+.panel { margin-top:20px; padding:20px 24px; border:var(--border-soft); border-radius:var(--radius-panel); color:var(--color-ink-strong); background:var(--color-white); white-space:pre-line; font-family:var(--font-display); font-size:16px; line-height:1.6; }

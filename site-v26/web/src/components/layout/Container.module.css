@@ -1,0 +1,4 @@
+/* Content container (static: main .wrap). 1240px wide at most, with the responsive
+   page gutter on both sides (--gutter: 72px max → 32px at 1080 → 22px at 760 →
+   17px at 430 → 15px at 370). */
+.container { width:min(var(--hx-content), calc(100% - (2 * var(--gutter)))); margin-inline:auto; }

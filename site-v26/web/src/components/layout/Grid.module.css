@@ -1,0 +1,40 @@
+/* Grid layouts of the approved site. Each preset copies one static-site layout,
+   including where it changes column count. Breakpoints: src/lib/breakpoints.ts. */
+.grid { display:grid; }
+.list { margin:0; padding:0; list-style:none; }
+.item { display:flex; min-width:0; }
+
+/* Four cards → two (≤1023px) → one (≤760px). Static: .hx-svc-grid */
+.cards4 { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; }
+/* Two cards → one (≤900px). Static: .hx-belief-grid */
+.cards2 { grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+/* Three centred columns → one (≤760px). Static: .hx-values-grid */
+.columns3 { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(32px, 4.4vw, 64px); }
+/* Three tiles → one (≤900px). Static: Contact Us .grid.contact-addresses */
+.tiles3 { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+/* Text and card, 1.25 : 1 → one (≤900px). Static: .hx-about-grid */
+.splitAbout { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:clamp(40px, 6vw, 96px); align-items:start; }
+/* 45 : 55 split → one (≤900px). Static: .hx-presence-grid */
+.split4555 { grid-template-columns:minmax(0, 45fr) minmax(0, 55fr); gap:clamp(32px, 5vw, 80px); align-items:start; }
+/* 45 : 55 split, vertically centred → one (≤900px). Static: .hx-roadmap */
+.split4555Center { grid-template-columns:minmax(0, 45fr) minmax(0, 55fr); gap:clamp(24px, 5vw, 80px); align-items:center; }
+/* Heading left, detail right, 5 : 7 → one (≤900px). Static: .service-full > .wrap */
+.split57 { grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px, 6vw, 96px); align-items:start; }
+/* Profile left, biography right, 4 : 8 → one (≤760px). Static: .bio > .split */
+.split48 { grid-template-columns:minmax(240px, 4fr) minmax(0, 8fr); gap:clamp(32px, 6vw, 96px); align-items:start; }
+/* One column with fixed spacing. Static: .hx-nodes */
+.stack { grid-template-columns:minmax(0, 1fr); gap:20px; }
+
+@media (max-width:1023px) { .cards4 { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:900px) {
+  .cards2, .splitAbout, .split4555Center { grid-template-columns:minmax(0,1fr); }
+  .tiles3 { grid-template-columns:minmax(0,1fr); }
+  .split4555 { grid-template-columns:minmax(0, 1fr); gap:32px; }
+  .split57 { grid-template-columns:minmax(0,1fr); gap:24px; }
+}
+@media (max-width:760px) {
+  .cards4 { grid-template-columns:minmax(0, 1fr); gap:12px; }
+  .columns3 { grid-template-columns:minmax(0, 1fr); gap:48px; }
+  .split48 { grid-template-columns:minmax(0,1fr); gap:20px; }
+}
+@media (max-width:430px) { .stack { gap:16px; } }

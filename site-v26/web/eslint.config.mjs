@@ -20,7 +20,7 @@ const nodeGlobals = {
 };
 
 export default defineConfig([
-  globalIgnores([".next/**", "out/**", "node_modules/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),
+  globalIgnores([".next/**", "out/**", "node_modules/**", "next-env.d.ts", "playwright-report/**", "test-results/**", "preview-snapshot/**"]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   nextPlugin.configs["core-web-vitals"],

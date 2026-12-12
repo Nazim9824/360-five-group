@@ -1,0 +1,2 @@
+/* Underlined text link in the accent colour. Static: Contact Us "Website:" link. */
+.link { color:var(--hx-accent); text-decoration:underline; text-underline-offset:3px; }

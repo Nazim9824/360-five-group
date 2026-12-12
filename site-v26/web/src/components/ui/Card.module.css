@@ -1,0 +1,16 @@
+/*
+ * Content cards with a soft colour or outline, 16px corners.
+ *   panel    large padding    (static: .hx-card, Vision and Mission)
+ *   feature  medium padding   (static: .hx-about-card, the About promise)
+ *   tile     outlined         (static: .tile, Contact Us addresses)
+ */
+.card { min-width:0; border-radius:var(--radius-panel); }
+.panel { padding:var(--pad-card-lg); }
+.feature { padding:var(--pad-card-md); }
+.tile { padding:28px; border:var(--border-line); background:var(--hx-bg); }
+
+.sky { background:var(--hx-sky); }
+.sage { background:var(--hx-sage); }
+.tile.sky { border-color:var(--color-tile-sky-border); }
+
+@media (max-width:480px) { .tile { padding:22px; } }

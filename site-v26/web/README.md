@@ -2,12 +2,14 @@
 
 This folder is the Next.js version of the 360 Five Group website (branch `work/nextjs-migration`).
 
-**Status:** technical foundation only.
+**Status:** technical foundation + reusable design system.
 - Pages show plain **technical placeholders**. They are not designs.
+- The design system (tokens and components, copied from the approved site) is ready: see [`docs/design-system.md`](docs/design-system.md). No page has been migrated yet.
 - The approved website is still the static site in `../public/`. It stays unchanged, for visual comparison and rollback.
 - The permanent static fallback is branch `work/v26-design` (baseline `5e550cfe8c773763bd95a5c60ddb2936edb0b8a1`).
 
 Related documents:
+- [`docs/design-system.md`](docs/design-system.md): tokens, components, how they are tested, and the reference page `/design-system/`.
 - [`docs/cloudflare-preview.md`](docs/cloudflare-preview.md): future private preview on Cloudflare Pages (not set up yet).
 - [`../docs/HANDOFF.md`](../docs/HANDOFF.md): the static site, its content rules and open items.
 - [`../docs/content-compliance-report.md`](../docs/content-compliance-report.md): unresolved client-content questions. Keep them unchanged.
@@ -21,8 +23,8 @@ Related documents:
 | **Next.js App Router, static export** (`output: "export"`) | `npm run build` writes plain HTML/CSS/JS files to `out/`. No Next.js server is needed; any static host can serve it. |
 | **Trailing-slash routes** (`trailingSlash: true`) | `/services/` is served from `out/services/index.html`. `/services` redirects to `/services/`. |
 | **React 19 + TypeScript (strict)** | Components in `src/`, type-checked with `strict` and `noUncheckedIndexedAccess`. |
-| **Plain CSS, no Tailwind, no UI libraries** | The approved static site's CSS is carried over unchanged, section by section, so the migrated pages render pixel-identically. |
-| **Design tokens as CSS custom properties** | `src/styles/tokens.css` holds the static site's `:root` tokens, unchanged. |
+| **Plain CSS Modules, no Tailwind, no UI libraries** | Each component has its own `.module.css`, with values copied from the approved static site's CSS, so the migrated pages render the same. |
+| **Design tokens as CSS custom properties** | `src/styles/tokens.css` holds the static site's `:root` tokens unchanged (including their responsive values), plus design-system names for values the static site writes out by hand. |
 | **Self-hosted Inter Display** | Official rsms/inter v4.1 WOFF2 files in `public/fonts/`, declared in `src/styles/fonts.css`. No Google Fonts; no dependence on fonts installed on the visitor's computer. |
 | **Content as typed data** | Approved text lives in `src/content/`, copied character-for-character from the static site. Each item keeps its Word paragraph number. |
 | **Legacy hash links** | Old addresses such as `/#services` or `/#market-entry` are forwarded to the new pages (`src/lib/legacy-hash.ts`). |
@@ -81,6 +83,7 @@ npx playwright install chromium
 | `npm run lint` | ESLint |
 | `npm test` | Playwright tests (needs a build in `out/`) |
 | `npm run verify` | Everything in order: typecheck, lint, build, tests |
+| `node scripts/make-preview-snapshot.mjs` | After a build: writes a self-contained copy of the design-system page to `preview-snapshot/` (ignored by Git) for a private interactive preview. See `docs/design-system.md`, section 6. |
 
 ## Production build and static export
 
@@ -144,39 +147,48 @@ site-v26/
     ├── playwright.config.ts← tests at 1440, 1024, 768, 390, 360 px against out/
     ├── scripts/
     │   ├── run-next.mjs    ← runs the Next CLI with telemetry disabled (all OSes)
-    │   └── serve-out.mjs   ← dependency-free static server for out/
+    │   ├── serve-out.mjs   ← dependency-free static server for out/ (or --root ../public)
+    │   └── make-preview-snapshot.mjs ← self-contained copy of a page for a private preview
     ├── public/             ← copied as-is into out/
     │   ├── _headers        ← Cloudflare Pages headers (noindex)
     │   ├── assets/         ← the 16 static-site images, byte-identical
     │   └── fonts/          ← Inter Display WOFF2 (5 weights) + LICENSE.txt (SIL OFL 1.1)
     ├── src/
     │   ├── app/            ← App Router: layout.tsx, page.tsx (Home), services/, team/,
-    │   │                     contact/, not-found.tsx, robots.ts
+    │   │                     contact/, not-found.tsx, robots.ts,
+    │   │                     design-system/ (reference page: TEMPORARY, delete before launch)
     │   ├── components/
-    │   │   ├── layout/     ← SiteHeader, MainNav, SiteFooter, SkipLink
+    │   │   ├── layout/     ← SiteHeader, MainNav, SiteFooter, SkipLink; Container, Section, Grid
     │   │   ├── sections/   ← page sections (migrated later)
-    │   │   ├── ui/         ← small shared pieces (CurrentYear; Button, ServiceCard later)
+    │   │   ├── ui/         ← design-system components: Heading, Text, Eyebrow, Button,
+    │   │   │                 ButtonGroup, CtaPanel, Card, ServiceCard, PresenceCard, InfoPanel,
+    │   │   │                 ChipList, NumberedList, InlineLink, icons; CurrentYear
+    │   │   ├── design-system/ ← reference-page helpers only (TEMPORARY)
     │   │   ├── routing/    ← LegacyHashRedirect
     │   │   └── foundation/ ← TEMPORARY technical placeholders: delete after migration
-    │   ├── content/        ← approved text as typed data (site.ts, services.ts)
-    │   ├── lib/            ← routes.ts, legacy-hash.ts, metadata.ts
+    │   ├── content/        ← approved text as typed data (site.ts, services.ts;
+    │   │                     design-system-samples.ts for the reference page)
+    │   ├── lib/            ← routes.ts, legacy-hash.ts, metadata.ts, breakpoints.ts, cx.ts
     │   └── styles/         ← fonts.css, tokens.css, base.css, foundation.css (temporary)
     ├── tests/
-    │   ├── unit/           ← logic tests (legacy hash table, headers file)
-    │   └── e2e/            ← browser tests: routing, anchors, legacy links, fonts, quality, assets, accessibility
+    │   ├── unit/           ← logic tests (legacy hash table, headers file, design tokens, sample text)
+    │   └── e2e/            ← browser tests: routing, anchors, legacy links, fonts, quality, assets,
+    │                         accessibility, design system
     └── docs/
+        ├── design-system.md
         └── cloudflare-preview.md
 ```
 
 ### Where things go during the migration
 
 - **A section of the static site** goes in `src/components/sections/`.
-  - Keep the same HTML elements and class names.
+  - Build it from the design-system components and tokens (`docs/design-system.md`).
+  - Keep the same HTML elements (headings, lists, links, buttons) and the same order.
   - Text comes from `src/content/`.
-  - Carry its CSS over from `../public/styles.css` unchanged.
+  - Any style not yet covered by a component: copy it from `../public/styles.css` unchanged, into the section's own `.module.css`.
 - **Approved text** goes in `src/content/`, copied from `../public/index.html`. Do not reword, correct or invent. Keep spellings and placeholders as they are.
 - **Images** go in `public/assets/`, at the same paths as in the static site.
-- **Tokens:** use the existing names in `tokens.css`. Do not rename or consolidate tokens until every page is migrated and screenshot-verified.
+- **Tokens:** use the existing names in `tokens.css`. Do not rename or consolidate tokens until every page is migrated and screenshot-verified. A new token must take its value from `../public/styles.css`; `tests/unit/design-tokens.spec.ts` enforces this.
 
 ---
 
@@ -195,6 +207,9 @@ npm run verify
 | `tests/e2e/quality.spec.ts` | No console errors, failed requests or horizontal overflow; skip link and Tab order with visible focus; 44px touch targets |
 | `tests/e2e/assets.spec.ts` | All 16 static-site images served byte-identical |
 | `tests/e2e/accessibility.spec.ts` | axe-core: every WCAG 2.0/2.1/2.2 level A and AA rule, on all pages and the 404 page. Fails on any violation; items axe cannot decide are attached to the report for manual review. |
+| `tests/e2e/design-system.spec.ts` | Every component on `/design-system/` has the same computed styles as the matching element on the static site (served from `../public/` on port 4311), including hover and keyboard focus; keyboard use of presence cards; focus rings; touch targets; axe; no overflow or console errors |
+| `tests/unit/design-tokens.spec.ts` | Every colour, length and breakpoint in the design-system CSS already exists in the static `styles.css`; the static tokens keep their values |
+| `tests/unit/design-system-content.spec.ts` | Every sample text on the reference page appears word-for-word in the static `index.html` |
 
 The e2e suites run at **1440, 1024, 768, 390 and 360 px**.
 

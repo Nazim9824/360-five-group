@@ -1,0 +1,28 @@
+/* Heading styles of the approved site, Inter Display. Outer margins belong to the section:
+   the zero margin is wrapped in :where() so any section class can set its own. */
+:where(.heading) { margin:0; }
+.heading { font-family:var(--font-display); }
+.opsz { font-variation-settings:var(--font-optical); }
+
+/* Home hero title. Static: main[data-page="home"] .hx-hero h1 */
+.display { font-size:var(--text-display); font-weight:600; line-height:1.08; letter-spacing:var(--tracking-display); text-wrap:balance; }
+/* Inner page title (Services, Our Team, Contact Us). Static: .page-hero h1 */
+.pageTitle { font-size:var(--text-page-title); font-weight:600; line-height:1.04; letter-spacing:var(--tracking-page-title); text-wrap:balance; }
+/* Home section title. Static: main[data-page="home"] h2 */
+.section { font-size:var(--text-section-title); font-weight:600; line-height:1.08; letter-spacing:var(--tracking-display); text-wrap:balance; }
+/* Inner page section title. Static: main:not([data-page="home"]) h2 */
+.sectionInner { font-size:var(--text-section-title-inner); font-weight:600; line-height:1.1; letter-spacing:var(--tracking-display); text-wrap:balance; }
+/* Vision / Mission card title. Static: .hx-card h2 */
+.card { font-size:var(--text-card-title); font-weight:600; line-height:1.08; letter-spacing:var(--tracking-display); text-wrap:balance; }
+/* Numbered service title on the Services page. Static: .service-full h2 */
+.service { font-size:var(--text-service-title); font-weight:600; line-height:1.1; letter-spacing:var(--tracking-display); text-wrap:balance; }
+/* Core value title. Static: .hx-value h3 */
+.item { font-size:24px; font-weight:500; line-height:1.25; letter-spacing:-.015em; }
+/* Address tile title. Static: .contact-addresses .tile h3 */
+.tile { font-size:21px; font-weight:600; line-height:var(--leading-heading); letter-spacing:-.02em; }
+/* Team member name. Static: .bio h3 */
+.person { font-size:22px; font-weight:600; line-height:var(--leading-heading); letter-spacing:.01em; }
+
+.ink { color:var(--hx-ink); }
+.strong { color:var(--color-ink-strong); }
+.white { color:var(--color-white); }

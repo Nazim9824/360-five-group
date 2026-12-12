@@ -6,6 +6,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const PORT = Number(process.env.TEST_PORT ?? 4310);
 export const BASE_URL = `http://127.0.0.1:${PORT}`;
+/** The approved static site (site-v26/public), served unchanged for the component comparisons. */
+const STATIC_PORT = PORT + 1;
+export const STATIC_URL = `http://127.0.0.1:${STATIC_PORT}`;
 
 /** The five review widths used for every approved design step. */
 const WIDTHS = [
@@ -31,10 +34,18 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: w.width, height: w.height } },
     })),
   ],
-  webServer: {
-    command: `node scripts/serve-out.mjs --port ${PORT}`,
-    url: `${BASE_URL}/`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: [
+    {
+      command: `node scripts/serve-out.mjs --port ${PORT}`,
+      url: `${BASE_URL}/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: `node scripts/serve-out.mjs --port ${STATIC_PORT} --root ../public`,
+      url: `${STATIC_URL}/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+  ],
 });

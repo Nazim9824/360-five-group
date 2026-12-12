@@ -1,0 +1,19 @@
+/*
+ * Lists numbered 01, 02, 03… in the accent colour.
+ *   rows   separated by lines   (static: Services page .details ul)
+ *   cards  three-column cards   (static: Our Team associate partners, ol.details)
+ */
+:where(.list) { margin:0; }
+.list { padding:0; list-style:none; counter-reset:service; }
+.item { display:grid; gap:15px; color:var(--hx-ink); font-family:var(--font-display); line-height:1.5; }
+.item::before { counter-increment:service; content:counter(service,decimal-leading-zero); padding-top:3px; color:var(--hx-accent); font-size:13px; font-weight:600; letter-spacing:.08em; }
+
+.rows { border-top:var(--border-line); }
+.rows .item { grid-template-columns:40px minmax(0,1fr); padding:16px 0; border-bottom:var(--border-line); font-size:17px; }
+
+.cards { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+.cards .item { grid-template-columns:32px minmax(0,1fr); align-items:baseline; padding:20px 22px; border:var(--border-line); border-radius:var(--radius-card); background:var(--hx-surface); font-size:16px; }
+
+@media (max-width:900px) { .cards { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (max-width:760px) { .rows .item { font-size:16px; } }
+@media (max-width:480px) { .cards { grid-template-columns:minmax(0,1fr); } }

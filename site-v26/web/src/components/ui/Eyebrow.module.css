@@ -1,0 +1,10 @@
+/* Small uppercase label above a title. Static: .hx-eyebrow
+   Margins are wrapped in :where() so a section can change them. */
+:where(.eyebrow) { margin:0 0 18px; }
+:where(.onImage) { margin:0 0 20px; }
+:where(.grey) { margin-bottom:16px; }
+.eyebrow { color:var(--hx-accent); font-family:var(--font-display); font-size:13px; font-weight:600; letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; }
+/* On the hero photo. Static: .hx-hero .hx-eyebrow */
+.onImage { color:var(--color-on-image-soft); }
+/* Grey, with less space below. Static: .hx-roadmap .hx-eyebrow */
+.grey { color:var(--color-grey-text); }
