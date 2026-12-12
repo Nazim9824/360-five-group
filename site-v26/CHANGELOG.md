@@ -162,3 +162,9 @@
 ## 2026-12-11 — Developer handoff
 - Added `docs/HANDOFF.md`, `docs/content-compliance-report.md` and the 3D graphics source in `tools/services-3d/`; README brought up to date.
 - `.preview/` and the 3D render output are ignored by Git.
+
+## 2026-12-12 — Layered gradient footer
+- Footer rebuilt as a white square-cornered panel inside a full-width red-to-pink mesh gradient (#D71920, #A80D16, #EF5B62, #FFB7BB, #FCE0EA). No shadows, glass effects or animation.
+- Gradient band above the panel: 80px on desktop, 56px at 1024px, 48px on tablet and phones; side and bottom frame 10–20px. The gradient meets the last page section directly.
+- Email added at the top right (md@360fivegroup.com, as on the Contact page); logo, description and links unchanged; back-to-top kept.
+- Checked at 1440, 1024, 768, 390 and 360 px: no overflow, 44px touch targets on phones, all footer links reach their pages.

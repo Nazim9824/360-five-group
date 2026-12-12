@@ -41,7 +41,7 @@ Open http://127.0.0.1:4173/. To prepare the hosting folder: `node scripts/build-
 
 **Shared header** (`public/index.html`, top): logo, Home, Services (mega menu with seven service cards), Our Team, Contact Us button. On phones the menu opens from a three-dot button.
 
-**Shared footer** (`public/index.html`, bottom): black, full width, company description from the Word file, Quick Links, the seven services, Current Presence (Singapore, Cambodia, India), copyright.
+**Shared footer** (`public/index.html`, bottom): layered design. A full-width red-to-pink mesh gradient (CSS only, no image) shows as a band above (80px desktop, 48px phones) and a thin frame around a white square-cornered panel. The gradient meets the section above it with no gap. In the panel: email (top right), logo, company name and description from the Word file, Quick Links, Current Presence (Singapore, Cambodia, India), the seven services, copyright and back-to-top. Social icons, Privacy, Terms and UEN are hidden placeholders. Styles: the "Site footer" block in `styles.css` (`.footer-shell`, `.footer-panel`).
 
 **Home** (`<template id="page-home">`), in order:
 1. Hero: red curves photo (`assets/hero/hero-red-curves.webp`) with white headline, intro and two buttons.
