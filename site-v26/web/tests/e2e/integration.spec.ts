@@ -1,0 +1,343 @@
+import { expect, test, type Page } from "@playwright/test";
+import { HOME_PRESENCE } from "../../src/content/home";
+import { SERVICES } from "../../src/content/services";
+import { ROUTES, topOf, watchPage } from "./helpers";
+import { STATIC_URL, openStatic } from "./static-compare";
+
+/*
+ * Phase 10: the four pages as one website. Real clicks through the built site (no simulated
+ * navigation): every kind of link, menus, anchors, the Regional Presence selector after a client-side
+ * page change, Back and Forward, refresh, old links, keyboard use, and every link compared with the
+ * approved static site.
+ */
+const EMAIL = "mailto:md@360fivegroup.com";
+const WEBSITE = "https://www.360fivegroup.com";
+const PAGES = ["/", "/services/", "/team/", "/contact/"] as const;
+const KEEP = new Set(["#main"]); // the skip link stays on its page
+const PAGE_OF: Record<string, string> = { home: "/", services: "/services/", team: "/team/", contact: "/contact/" };
+const SERVICE_KEYS = new Set<string>(SERVICES.map((s) => s.key));
+
+/** The address of a static-site link on the new site (the same table as src/lib/legacy-hash.ts, for links). */
+const migrated = (href: string) => {
+  if (!href.startsWith("#") || KEEP.has(href)) return href;
+  const key = href.slice(1);
+  if (PAGE_OF[key]) return PAGE_OF[key];
+  if (SERVICE_KEYS.has(key)) return `/services/#${key}`;
+  return `/#${key}`;
+};
+
+const nav = (page: Page) => page.locator('nav[aria-label="Main navigation"]');
+const toggle = (page: Page) => page.locator('button[aria-controls="nav"]');
+const isPhone = (page: Page) => toggle(page).isVisible();
+async function openPhoneMenu(page: Page) {
+  if ((await isPhone(page)) && (await toggle(page).getAttribute("aria-expanded")) === "false") await toggle(page).click();
+}
+const stayed = (page: Page) => page.evaluate(() => (window as unknown as { __stayed?: boolean }).__stayed === true);
+/** Waits until the page has stopped scrolling (smooth scrolling), as a visitor would before the next click. */
+async function settle(page: Page) {
+  let last = -1;
+  let still = 0;
+  for (let i = 0; i < 60 && still < 4; i++) {
+    const y = await page.evaluate(() => scrollY);
+    still = y === last ? still + 1 : 0;
+    last = y;
+    await page.waitForTimeout(100);
+  }
+}
+/** Section tops land just below the sticky header (scroll-padding-top 96px / 82px), or the page is at its end. */
+async function atSection(page: Page, hash: string) {
+  const top = await topOf(page, hash);
+  const atEnd = await page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight);
+  return top >= 0 && (top <= 120 || atEnd) ? "ok" : `${hash}: ${top}px from the top`;
+}
+const landed = async (page: Page, path: string, hash = "") => {
+  await page.waitForURL((u) => u.pathname === path && u.hash === hash);
+  await expect(page.locator("h1")).toHaveText(ROUTES.find((r) => r.path === path)!.h1);
+  await settle(page);
+  if (hash) expect(await atSection(page, hash)).toBe("ok");
+  else expect(await page.evaluate(() => scrollY), `${path}: at the top`).toBe(0);
+};
+const menusClosed = async (page: Page) => {
+  expect(await nav(page).locator("details").evaluate((d) => (d as HTMLDetailsElement).open)).toBe(false);
+  if (await isPhone(page)) await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
+};
+
+test.describe("the four pages as one website", () => {
+  test("one visit through every kind of link, by real clicks, without a full page reload", async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto("/");
+    await page.evaluate(() => ((window as unknown as { __stayed: boolean }).__stayed = true));
+
+    // Hero Services button → Services page, at the top.
+    await page.locator("main a[href='/services/']").first().click();
+    await landed(page, "/services/");
+
+    // Services menu (phone: inside the phone menu) → one service, from the page it is on.
+    await openPhoneMenu(page);
+    await nav(page).locator("summary").click();
+    await nav(page).locator('details a[href="/services/#gateway-to-india"]').filter({ visible: true }).click();
+    await landed(page, "/services/", "#gateway-to-india");
+    await menusClosed(page);
+
+    // Header → Our Team (at the top), then footer → a Home section.
+    await openPhoneMenu(page);
+    await nav(page).locator('> a[href="/team/"]').click();
+    await landed(page, "/team/");
+    await menusClosed(page);
+    await page.locator('footer a[href="/#about"]').click();
+    await landed(page, "/", "#about");
+
+    // Homepage service card → its section on the Services page.
+    await page.locator('main a[href="/services/#cfo-advisory"]').click();
+    await landed(page, "/services/", "#cfo-advisory");
+
+    // Services closing Contact Us button → Contact Us; its email and website links.
+    await page.locator('main a[href="/contact/"]').click();
+    await landed(page, "/contact/");
+    await expect(page.locator(`main a[href="${EMAIL}"]`)).toHaveText(/Email/);
+    await expect(page.locator(`main a[href="${WEBSITE}"]`)).toHaveAttribute("target", "_blank");
+    await expect(page.locator(`footer a[href="${EMAIL}"]`)).toHaveText("md@360fivegroup.com");
+
+    // Header logo → Home; the Regional Presence selector works after a client-side page change.
+    await page.locator("header a[data-site-logo]").click();
+    await landed(page, "/");
+    const group = page.getByRole("group", { name: HOME_PRESENCE.groupLabel });
+    await group.getByRole("button").nth(1).scrollIntoViewIfNeeded();
+    await group.getByRole("button").nth(1).click();
+    await expect(group.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+    expect(await page.locator(`#${HOME_PRESENCE.infoId}`).textContent()).toBe(HOME_PRESENCE.countries[1]!.address);
+
+    // Footer back to top.
+    await page.locator("[data-back-to-top]").click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator("header a[data-site-logo]")).toBeFocused();
+
+    expect(await stayed(page)).toBe(true); // the whole visit ran inside one page load
+    expect(problems).toEqual([]);
+
+    // Back through the whole visit, then Forward: each step shows its page, at its section or at the top
+    // (as on the static site; compared step by step with the static site below).
+    const history: Array<[string, string]> = [["/contact/", ""], ["/services/", "#cfo-advisory"], ["/", "#about"], ["/team/", ""], ["/services/", "#gateway-to-india"], ["/services/", ""], ["/", ""]];
+    for (const [path, hash] of history) {
+      await page.goBack();
+      await landed(page, path, hash);
+    }
+    for (const [path, hash] of [["/services/", ""], ["/services/", "#gateway-to-india"], ["/team/", ""]] as const) {
+      await page.goForward();
+      await landed(page, path, hash);
+    }
+    expect(await stayed(page)).toBe(true);
+    expect(problems).toEqual([]);
+  });
+
+  test("refresh after client-side navigation keeps the page and the section", async ({ page }) => {
+    await page.goto("/team/");
+    await openPhoneMenu(page);
+    await nav(page).locator("summary").click();
+    await nav(page).locator('details a[href="/services/#compliance"]').filter({ visible: true }).click();
+    await landed(page, "/services/", "#compliance");
+    await page.reload();
+    await landed(page, "/services/", "#compliance");
+    await page.locator('footer a[href="/contact/"]').first().click();
+    await landed(page, "/contact/");
+    await page.reload();
+    await landed(page, "/contact/");
+    await expect(page.locator(`nav[aria-label="Main navigation"] a[aria-current="page"]`)).toHaveAttribute("href", "/contact/");
+  });
+
+  test("footer Privacy Policy and Terms & Conditions: hidden as on the static site; their old addresses go to Home", async ({ page, browser }) => {
+    // The static site hides both links (no pages yet) and sends #privacy and #terms to Home.
+    const staticPage = await browser.newPage({ viewport: page.viewportSize() });
+    await openStatic(staticPage, "team");
+    for (const from of PAGES) {
+      await page.goto(from);
+      for (const key of ["privacy", "terms"]) {
+        await expect(page.locator(`footer a[href="/#${key}"]`)).toBeHidden();
+        await expect(staticPage.locator(`footer a[href="#${key}"]`)).toBeHidden();
+      }
+    }
+    await staticPage.close();
+    for (const key of ["privacy", "terms"]) {
+      await page.goto(`/#${key}`);
+      await page.waitForURL((u) => u.pathname === "/" && u.hash === "");
+      await expect(page.locator("h1")).toHaveText(ROUTES[0].h1);
+    }
+  });
+
+  test("keyboard only: Enter follows links across pages; focus stays visible; the skip link works on each new page", async ({ page }) => {
+    test.skip(await (async () => { await page.goto("/"); return isPhone(page); })(), "phone menu keyboard use is covered by shared-chrome.spec.ts");
+    for (const path of ["/team/", "/contact/", "/"]) {
+      const link = nav(page).locator(`> a[href="${path}"]`);
+      await link.focus();
+      await page.keyboard.press("Enter");
+      await landed(page, path);
+      // Focus is not lost: it is still on a visible link in the header, drawn with a focus ring.
+      expect(await page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        return a !== document.body && a.matches(":focus-visible") && getComputedStyle(a).outlineStyle !== "none" && !!a.closest("header");
+      })).toBe(true);
+      // The skip link still works on the new page (Tab order from the top is tested in quality.spec.ts).
+      await page.locator("a.skip").focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("main")).toBeFocused();
+    }
+  });
+});
+
+test.describe("every link on every page", () => {
+  test("internal links lead to a real page and section; email and website links are the approved ones", async ({ page, request }, info) => {
+    test.skip(info.project.name !== "chromium-1440", "the links are the same at every width");
+    const ids: Record<string, Set<string>> = {};
+    const links = new Set<string>();
+    for (const path of PAGES) {
+      await page.goto(path);
+      ids[path] = new Set(await page.locator("[id]").evaluateAll((els) => els.map((e) => e.id)));
+      for (const href of await page.locator("a[href]").evaluateAll((els) => els.map((e) => e.getAttribute("href")!))) links.add(href);
+    }
+    const legacyOnly = new Set(["/#privacy", "/#terms"]); // redirected to Home, as on the static site (tested above)
+    const bad: string[] = [];
+    for (const href of links) {
+      if (href === "#main") continue;
+      if (href.startsWith("mailto:")) { if (href !== EMAIL) bad.push(href); continue; }
+      if (/^https?:/.test(href)) { if (href !== WEBSITE) bad.push(href); continue; }
+      const [path, hash] = href.split("#");
+      if (!PAGES.includes(path as (typeof PAGES)[number])) { bad.push(href); continue; }
+      expect((await request.get(path!)).status(), href).toBe(200);
+      if (hash && !legacyOnly.has(href) && !ids[path!]!.has(hash)) bad.push(href);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  for (const route of ["home", "services", "team", "contact"] as const) {
+    test(`${route} page: the same links, in the same order and with the same text, as the static page`, async ({ page, browser }, info) => {
+      test.skip(info.project.name !== "chromium-1440", "the links are the same at every width");
+      const list = (p: Page) =>
+        p.locator("body a[href]").evaluateAll((els) =>
+          els.map((e) => ({ href: e.getAttribute("href")!, text: (e.textContent ?? "").replace(/\s+/g, " ").trim(), target: e.getAttribute("target"), rel: e.getAttribute("rel") })),
+        );
+      const staticPage = await browser.newPage();
+      await openStatic(staticPage, route);
+      const expected = (await list(staticPage)).map((l) => ({ ...l, href: migrated(l.href) }));
+      await staticPage.close();
+      await page.goto(PAGE_OF[route]!);
+      expect(await list(page)).toEqual(expected);
+    });
+  }
+});
+
+test.describe("anchors land below the sticky header after a client-side page change", () => {
+  test("each service from the Services menu on another page", async ({ page }, info) => {
+    test.skip(info.project.name !== "chromium-1440" && info.project.name !== "chromium-390", "one desktop and one phone width");
+    test.setTimeout(120_000);
+    for (const s of SERVICES) {
+      await page.goto("/contact/");
+      await page.waitForLoadState("networkidle");
+      await openPhoneMenu(page);
+      await nav(page).locator("summary").click();
+      await nav(page).locator(`details a[href="/services/#${s.key}"]`).filter({ visible: true }).click();
+      await page.waitForURL((u) => u.pathname === "/services/" && u.hash === `#${s.key}`);
+      await settle(page);
+      expect(await atSection(page, `#${s.key}`)).toBe("ok");
+    }
+  });
+});
+
+test.describe("browser Back and Forward, compared with the static site", () => {
+  test("every history step shows the same page at the same scroll position as on the static site", async ({ page, browser }, info) => {
+    test.skip(info.project.name !== "chromium-1440" && info.project.name !== "chromium-390", "one desktop and one phone width");
+    test.setTimeout(120_000);
+    const staticHref = (href: string) => ({ "/services/": "#services", "/team/": "#team", "/contact/": "#contact", "/#about": "#about" })[href] ?? href.replace("/services/", "");
+    const visit = async (p: Page, base: string, href: (h: string) => string) => {
+      const where = async () => {
+        await settle(p);
+        return p.evaluate(() => ({ hash: location.hash.replace(/^#(home|services|team|contact)$/, ""), y: Math.round(scrollY) }));
+      };
+      const click = async (sel: string) => p.locator(sel).filter({ visible: true }).first().click();
+      const menu = async () => {
+        const t = p.locator('button[aria-controls="nav"]');
+        if ((await t.isVisible()) && (await t.getAttribute("aria-expanded")) === "false") await t.click();
+      };
+      const steps: Array<{ hash: string; y: number }> = [];
+      await p.goto(base);
+      await p.waitForLoadState("networkidle");
+      await settle(p);
+      await click(`main a[href="${href("/services/")}"]`);
+      steps.push(await where());
+      await menu();
+      await click("nav summary");
+      await click(`nav details a[href="${href("/services/#gateway-to-india")}"]`);
+      steps.push(await where());
+      await menu();
+      await click(`nav > a[href="${href("/team/")}"]`);
+      steps.push(await where());
+      await click(`footer a[href="${href("/#about")}"]`);
+      steps.push(await where());
+      await click(`main a[href="${href("/services/#cfo-advisory")}"]`);
+      steps.push(await where());
+      await click(`main a[href="${href("/contact/")}"]`);
+      steps.push(await where());
+      for (let i = 0; i < 6; i++) {
+        await p.goBack();
+        steps.push(await where());
+      }
+      for (let i = 0; i < 3; i++) {
+        await p.goForward();
+        steps.push(await where());
+      }
+      return steps;
+    };
+    const staticPage = await browser.newPage({ viewport: page.viewportSize() });
+    const expected = await visit(staticPage, STATIC_URL + "/", staticHref);
+    await staticPage.close();
+    const steps = await visit(page, "/", (h) => h);
+    expect(steps).toEqual(expected);
+  });
+});
+
+test.describe("content and assets: nothing approved is lost", () => {
+  for (const route of ["home", "services", "team", "contact"] as const) {
+    test(`${route} page: the same visible text, Word paragraph numbers, images, backgrounds and icons as the static page`, async ({ page, browser, request }, info) => {
+      test.skip(info.project.name !== "chromium-1440" && info.project.name !== "chromium-390", "one desktop and one phone width");
+      const read = (p: Page) =>
+        p.evaluate(() => {
+          const name = (u: string) => u.split("/").pop()!.split("?")[0]!;
+          const all = [...document.querySelectorAll("body *")];
+          const backgrounds = all.flatMap((e) =>
+            ["", "::before", "::after"].flatMap((pseudo) => [...getComputedStyle(e, pseudo || null).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]!)),
+          );
+          return {
+            text: document.body.innerText.replace(/[ \t]+\n/g, "\n"),
+            sources: [...document.querySelectorAll("[data-source]")].map((e) => e.getAttribute("data-source")),
+            images: [...document.images].map((i) => ({ file: name(i.currentSrc || i.src), alt: i.alt, hidden: i.getAttribute("aria-hidden") })),
+            backgrounds: [...new Set(backgrounds.map(name))].sort(),
+            backgroundUrls: [...new Set(backgrounds)],
+            imageUrls: [...document.images].map((i) => i.currentSrc || i.src),
+            icons: [...document.querySelectorAll("svg")].map((s) => s.innerHTML.replace(/\s+/g, " ").trim()),
+            emails: [...document.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute("href")),
+          };
+        });
+      const staticPage = await browser.newPage({ viewport: page.viewportSize() });
+      await openStatic(staticPage, route);
+      await staticPage.evaluate(() => document.fonts.ready);
+      const theirs = await read(staticPage);
+      await staticPage.close();
+      await page.goto(PAGE_OF[route]!);
+      await page.evaluate(() => document.fonts.ready);
+      const mine = await read(page);
+      expect(mine.text).toBe(theirs.text);
+      expect(mine.sources).toEqual(theirs.sources);
+      expect(mine.images).toEqual(theirs.images);
+      expect(mine.backgrounds).toEqual(theirs.backgrounds);
+      expect(mine.icons).toEqual(theirs.icons);
+      expect(mine.emails).toEqual(theirs.emails);
+      // Every picture, illustration, logo and background is byte-for-byte the approved file.
+      const files = (urls: string[]) => new Map(urls.map((u) => [u.split("/").pop()!, u]));
+      const staticFiles = files([...theirs.imageUrls, ...theirs.backgroundUrls]);
+      for (const [file, url] of files([...mine.imageUrls, ...mine.backgroundUrls])) {
+        const [a, b] = [await request.get(url), await request.get(staticFiles.get(file)!)];
+        expect(a.status(), file).toBe(200);
+        expect(Buffer.compare(await a.body(), await b.body()), `${file} differs from the approved file`).toBe(0);
+      }
+    });
+  }
+});

@@ -21,6 +21,7 @@ Related documents:
 - [`docs/cloudflare-preview.md`](docs/cloudflare-preview.md): future private preview on Cloudflare Pages (not set up yet).
 - [`../docs/HANDOFF.md`](../docs/HANDOFF.md): the static site, its content rules and open items.
 - [`../docs/content-compliance-report.md`](../docs/content-compliance-report.md): unresolved client-content questions. Keep them unchanged.
+- [`docs/pending-decisions.md`](docs/pending-decisions.md): decisions waiting for the owner (404 wording, portraits, partner placeholders, spellings, no form, hosting) and what to exclude before public release.
 
 ---
 
@@ -54,6 +55,7 @@ Related documents:
 How old links are forwarded:
 - Browsers never send the `#…` part of an address to the server, so every old link arrives at `/`.
 - `LegacyHashRedirect` (rendered on Home only) reads the hash and calls `location.replace()`. The old address therefore leaves no extra Back-button step.
+- `HistoryScroll` (in the root layout) makes Back, Forward and refresh land like the static site: on the section in the address, otherwise at the top of the page.
 - Unknown hashes stay on Home, as on the static site.
 
 ---
@@ -173,7 +175,7 @@ site-v26/
     │   │   │                 ButtonGroup, CtaPanel, Card, ServiceCard, PresenceCard, InfoPanel,
     │   │   │                 ChipList, NumberedList, InlineLink, icons; CurrentYear
     │   │   ├── design-system/ ← reference-page helpers only (TEMPORARY)
-    │   │   ├── routing/    ← LegacyHashRedirect
+    │   │   ├── routing/    ← LegacyHashRedirect, HistoryScroll
     │   ├── content/        ← approved text as typed data (site.ts, services.ts, navigation.ts, home.ts;
     │   │                     design-system-samples.ts for the reference page)
     │   ├── lib/            ← routes.ts, legacy-hash.ts, metadata.ts, breakpoints.ts, cx.ts,
@@ -213,6 +215,7 @@ npm run verify
 | `tests/unit/legacy-hash.spec.ts` | Every old hash maps correctly. Every route in the static site's `app.js` is covered. `_headers` keeps noindex. |
 | `tests/e2e/routing.spec.ts` | Direct access and refresh on every route, header navigation without full reloads, Back/Forward, trailing-slash redirects, 404 page, noindex (header, meta tag, robots.txt) |
 | `tests/e2e/anchors.spec.ts` | Service anchors, cross-page footer anchors, all old hash links, no extra history step |
+| `tests/e2e/integration.spec.ts` | The four pages as one website: one visit by real clicks through every kind of link (hero, Services menu, header, footer, service cards, Contact Us buttons, logo, back-to-top) without a full reload, the Regional Presence selector after a page change, Back and Forward through it; Back/Forward positions compared step by step with the static site; refresh after client-side navigation; hidden Privacy/Terms links and their old addresses; keyboard use across pages; every link checked (real page and section, approved email and website) and compared in order with the static site; per page the same visible text, Word paragraph numbers, images, backgrounds, icons and email links as the static site, every picture byte-identical |
 | `tests/e2e/fonts.spec.ts` | Chrome draws headings, text and links with the **self-hosted** Inter Display (web font, not a system font). No Google Fonts. Only Regular/Medium/SemiBold preloaded. Licence published. |
 | `tests/e2e/quality.spec.ts` | No console errors, failed requests or horizontal overflow; skip link and Tab order with visible focus (phones: through the menu button); keyboard use of the Services menu; header targets at least 24×24 px (WCAG 2.5.8), phone-menu rows 44 px (Contact Us button 42 px, as on the static site) |
 | `tests/e2e/assets.spec.ts` | All 16 static-site images served byte-identical |

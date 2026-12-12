@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SkipLink from "@/components/layout/SkipLink";
+import HistoryScroll from "@/components/routing/HistoryScroll";
 import { SITE } from "@/content/site";
 import "@/styles/fonts.css";
 import "@/styles/tokens.css";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         {children}
         <SiteFooter />
+        <HistoryScroll />
       </body>
     </html>
   );
