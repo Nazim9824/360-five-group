@@ -10,7 +10,7 @@ export const metadata = pageMetadata("services");
 export default function ServicesPage() {
   return (
     <main id="main" tabIndex={-1} data-page="services">
-      <PageHero banner="services" title={SERVICES_HERO.title} lede={SERVICES_HERO.lede} />
+      <PageHero banner="services" title={SERVICES_HERO.title} paragraphs={[SERVICES_HERO.lede]} />
       {SERVICES.map((service, i) => {
         const detail = SERVICE_DETAILS.find((d) => d.key === service.key)!;
         return <ServiceDetail key={service.key} detail={detail} heading={{ source: service.source, text: service.heading }} soft={i % 2 === 1} />;

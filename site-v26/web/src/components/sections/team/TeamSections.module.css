@@ -1,0 +1,8 @@
+/* Copied unchanged from site-v26/public/styles.css. */
+/* main:not([data-page="home"]) h2 */
+.title { margin:0 0 24px; }
+/* main:not([data-page="home"]) .section.soft > .wrap > p, with p and p:last-child */
+.text { max-width:68ch; margin:0 0 17px; line-height:1.65; }
+.text:last-child { margin-bottom:0; }
+/* main:not([data-page="home"]) ol.details */
+.partners { margin:36px 0; }

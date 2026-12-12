@@ -3,28 +3,34 @@ import Text from "@/components/ui/Text";
 import { cx } from "@/lib/cx";
 import styles from "./PageHero.module.css";
 
+type Para = { source: number; text: string };
 type Props = {
-  /** The page's banner photo (approved images only). */
-  banner: "services";
-  title: { source: number; text: string };
-  lede: { source: number; text: string };
+  /** A banner photo with white text (Services), or none: the plain off-white header with its accent line (Our Team). */
+  banner?: "services";
+  title: Para;
+  paragraphs: readonly Para[];
 };
 
 /**
- * Inner-page header: banner photo with a soft deep-red shade and white title and introduction
- * (static: <section class="page-hero">). The static page also holds a decorative accent line that
- * the approved styles hide on banner pages (display:none); it is left out here, as it is never shown.
+ * Inner-page header (static: <section class="page-hero">): the title and introduction, either on
+ * the off-white background with a short accent line above the title, or on a banner photo with a
+ * soft deep-red shade and white text. On banner pages the approved styles hide the accent line
+ * (display:none), so it is left out there, as it is never shown.
  */
-export default function PageHero({ banner, title, lede }: Props) {
+export default function PageHero({ banner, title, paragraphs }: Props) {
+  const tone = banner ? "white" : undefined;
   return (
-    <section className={cx(styles.hero, styles[banner])}>
+    <section className={cx(styles.hero, banner ? styles[banner] : styles.plain)}>
       <div className={cx("wrap", styles.inner)}>
-        <Heading level={1} variant="page-title" tone="white" data-source={title.source} className={styles.title}>
+        {!banner && <div className={styles.accent} />}
+        <Heading level={1} variant="page-title" tone={tone} data-source={title.source} className={styles.title}>
           {title.text}
         </Heading>
-        <Text variant="lede-page" tone="white" preserveLines data-source={lede.source} className={styles.lede}>
-          {lede.text}
-        </Text>
+        {paragraphs.map((p) => (
+          <Text key={p.source} variant="lede-page" tone={tone ?? "body"} preserveLines data-source={p.source} className={styles.lede}>
+            {p.text}
+          </Text>
+        ))}
       </div>
     </section>
   );

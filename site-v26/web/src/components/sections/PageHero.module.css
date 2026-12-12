@@ -1,15 +1,21 @@
-/* Copied unchanged from site-v26/public/styles.css (main:not([data-page="home"]) .page-hero and
-   main[data-page="services"] .page-hero), written with the approved tokens. */
-.hero { position:relative; overflow:hidden; padding:clamp(64px, 8vw, 112px) 0 clamp(56px, 7vw, 96px); color:var(--color-white); }
+/* Copied unchanged from site-v26/public/styles.css (.page-hero, main:not([data-page="home"]) .page-hero
+   and main[data-page="services"] .page-hero), written with the approved tokens. */
+.hero { position:relative; overflow:hidden; padding:clamp(64px, 8vw, 112px) 0 clamp(56px, 7vw, 96px); }
 /* .page-hero > .wrap */
 .inner { position:relative; z-index:1; }
 /* .page-hero h1 */
 .title { max-width:20ch; margin:0 0 28px; }
-/* .page-hero p (the only, so last, paragraph: no bottom margin) */
-.lede { max-width:62ch; margin:0; }
+/* .page-hero p, p:last-child */
+.lede { max-width:62ch; margin:0 0 16px; }
+.lede:last-child { margin-bottom:0; }
+
+/* Plain header (Our Team): off-white with a hairline below and a short accent line above the title */
+.plain { color:var(--hx-ink); background:var(--hx-bg); border-bottom:var(--border-line); }
+/* .page-hero .accent */
+.accent { width:40px; height:3px; margin:0 0 28px; border-radius:3px; background:var(--hx-accent); }
 
 /* Services banner: red banner image with a shade on the text side */
-.services { background:var(--gradient-banner-shade), var(--color-banner-services-fallback) var(--image-banner-services) center / cover no-repeat; }
+.services { color:var(--color-white); background:var(--gradient-banner-shade), var(--color-banner-services-fallback) var(--image-banner-services) center / cover no-repeat; }
 /* Narrow screens: text spans the whole width, so the shade is even across the banner */
 @media (max-width:900px) {
   .services { background:var(--gradient-banner-shade-narrow), var(--color-banner-services-fallback) var(--image-banner-services) center / cover no-repeat; }

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export const ROUTES = [
   { path: "/", h1: "Your Gateway to Business Opportunities Across ASEAN & India", title: "360 Five Group | Home" },
   { path: "/services/", h1: "Comprehensive Business Solutions Across Borders", title: "360 Five Group | Services" },
-  { path: "/team/", h1: "Our Team", title: "360 Five Group | Our Team" },
+  { path: "/team/", h1: "Experienced Professionals. Diverse Expertise. One Regional Network.", title: "360 Five Group | Our Team" },
   { path: "/contact/", h1: "Contact Us", title: "360 Five Group | Contact Us" },
 ] as const;
 
