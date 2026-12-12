@@ -41,3 +41,27 @@ export const HOME_SERVICES = {
   title: "Services",
   image: { width: 800, height: 600 },
 } as const;
+
+/**
+ * Our Regional Presence and Our Expansion Roadmap (static: <section class="hx-section hx-presence"
+ * id="regional-stage">). Each card's address is the static button's data-address, line breaks
+ * included; on the static site no card is selected until a visitor chooses one.
+ */
+export const HOME_PRESENCE = {
+  id: "regional-stage",
+  title: { source: 7, text: "Our Regional Presence" },
+  intro: { source: 8, text: "Singapore serves as our regional headquarters and strategic coordination centre, connecting our operations and professional network across ASEAN and India." },
+  groupLabel: "Current regional presence",
+  infoId: "country-info",
+  countries: [
+    { country: "Singapore", label: "Regional Headquarters", name: "Singapore", address: "Regional Headquarters: Singapore\n37 Kallang Pudding Road, #03-01,\nTong Lee Building Block B,\nSingapore 349315" },
+    { country: "Cambodia", label: "Current Presence", name: "Cambodia", address: "Address (Cambodia):\nMorgan Tower, 8th Floor, Office No.8F-01/17B,\nKoh Pich/Diamond Island, Sangkat Tonle Bassac,\nKhan Chamkarmon,\nPhnom Penh, 120101, Cambodia" },
+    { country: "India", label: "Current Presence", name: "India", address: "Address (India)\nA-1101, 1102 & 1103, Solitaire Corporate Park,\nBeside Divya Bhaskar Presss,\nS.G. Highway, Sarkhej,\nAhmedabad – 380051, Gujarat, India." },
+  ],
+  roadmap: {
+    eyebrow: "Our Expansion Roadmap",
+    label: "Expansion roadmap countries",
+    countries: ["Vietnam", "Philippines", "Indonesia", "Thailand", "Malaysia", "Myanmar"],
+    text: { source: 13, text: "Our objective is to progressively strengthen our regional footprint and develop an integrated professional services network across key Asian markets." },
+  },
+} as const;

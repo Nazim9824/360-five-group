@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { HOME_ABOUT, HOME_HERO, HOME_SERVICES } from "../../src/content/home";
+import { HOME_ABOUT, HOME_HERO, HOME_PRESENCE, HOME_SERVICES } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
 
 /* Homepage text must be the approved static site's, character for character, in the same element. */
@@ -46,4 +46,26 @@ test("Services: title and the seven cards (names, order, links, illustrations) m
     (m) => ({ key: m[1], name: decode(m[2]!), image: m[3], width: Number(m[4]), height: Number(m[5]) }),
   );
   expect(cards).toEqual(SERVICES.map((s) => ({ key: s.key, name: s.name, image: s.key, ...HOME_SERVICES.image })));
+});
+
+test("Regional Presence and Roadmap: title, introduction, three cards with exact addresses, six countries, text", () => {
+  const start = home.indexOf(`<section class="hx-section hx-presence" id="${HOME_PRESENCE.id}">`);
+  expect(start).toBeGreaterThan(-1);
+  const section = home.slice(start, home.indexOf("</section>", start));
+  const unescape = (v: string) => v.replace(/&#10;/g, "\n").replace(/&amp;/g, "&");
+  expect(section).toContain(`<h2 data-source="${HOME_PRESENCE.title.source}">${HOME_PRESENCE.title.text}</h2>`);
+  expect(section).toContain(`<p data-source="${HOME_PRESENCE.intro.source}">${HOME_PRESENCE.intro.text}</p>`);
+  expect(section).toContain(`role="group" aria-label="${HOME_PRESENCE.groupLabel}"`);
+  const cards = [...section.matchAll(/data-country="([^"]+)" data-address="([^"]+)" aria-pressed="false"><small>([^<]+)<\/small><strong>([^<]+)<\/strong>/g)].map((m) => ({
+    country: m[1],
+    label: m[3],
+    name: m[4],
+    address: unescape(m[2]!),
+  }));
+  expect(cards).toEqual(HOME_PRESENCE.countries.map((c) => ({ country: c.country, label: c.label, name: c.name, address: c.address })));
+  expect(section).toContain(`<div aria-live="polite"><div id="${HOME_PRESENCE.infoId}" class="hx-country-info" hidden></div></div>`);
+  expect(section).toContain(`<p class="hx-eyebrow">${HOME_PRESENCE.roadmap.eyebrow}</p>`);
+  const chips = section.slice(section.indexOf(`<ul class="hx-chips" aria-label="${HOME_PRESENCE.roadmap.label}">`));
+  expect([...chips.slice(0, chips.indexOf("</ul>")).matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1])).toEqual([...HOME_PRESENCE.roadmap.countries]);
+  expect(section).toContain(`<p data-source="${HOME_PRESENCE.roadmap.text.source}">${HOME_PRESENCE.roadmap.text.text}</p>`);
 });
