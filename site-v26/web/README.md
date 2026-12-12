@@ -108,6 +108,7 @@ All versions are pinned exactly in `package.json`, and the full tree is pinned i
 | typescript-eslint | 8.75.0 | TypeScript rules; supports ESLint 10 |
 | @next/eslint-plugin-next | 16.5.1 | Official Next.js rules (`core-web-vitals`) |
 | eslint-plugin-react-hooks | 7.1.1 | Official React hooks rules; supports ESLint 10 |
+| @axe-core/playwright | 4.14.1 | Automated WCAG checks (bundles axe-core 4.14.1); requires Node ≥ 22.12; licence MPL-2.0 (development only, never shipped to visitors) |
 | @playwright/test | 1.63.0 | Matches the Chromium preinstalled in the cloud environment used for development; Next requires ≥ 1.51.1 |
 | @types/react, @types/react-dom, @types/node | 19.3.3, 19.3.0, 22.20.8 | Type definitions |
 
@@ -117,7 +118,7 @@ All versions are pinned exactly in `package.json`, and the full tree is pinned i
 - With ESLint 10, npm overrides that with warnings and `npm ls` reports the tree as invalid.
 - ESLint 9 has no such warnings, but the ESLint team marks it as no longer supported.
 - This project therefore uses only packages that officially support ESLint 10 (table above). `npm ls --all` passes with no warnings.
-- **What is not included:** the accessibility lint rules of `eslint-plugin-jsx-a11y`, and the general rules of `eslint-plugin-react` (most of which TypeScript already enforces). The Playwright keyboard and focus tests cover accessibility until a release of those plugins supports ESLint 10.
+- **What is not included:** the accessibility lint rules of `eslint-plugin-jsx-a11y`, and the general rules of `eslint-plugin-react` (most of which TypeScript already enforces). Accessibility is checked in the browser instead: axe-core WCAG tests plus keyboard and focus tests (see "Accessibility").
 - **When that happens,** switch back to `eslint-config-next` (or add the plugins) and check `npm ls --all` is clean.
 
 ### Updating dependencies
@@ -162,7 +163,7 @@ site-v26/
     │   └── styles/         ← fonts.css, tokens.css, base.css, foundation.css (temporary)
     ├── tests/
     │   ├── unit/           ← logic tests (legacy hash table, headers file)
-    │   └── e2e/            ← browser tests: routing, anchors, legacy links, fonts, quality, assets
+    │   └── e2e/            ← browser tests: routing, anchors, legacy links, fonts, quality, assets, accessibility
     └── docs/
         └── cloudflare-preview.md
 ```
@@ -193,12 +194,61 @@ npm run verify
 | `tests/e2e/fonts.spec.ts` | Chrome draws headings, text and links with the **self-hosted** Inter Display (web font, not a system font). No Google Fonts. Only Regular/Medium/SemiBold preloaded. Licence published. |
 | `tests/e2e/quality.spec.ts` | No console errors, failed requests or horizontal overflow; skip link and Tab order with visible focus; 44px touch targets |
 | `tests/e2e/assets.spec.ts` | All 16 static-site images served byte-identical |
+| `tests/e2e/accessibility.spec.ts` | axe-core: every WCAG 2.0/2.1/2.2 level A and AA rule, on all pages and the 404 page. Fails on any violation; items axe cannot decide are attached to the report for manual review. |
 
 The e2e suites run at **1440, 1024, 768, 390 and 360 px**.
 
 **Visual comparison (from the first migrated section on):** take screenshots of the static site (`../public/`) and of the Next.js export at the same five widths, and compare them. A section is only accepted when they match.
 
 ---
+
+## Accessibility
+
+**Target:** WCAG 2.2 level AA.
+
+### Automated checks (every test run)
+
+- `tests/e2e/accessibility.spec.ts` runs axe-core with every rule tagged `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a` and `wcag22aa` (70 rules in axe-core 4.14.1).
+  - It covers every page and the 404 page, at all five widths.
+  - Any violation fails the test.
+  - Results axe marks "incomplete" (cannot decide automatically, e.g. text on top of images) are attached to the test report: check them by hand.
+- `tests/e2e/quality.spec.ts`: keyboard order, skip link, visible focus and 44px touch targets.
+- **The checks are proven to catch real problems.** A deliberately broken page was flagged for:
+  - missing image alt text;
+  - low colour contrast;
+  - an unnamed button and an unnamed link;
+  - an unlabelled field;
+  - missing page language;
+  - a small touch target.
+
+### What automated tools cannot judge
+
+Automated tools find only part of all accessibility problems. On the placeholder pages only 17 of the 70 rules apply, because there are no images, forms or colours yet. Many more rules will apply once the real pages are migrated.
+
+**Manual checks for every migrated page or section** (at 1440, 1024, 768, 390 and 360 px):
+
+1. **Keyboard only.** Every link, button, the Services mega menu, the phone menu, the country selector and back-to-top:
+   - can be reached and used;
+   - the focus ring is always visible and never hidden behind the sticky header (WCAG 2.4.11);
+   - Escape closes menus and returns focus.
+2. **Screen reader.** NVDA or VoiceOver:
+   - page titles, headings in order (one `h1`), landmark names;
+   - menu state ("expanded/collapsed");
+   - selected country announced; current page announced in the navigation.
+3. **Images.** Alt text says what matters (or is empty for decoration):
+   - the 3D service graphics, banners, hero photo and Core Values motifs.
+4. **Colour contrast on images and gradients.**
+   - Text over the hero photo, the Services and Contact banners and the red footer gradient.
+   - Axe cannot measure text on images.
+   - The earlier static-site contrast checks (≥ 4.5:1) must be repeated on the migrated pages.
+5. **Zoom and reflow.**
+   - 200% browser zoom and 320 px width: no lost content and no sideways scrolling (WCAG 1.4.10).
+   - Text spacing overrides (WCAG 1.4.12).
+6. **Motion.** The scroll-reveal animation is off when "reduce motion" is set.
+7. **Target size.** Small inline links meet WCAG 2.5.8 (24 px minimum, or enough spacing).
+8. **Content wording** stays exactly as approved. Accessibility fixes must not reword client text: raise wording issues with the client instead.
+
+Record the manual results for each migrated section next to its screenshot comparison.
 
 ## Rollback procedure
 
@@ -215,6 +265,6 @@ The e2e suites run at **1440, 1024, 768, 390 and 360 px**.
 - **404 page:** a static host must be set up to serve `404.html` for unknown addresses. Cloudflare Pages does this automatically (to confirm when the preview is set up); `scripts/serve-out.mjs` does it locally.
 - **Copyright year:** the HTML carries the build year; the browser then shows the visitor's current year.
 - **Placeholders:** header, footer, pages and 404 page are technical placeholders until each approved part is migrated. Delete `src/components/foundation/` and `src/styles/foundation.css` then.
-- **ESLint coverage:** no jsx-a11y accessibility lint rules yet (see "Dependency versions").
+- **ESLint coverage:** no jsx-a11y accessibility lint rules yet (see "Dependency versions"). axe-core browser tests cover the WCAG rules automatically; manual checks are still required (see "Accessibility").
 - **Font files are large** (109–114 KB each; full character set). Subsetting to the characters the site needs is permitted by the licence and can be considered later.
 - **The Claude artifact preview cannot host this site.** It refuses the `_next/` folder that every Next.js export uses. The planned private preview is Cloudflare Pages with Cloudflare Access.
