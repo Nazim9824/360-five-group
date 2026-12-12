@@ -1,6 +1,6 @@
 /*
  * Global element rules, copied from the approved static site
- * (site-v26/public/styles.css, lines 41–49, 206–207 and the reduced-motion rule
+ * (site-v26/public/styles.css, lines 41–49, 206–207, 235 and the reduced-motion rule
  * at lines 300–301).
  *
  * One intentional difference: <body> uses var(--font-display) instead of
@@ -13,6 +13,8 @@
  */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+/* Line 235: the phone header is shorter, so anchors land closer to the top */
+@media(max-width:760px) { html { scroll-padding-top:82px; } }
 body { margin:0; color:var(--ink); background:var(--paper); font:var(--type-body)/var(--leading-body) var(--font-display); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 img,svg { max-width:100%; }
 a { color:inherit; text-decoration:none; }

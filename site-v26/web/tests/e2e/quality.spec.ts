@@ -24,28 +24,67 @@ test.describe("page quality", () => {
     await expect(page.locator("main#main")).toBeFocused();
 
     await page.goto("/team/");
+    const phone = await page.locator('button[aria-controls="nav"]').isVisible();
+    const focused = () =>
+      page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const name = el.getAttribute("aria-label") ?? el.textContent?.trim();
+        return `${name}${getComputedStyle(el).outlineStyle === "none" ? " [no focus ring]" : ""}`;
+      });
     const order: string[] = [];
-    for (let i = 0; i < 6; i++) {
+    // Phones: the navigation is behind the "Open menu" button (as on the static site).
+    for (let i = 0; i < (phone ? 3 : 6); i++) {
       await page.keyboard.press("Tab");
-      order.push(
-        await page.evaluate(() => {
-          const el = document.activeElement as HTMLElement;
-          return `${el.textContent?.trim()}${getComputedStyle(el).outlineStyle === "none" ? " [no focus ring]" : ""}`;
-        }),
-      );
+      order.push(await focused());
     }
-    expect(order).toEqual(["Skip to content", "360 Five Group", "Home", "Services", "Our Team", "Contact Us"]);
+    if (phone) {
+      await page.keyboard.press("Enter");
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press("Tab");
+        order.push(await focused());
+      }
+    }
+    const nav = ["Home", "Services", "Our Team", "Contact Us"];
+    expect(order).toEqual(["Skip to content", "360 Five Group home", ...(phone ? ["Open menu"] : []), ...nav]);
+    // Back to the Services menu: Enter opens it, Tab moves into it, Enter follows the link.
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
+    expect(await focused()).toBe("Services");
+    await page.keyboard.press("Enter");
+    await expect(page.locator('nav[aria-label="Main navigation"] details')).toHaveAttribute("open", "");
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await page.waitForURL((u) => u.pathname === "/services/");
   });
 
-  test("navigation links are at least 44px tall (touch targets)", async ({ page }) => {
+  test("header targets: at least 24x24px everywhere, and 42px or more in the phone menu", async ({ page }) => {
     await page.goto("/");
-    const heights = await page.locator('nav[aria-label="Main navigation"] a').evaluateAll((links) =>
-      links.map((l) => l.getBoundingClientRect().height),
+    const toggle = page.locator('button[aria-controls="nav"]');
+    const phone = await toggle.isVisible();
+    if (phone) await toggle.click();
+    await page.locator('nav[aria-label="Main navigation"] summary').click();
+    const targets = await page.locator("body > header").evaluate((header) =>
+      [...header.querySelectorAll<HTMLElement>("a, button, summary")]
+        .filter((e) => e.getClientRects().length > 0)
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          return {
+            name: (e.getAttribute("aria-label") ?? e.textContent ?? "").trim(),
+            menu: !!e.closest("#nav") || e.matches('button[aria-controls="nav"]'),
+            intro: !!e.closest("#nav details > div > div:first-child"),
+            width: r.width,
+            height: r.height,
+          };
+        }),
     );
-    for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
+    expect(targets.length).toBeGreaterThan(phone ? 12 : 10);
+    // WCAG 2.2 AA (2.5.8 target size, minimum).
+    for (const t of targets) {
+      expect(t.width, t.name).toBeGreaterThanOrEqual(24);
+      expect(t.height, t.name).toBeGreaterThanOrEqual(24);
+    }
+    // Phone menu, as on the static site: menu rows and the menu button 44px or more, the Contact Us
+    // button 42px; the "Services" text link in the menu's intro panel is 35px (approved design).
+    if (phone) for (const t of targets.filter((x) => x.menu && !x.intro)) expect(t.height, t.name).toBeGreaterThanOrEqual(t.name === "Contact Us" ? 42 : 44);
   });
 });

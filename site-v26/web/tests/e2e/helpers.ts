@@ -38,3 +38,20 @@ export async function renderedFonts(page: Page, selector: string) {
   await cdp.detach();
   return fonts.map((f) => ({ name: f.postScriptName, webFont: f.isCustomFont }));
 }
+
+/**
+ * Goes to a page with the header, as a visitor would: on phones the menu button opens the menu
+ * first; Services is reached through the Services menu (its first link to /services/ that is
+ * shown: the service cards on larger screens, the "Services" link in the phone menu).
+ */
+export async function navigateWithHeader(page: Page, path: string) {
+  const toggle = page.locator('button[aria-controls="nav"]');
+  if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+  const nav = page.locator('nav[aria-label="Main navigation"]');
+  if (path === "/services/") {
+    await nav.locator("summary").click();
+    await nav.locator('details a[href^="/services/"]').filter({ visible: true }).first().click();
+  } else {
+    await nav.locator(`> a[href="${path}"]`).click();
+  }
+}

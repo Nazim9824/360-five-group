@@ -1,0 +1,139 @@
+/*
+ * Shared footer: a white panel set into a red-to-pink gradient frame. Square corners
+ * everywhere, no shadows, no animation.
+ * Copied from the approved static site (site-v26/public/styles.css, lines 409–556), in the
+ * same order and with the same selector weights, so the cascade resolves exactly as there.
+ *
+ * Name mapping (static → here): .site-footer → .footer · .footer-shell → .shell ·
+ * .footer-panel → .panel · .footer-head → .head · .footer-logo → .logo · .footer-email → .email ·
+ * .footer-top → .top · .footer-brand → .brand · .footer-name → .name ·
+ * .footer-description → .description · .footer-nav → .nav · .footer-nav-col → .navCol ·
+ * .footer-col → .col · .footer-presence → .presence · .footer-services → .services ·
+ * .footer-bottom → .bottom · .footer-social → .social · .footer-legal → .legal ·
+ * .footer-legal-links → .legalLinks · .footer-copyright → .copyright · .footer-totop → .totop.
+ *
+ * The two mesh gradients use the design-system tokens --gradient-footer-mesh and
+ * --gradient-footer-mesh-narrow, which hold the static values unchanged. The static
+ * --footer-red/-deep/-red-2/-pink/-pale variables were used only inside those gradients.
+ */
+.footer {
+  --footer-text:#111111;
+  --footer-muted:#666666;
+  --footer-border:#e8e8e8;
+  --footer-reveal:clamp(48px, 5.5vw, 80px);     /* gradient shown above the white panel */
+  --footer-frame:clamp(10px, 1.5vw, 20px);       /* gradient shown on the sides and below */
+  --footer-pad-y:clamp(32px, 3.6vw, 52px);
+  --footer-split:minmax(0, 44fr) minmax(0, 56fr);
+  --footer-totop:44px;
+  padding:0;   /* the gradient meets the last page section directly */
+  color:var(--footer-text);
+  background:#ffffff;
+  font-family:var(--font-display);
+  font-optical-sizing:auto;
+}
+.footer p { white-space:normal; }
+.footer ul { margin:0; padding:0; list-style:none; }
+.footer a { color:inherit; text-decoration:none; }
+.footer :is(a, button):focus-visible { outline:2px solid var(--footer-text); outline-offset:3px; border-radius:0; box-shadow:none; }
+
+/* Outer gradient container: full width, square corners */
+.shell {
+  width:100%;
+  padding:var(--footer-reveal) var(--footer-frame) var(--footer-frame);
+  border-radius:0;
+  background:var(--gradient-footer-mesh);
+}
+/* Inner white panel: nearly full width; its content lines up with the page's content container.
+   (Padding % is measured on the gradient container's inner width.) */
+.panel {
+  padding:var(--footer-pad-y) max(20px, calc((100% - min(var(--content), 100% + (2 * var(--footer-frame)) - (2 * var(--gutter)))) / 2)) clamp(24px, 2.6vw, 36px);
+  border-radius:0;
+  background:#ffffff;
+}
+
+/* Upper area: email on the right */
+.head { display:flex; align-items:flex-start; justify-content:flex-end; gap:24px; }
+.logo { display:inline-block; margin-bottom:clamp(20px, 2vw, 28px); }
+.logo img { display:block; width:96px; height:auto; }
+.email { display:grid; justify-items:end; row-gap:4px; margin:0; text-align:right; }
+.email span { color:var(--footer-muted); font-size:12px; font-weight:600; line-height:1.4; letter-spacing:.08em; text-transform:uppercase; }
+.email a { font-size:clamp(17px, 1.5vw, 20px); font-weight:500; line-height:1.3; text-underline-offset:4px; text-decoration-thickness:1px; overflow-wrap:anywhere; }
+.email a:hover { text-decoration-line:underline; }
+
+/* Brand text (left) and link groups (right) */
+.top { display:grid; grid-template-columns:var(--footer-split); align-items:start; margin-top:clamp(32px, 3.4vw, 48px); }
+.brand { max-width:40ch; padding-right:clamp(24px, 4vw, 64px); }
+.footer .name { margin:0 0 8px; color:var(--footer-text); font-size:12px; font-weight:600; line-height:1.4; letter-spacing:.08em; text-transform:uppercase; text-wrap:wrap; }
+.description { margin:0; color:var(--footer-muted); font-size:14px; line-height:1.6; }
+
+.nav { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.45fr); column-gap:clamp(24px, 3vw, 48px); }
+.navCol { display:grid; align-content:start; row-gap:32px; }
+.footer .col h3 { margin:0 0 12px; color:var(--footer-muted); font-size:12px; font-weight:600; line-height:1.4; letter-spacing:.08em; text-transform:uppercase; }
+.col li + li { margin-top:6px; }
+.col a { display:inline-block; font-size:15px; line-height:1.45; text-underline-offset:3px; text-decoration-thickness:1px; }
+.col a:hover { text-decoration-line:underline; }
+.presence li + li { margin-top:10px; }
+.presence strong { display:block; font-weight:500; }
+.presence small { display:block; color:var(--footer-muted); font-size:13px; line-height:1.4; }
+
+/* Bottom area: legal and copyright, back to top (right) */
+.bottom { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-top:clamp(36px, 4vw, 56px); padding-top:clamp(18px, 1.8vw, 24px); border-top:1px solid var(--footer-border); }
+.social:empty { display:none; }
+.legal { display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px; flex:1 1 0; min-width:0; }
+.legalLinks { display:flex; flex-wrap:wrap; gap:8px 24px; }
+.legalLinks[hidden] { display:none; }
+.legalLinks a { font-size:14px; line-height:1.45; }
+.legalLinks a:hover { text-decoration-line:underline; }
+.copyright { margin:0; color:var(--footer-muted); font-size:14px; line-height:1.5; }
+.totop {
+  flex:none;
+  width:var(--footer-totop);
+  height:var(--footer-totop);
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:1px solid var(--footer-border);
+  border-radius:0;
+  color:var(--footer-text);
+  background:#ffffff;
+  cursor:pointer;
+}
+.totop:hover { border-color:var(--footer-text); }
+.totop svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Narrower desktop and tablet: give the link groups more room */
+@media (max-width:1180px) {
+  .footer { --footer-split:minmax(0, 36fr) minmax(0, 64fr); }
+}
+/* Tablet: brand text above the link groups */
+@media (max-width:900px) {
+  .panel { display:flex; flex-direction:column; }
+  .top { display:contents; }
+  .brand { order:1; }
+  .head { order:2; justify-content:flex-start; margin-top:24px; }
+  .nav { order:3; }
+  .bottom { order:4; }
+  .email { justify-items:start; text-align:left; }
+  .top { grid-template-columns:minmax(0, 1fr); }
+  .brand { max-width:56ch; padding-right:0; }
+  .nav { margin-top:48px; }
+  .col li + li, .presence li + li { margin-top:0; }
+  .col a { display:flex; flex-direction:column; justify-content:center; min-height:44px; padding-block:4px; }
+  .col h3 { margin-bottom:4px; }
+  .navCol { row-gap:24px; }
+  .legalLinks a { display:inline-flex; align-items:center; min-height:44px; }
+  .email a { display:inline-flex; align-items:center; min-height:44px; }
+}
+/* Tablet and phone: smaller gradient spots so the shorter band keeps the same red-to-pink balance */
+@media (max-width:900px) {
+  .shell { background:var(--gradient-footer-mesh-narrow); }
+}
+/* Phones: gradient reduced to about 110px, everything stacked */
+@media (max-width:600px) {
+  .footer { --footer-reveal:48px; --footer-frame:10px; }
+  .email { justify-items:start; text-align:left; }
+  .logo img { width:84px; }
+  .nav { grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:24px; column-gap:20px; }
+  .navCol { display:contents; }
+  .services { grid-column:1 / -1; }
+}

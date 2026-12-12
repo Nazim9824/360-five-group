@@ -43,7 +43,7 @@ The reference page shows every colour token as a swatch.
 
 ### Typography: Inter Display
 
-**Font.** Inter Display is self-hosted, in 5 weights. Regular, Medium and SemiBold are preloaded.
+**Font.** Inter Display is self-hosted, in 5 weights. Regular, Medium and SemiBold are preloaded. The Bold file also covers weight 750 (the Services menu label and the numbered-list numbers), so 750 is drawn in Bold, as on the static site.
 
 **Sizes.**
 - Fixed sizes come from the static site's `--type-…` tokens.
@@ -128,7 +128,7 @@ All components are in `src/components/`. Each has its own `.module.css` file, so
 
 | Component | Variants | Notes |
 | --- | --- | --- |
-| `Button` | `light`, `outline-light` (on photos), `accent` (blue-grey pill); `size="compact"` (header "Contact Us") | Becomes a link when given `href`, otherwise a `<button>`. Arrow icon by default (`arrow={false}` to hide). Full width on phones (≤430 px). |
+| `Button` | `light`, `outline-light` (on photos), `accent` (blue-grey pill); `size="compact"` (header "Contact Us") | Becomes a link when given `href` (accepts `aria-current="page"`, used by the header), otherwise a `<button>`. Arrow icon by default (`arrow={false}` to hide). Full width on phones (≤430 px). |
 | `ButtonGroup` | | Centred row; stacks on phones |
 | `CtaPanel` | | Closing call to action on the Services page: sage panel, lead text and one action |
 | `InlineLink` | | Underlined link inside text (e.g. email addresses) |

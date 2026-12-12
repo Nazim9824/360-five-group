@@ -6,8 +6,11 @@
  * (must stay next to the font files).
  *
  * Only the five weights the site uses are included. The static site's CSS asks for
- * in-between weights (550–800); browsers match those to the nearest of these five,
- * exactly as they do with the installed font used for the approved screenshots.
+ * in-between weights (550–800); browsers match those to these five files.
+ * Bold also covers 750 (the Services menu kicker and the numbered-list numbers): with the
+ * installed font used for the approved screenshots, and with the static site's Google Fonts
+ * link (which stops at 700), 750 is drawn in Bold. Without the range, web-font matching
+ * would round 750 up to ExtraBold. 780 (eyebrows) is drawn in ExtraBold either way.
  * Regular, Medium and SemiBold are preloaded in src/app/layout.tsx.
  */
 @font-face {
@@ -34,7 +37,7 @@
 @font-face {
   font-family: "Inter Display";
   src: url("/fonts/InterDisplay-Bold.woff2") format("woff2");
-  font-weight: 700;
+  font-weight: 700 750;
   font-style: normal;
   font-display: swap;
 }

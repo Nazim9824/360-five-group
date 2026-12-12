@@ -2,9 +2,10 @@
 
 This folder is the Next.js version of the 360 Five Group website (branch `work/nextjs-migration`).
 
-**Status:** technical foundation + reusable design system.
-- Pages show plain **technical placeholders**. They are not designs.
-- The design system (tokens and components, copied from the approved site) is ready: see [`docs/design-system.md`](docs/design-system.md). No page has been migrated yet.
+**Status:** technical foundation + reusable design system + shared header, navigation and footer.
+- The **shared header** (logo, main navigation, Services mega menu, phone menu), **footer** and **back-to-top** button are migrated: same look, text, links and behaviour as the approved static site, checked automatically against it (`tests/e2e/shared-chrome.spec.ts`).
+- The page content between header and footer is still a plain **technical placeholder**. It is not a design.
+- The design system (tokens and components, copied from the approved site) is ready: see [`docs/design-system.md`](docs/design-system.md). No page content has been migrated yet.
 - The approved website is still the static site in `../public/`. It stays unchanged, for visual comparison and rollback.
 - The permanent static fallback is branch `work/v26-design` (baseline `5e550cfe8c773763bd95a5c60ddb2936edb0b8a1`).
 
@@ -158,7 +159,8 @@ site-v26/
     │   │                     contact/, not-found.tsx, robots.ts,
     │   │                     design-system/ (reference page: TEMPORARY, delete before launch)
     │   ├── components/
-    │   │   ├── layout/     ← SiteHeader, MainNav, SiteFooter, SkipLink; Container, Section, Grid
+    │   │   ├── layout/     ← SiteHeader + MainNav (Services menu, phone menu), SiteFooter +
+    │   │   │                 BackToTop, SkipLink (all migrated); Container, Section, Grid
     │   │   ├── sections/   ← page sections (migrated later)
     │   │   ├── ui/         ← design-system components: Heading, Text, Eyebrow, Button,
     │   │   │                 ButtonGroup, CtaPanel, Card, ServiceCard, PresenceCard, InfoPanel,
@@ -166,14 +168,16 @@ site-v26/
     │   │   ├── design-system/ ← reference-page helpers only (TEMPORARY)
     │   │   ├── routing/    ← LegacyHashRedirect
     │   │   └── foundation/ ← TEMPORARY technical placeholders: delete after migration
-    │   ├── content/        ← approved text as typed data (site.ts, services.ts;
+    │   ├── content/        ← approved text as typed data (site.ts, services.ts, navigation.ts;
     │   │                     design-system-samples.ts for the reference page)
-    │   ├── lib/            ← routes.ts, legacy-hash.ts, metadata.ts, breakpoints.ts, cx.ts
+    │   ├── lib/            ← routes.ts, legacy-hash.ts, metadata.ts, breakpoints.ts, cx.ts,
+    │   │                     current-nav.ts, location-hash.ts
     │   └── styles/         ← fonts.css, tokens.css, base.css, foundation.css (temporary)
     ├── tests/
-    │   ├── unit/           ← logic tests (legacy hash table, headers file, design tokens, sample text)
+    │   ├── unit/           ← logic tests (legacy hash table, headers file, design tokens, sample
+    │   │                     text, header and footer text)
     │   └── e2e/            ← browser tests: routing, anchors, legacy links, fonts, quality, assets,
-    │                         accessibility, design system
+    │                         accessibility, design system, shared header and footer
     └── docs/
         ├── design-system.md
         └── cloudflare-preview.md
@@ -204,12 +208,14 @@ npm run verify
 | `tests/e2e/routing.spec.ts` | Direct access and refresh on every route, header navigation without full reloads, Back/Forward, trailing-slash redirects, 404 page, noindex (header, meta tag, robots.txt) |
 | `tests/e2e/anchors.spec.ts` | Service anchors, cross-page footer anchors, all old hash links, no extra history step |
 | `tests/e2e/fonts.spec.ts` | Chrome draws headings, text and links with the **self-hosted** Inter Display (web font, not a system font). No Google Fonts. Only Regular/Medium/SemiBold preloaded. Licence published. |
-| `tests/e2e/quality.spec.ts` | No console errors, failed requests or horizontal overflow; skip link and Tab order with visible focus; 44px touch targets |
+| `tests/e2e/quality.spec.ts` | No console errors, failed requests or horizontal overflow; skip link and Tab order with visible focus (phones: through the menu button); keyboard use of the Services menu; header targets at least 24×24 px (WCAG 2.5.8), phone-menu rows 44 px (Contact Us button 42 px, as on the static site) |
 | `tests/e2e/assets.spec.ts` | All 16 static-site images served byte-identical |
 | `tests/e2e/accessibility.spec.ts` | axe-core: every WCAG 2.0/2.1/2.2 level A and AA rule, on all pages and the 404 page. Fails on any violation; items axe cannot decide are attached to the report for manual review. |
 | `tests/e2e/design-system.spec.ts` | Every component on `/design-system/` has the same computed styles as the matching element on the static site (served from `../public/` on port 4311), including hover and keyboard focus; keyboard use of presence cards; focus rings; touch targets; axe; no overflow or console errors |
 | `tests/unit/design-tokens.spec.ts` | Every colour, length and breakpoint in the design-system CSS already exists in the static `styles.css`; the static tokens keep their values |
 | `tests/unit/design-system-content.spec.ts` | Every sample text on the reference page appears word-for-word in the static `index.html` |
+| `tests/e2e/shared-chrome.spec.ts` | Header, Services menu, phone menu and footer: the same computed styles **and** the same position and size (to 0.5 px) as the static site, closed and with each menu open, on all four pages; also at 1 px below, at and above every header and footer breakpoint (370, 600, 760, 900, 1023/1024, 1180). Hover and keyboard-focus states. Behaviour run step for step on both sites (Services menu by mouse, Enter and Space; Escape and focus return; phone-menu button and labels; menu scrolling; links close menus; current-page marking on every page and service address; skip link; back-to-top). axe with menus open; overflow; touch targets; decorative icons hidden; menu photos stay off |
+| `tests/unit/navigation-content.spec.ts` | Every header, Services menu and footer text appears word-for-word in the static header or footer; card and footer links in the same order with the same destinations; footer placeholders (phones, social, UEN) stay unpublished |
 
 The e2e suites run at **1440, 1024, 768, 390 and 360 px**.
 
@@ -259,7 +265,7 @@ Automated tools find only part of all accessibility problems. On the placeholder
 5. **Zoom and reflow.**
    - 200% browser zoom and 320 px width: no lost content and no sideways scrolling (WCAG 1.4.10).
    - Text spacing overrides (WCAG 1.4.12).
-6. **Motion.** The scroll-reveal animation is off when "reduce motion" is set.
+6. **Motion.** The approved design has no entrance or scroll animation (the static site's scroll-reveal script is switched off by its stylesheet on every page). Hover colour fades and the Services menu arrow turn are instant when "reduce motion" is set.
 7. **Target size.** Small inline links meet WCAG 2.5.8 (24 px minimum, or enough spacing).
 8. **Content wording** stays exactly as approved. Accessibility fixes must not reword client text: raise wording issues with the client instead.
 
@@ -279,7 +285,8 @@ Record the manual results for each migrated section next to its screenshot compa
 - **Images are not optimised by Next.js** (`images.unoptimized`). The static site's images are already hand-sized WebP.
 - **404 page:** a static host must be set up to serve `404.html` for unknown addresses. Cloudflare Pages does this automatically (to confirm when the preview is set up); `scripts/serve-out.mjs` does it locally.
 - **Copyright year:** the HTML carries the build year; the browser then shows the visitor's current year.
-- **Placeholders:** header, footer, pages and 404 page are technical placeholders until each approved part is migrated. Delete `src/components/foundation/` and `src/styles/foundation.css` then.
+- **Placeholders:** the page content and the 404 page are technical placeholders until each approved part is migrated. Delete `src/components/foundation/` and `src/styles/foundation.css` then. (The header and footer are migrated.)
+- **Header see-through effect:** the header has the static site's translucent, blurred background. Until the page content is migrated, the plain placeholder pages show through it instead of the approved hero images, so screenshots of the header alone differ only in what shows through.
 - **ESLint coverage:** no jsx-a11y accessibility lint rules yet (see "Dependency versions"). axe-core browser tests cover the WCAG rules automatically; manual checks are still required (see "Accessibility").
 - **Font files are large** (109–114 KB each; full character set). Subsetting to the characters the site needs is permitted by the licence and can be considered later.
 - **The Claude artifact preview cannot host this site.** It refuses the `_next/` folder that every Next.js export uses. The planned private preview is Cloudflare Pages with Cloudflare Access.

@@ -14,6 +14,8 @@ test.describe("Inter Display web font", () => {
         ...(await renderedFonts(page, "h1")),
         ...(await renderedFonts(page, ".fdn-notice")),
         ...(await renderedFonts(page, 'nav[aria-label="Main navigation"] a')),
+        // The main navigation is hidden on phones until opened; the footer link is always shown.
+        ...(await renderedFonts(page, "body > footer a")),
       ];
       for (const f of fonts) {
         expect(f.name, `${route.path}: ${JSON.stringify(fonts)}`).toMatch(/^InterDisplay-(Regular|Medium|SemiBold|Bold|ExtraBold)$/);

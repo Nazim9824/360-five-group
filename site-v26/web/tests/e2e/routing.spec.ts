@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ROUTES, watchPage } from "./helpers";
+import { ROUTES, navigateWithHeader, watchPage } from "./helpers";
 
 test.describe("routes", () => {
   for (const route of ROUTES) {
@@ -22,7 +22,7 @@ test.describe("routes", () => {
     await page.goto("/");
     await page.evaluate(() => ((window as unknown as { __stayed: boolean }).__stayed = true));
     for (const route of [ROUTES[1], ROUTES[2], ROUTES[3], ROUTES[0]]) {
-      await page.locator(`nav[aria-label="Main navigation"] a[href="${route.path}"]`).click();
+      await navigateWithHeader(page, route.path);
       await page.waitForURL((u) => u.pathname === route.path);
       await expect(page.locator("h1")).toHaveText(route.h1);
       await expect(page).toHaveTitle(route.title);
@@ -34,7 +34,7 @@ test.describe("routes", () => {
   test("browser Back and Forward", async ({ page }) => {
     await page.goto("/");
     for (const route of [ROUTES[1], ROUTES[2], ROUTES[3]]) {
-      await page.locator(`nav[aria-label="Main navigation"] a[href="${route.path}"]`).click();
+      await navigateWithHeader(page, route.path);
       await page.waitForURL((u) => u.pathname === route.path);
     }
     for (const expected of ["/team/", "/services/", "/"]) {

@@ -22,7 +22,13 @@ type Common = {
   className?: string;
   children: ReactNode;
 };
-type LinkProps = Common & { href: string; target?: "_blank"; rel?: string };
+type LinkProps = Common & {
+  href: string;
+  target?: "_blank";
+  rel?: string;
+  /** Marks the link to the page being shown (the header's "Contact Us" on the Contact page). */
+  "aria-current"?: "page";
+};
 type ActionProps = Common & { href?: undefined; type?: "button" | "submit"; onClick?: () => void };
 
 /**
@@ -49,7 +55,7 @@ export default function Button(props: LinkProps | ActionProps) {
   const internal = props.href.startsWith("/") && !props.href.startsWith("//");
   if (internal) {
     return (
-      <Link className={classes} href={props.href}>
+      <Link className={classes} href={props.href} aria-current={props["aria-current"]}>
         {content}
       </Link>
     );

@@ -508,7 +508,7 @@ export default function DesignSystemPage() {
             <li>On red photos: 2px white ring. Service cards: 2px dark ring. Presence cards: 3px dark ring, 4px away.</li>
             <li>Presence cards are real buttons: Tab to reach, Enter or Space to select. The selected card is announced as “pressed” and the address is read out.</li>
             <li>Touch targets: buttons are 42–50px tall; navigation links 44px.</li>
-            <li>Reduced motion: the approved design has no animation; hover changes are short colour fades, switched off when the device asks for reduced motion.</li>
+            <li>Motion: the approved design has no entrance or scroll animation (the static site’s scroll-reveal script is switched off by its stylesheet on every page). Hover changes are short colour fades, and the Services menu arrow turns when the menu opens. When the device asks for reduced motion, these changes happen instantly.</li>
           </ul>
         </Group>
       </Container>
