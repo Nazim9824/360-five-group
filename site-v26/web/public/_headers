@@ -1,0 +1,6 @@
+# Cloudflare Pages response headers (ignored by other hosts; never served as a page).
+# Private preview: keep every page out of search engines until launch is approved.
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

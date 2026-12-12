@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Reliability: three centred nested squares (stability and trust) -->
+  <rect x="0" y="0" width="100" height="100" fill="#D71920"/>
+  <rect x="18" y="18" width="64" height="64" fill="#EF5B62"/>
+  <rect x="36" y="36" width="28" height="28" fill="#FFF0F0"/>
+</svg>

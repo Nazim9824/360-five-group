@@ -1,0 +1,15 @@
+/*
+ * TEMPORARY. Styles for the technical placeholders used while the foundation is
+ * built and tested. Not a design. Delete this file (and src/components/foundation/)
+ * when the approved header, footer and pages are migrated.
+ */
+.fdn-header, .fdn-footer { border-bottom:1px solid var(--line); }
+.fdn-footer { border-top:1px solid var(--line); border-bottom:0; margin-top:48px; }
+.fdn-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; min-height:72px; }
+.fdn-nav { display:flex; flex-wrap:wrap; gap:0 4px; }
+.fdn-nav a { display:inline-flex; align-items:center; min-height:var(--tap-size); padding:0 10px; text-decoration:underline; text-underline-offset:4px; }
+.fdn-nav a[aria-current="page"] { font-weight:600; text-decoration-thickness:2px; }
+.fdn-notice { margin:24px 0; padding:12px 16px; border:1px dashed var(--muted); color:var(--muted); font-size:var(--type-support); }
+.fdn-section { padding:32px 0; min-height:60vh; border-top:1px solid var(--line); }
+.fdn-section h2 { font-size:var(--type-h3); font-weight:600; }
+.fdn-small { color:var(--muted); font-size:var(--type-support); }

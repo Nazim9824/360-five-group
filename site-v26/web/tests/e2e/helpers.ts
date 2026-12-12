@@ -1,0 +1,40 @@
+import type { Page } from "@playwright/test";
+
+export const ROUTES = [
+  { path: "/", h1: "Home", title: "360 Five Group | Home" },
+  { path: "/services/", h1: "Services", title: "360 Five Group | Services" },
+  { path: "/team/", h1: "Our Team", title: "360 Five Group | Our Team" },
+  { path: "/contact/", h1: "Contact Us", title: "360 Five Group | Contact Us" },
+] as const;
+
+/** Collects console errors, uncaught exceptions and failed or 4xx/5xx requests for a page. */
+export function watchPage(page: Page, { allow404 = false } = {}) {
+  const problems: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() !== "error") return;
+    if (allow404 && m.text().includes("404")) return;
+    problems.push(`console: ${m.text()}`);
+  });
+  page.on("pageerror", (e) => problems.push(`uncaught: ${e.message}`));
+  page.on("requestfailed", (r) => problems.push(`failed: ${r.url()} ${r.failure()?.errorText}`));
+  page.on("response", (r) => {
+    if (r.status() >= 400 && !(allow404 && r.status() === 404)) problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  return problems;
+}
+
+/** Distance in px from the top of the viewport to an element (anchor landing position). */
+export const topOf = (page: Page, selector: string) =>
+  page.evaluate((s) => Math.round(document.querySelector(s)!.getBoundingClientRect().top), selector);
+
+/** Fonts Chrome actually used to draw an element, with whether each is a web font. */
+export async function renderedFonts(page: Page, selector: string) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+  await cdp.detach();
+  return fonts.map((f) => ({ name: f.postScriptName, webFont: f.isCustomFont }));
+}

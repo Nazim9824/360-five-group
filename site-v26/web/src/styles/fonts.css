@@ -1,0 +1,47 @@
+/*
+ * Inter Display, self-hosted.
+ * Files: public/fonts/ — official rsms/inter release v4.1 (Inter-4.1.zip,
+ * SHA-256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e),
+ * unmodified. Licence: SIL Open Font License 1.1, public/fonts/LICENSE.txt
+ * (must stay next to the font files).
+ *
+ * Only the five weights the site uses are included. The static site's CSS asks for
+ * in-between weights (550–800); browsers match those to the nearest of these five,
+ * exactly as they do with the installed font used for the approved screenshots.
+ * Regular, Medium and SemiBold are preloaded in src/app/layout.tsx.
+ */
+@font-face {
+  font-family: "Inter Display";
+  src: url("/fonts/InterDisplay-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Display";
+  src: url("/fonts/InterDisplay-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Display";
+  src: url("/fonts/InterDisplay-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Display";
+  src: url("/fonts/InterDisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Display";
+  src: url("/fonts/InterDisplay-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}

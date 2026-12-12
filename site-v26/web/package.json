@@ -1,0 +1,35 @@
+{
+  "name": "360five-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "360 Five Group website: Next.js (App Router) static-export foundation.",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "scripts": {
+    "dev": "node scripts/run-next.mjs dev",
+    "build": "node scripts/run-next.mjs build",
+    "serve": "node scripts/serve-out.mjs",
+    "typecheck": "node scripts/run-next.mjs typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "playwright test",
+    "verify": "npm run typecheck && npm run lint && npm run build && npm run test"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
+  }
+}
