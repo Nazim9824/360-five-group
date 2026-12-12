@@ -1,8 +1,8 @@
 # components/sections
 
-Page sections, migrated one at a time from the approved static site. Migrated: `home/HomeHero`, `home/HomeAbout`.
+Page sections, migrated one at a time from the approved static site. Migrated: `home/HomeHero`, `home/HomeAbout`, `home/HomeServices`.
 Still to come, e.g.
-`HomeServices`, `RegionalPresence` (+ `CountrySelector`), `VisionMission`,
+`RegionalPresence` (+ `CountrySelector`), `VisionMission`,
 `CoreValues`, `PageHero` (Services / Contact banners), `ServiceDetail`, `TeamMember`,
 `ContactAddresses`.
 

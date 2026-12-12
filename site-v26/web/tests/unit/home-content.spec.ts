@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { HOME_ABOUT, HOME_HERO } from "../../src/content/home";
+import { HOME_ABOUT, HOME_HERO, HOME_SERVICES } from "../../src/content/home";
+import { SERVICES } from "../../src/content/services";
 
 /* Homepage text must be the approved static site's, character for character, in the same element. */
 const INDEX = readFileSync(path.resolve(__dirname, "../../../public/index.html"), "utf8");
@@ -34,4 +35,15 @@ test("About Us: title, paragraphs and promise match the static section exactly",
   expect(about).toContain(`<aside class="hx-about-card">`);
   expect(about).toContain(`<p data-source="${HOME_ABOUT.promise.source}" class="hx-promise">${HOME_ABOUT.promise.text}</p>`);
   expect(HOME_ABOUT.id).toBe("about");
+});
+
+test("Services: title and the seven cards (names, order, links, illustrations) match the static section exactly", () => {
+  const start = home.indexOf(`<section class="hx-section hx-services" id="${HOME_SERVICES.id}" aria-labelledby="${HOME_SERVICES.titleId}">`);
+  expect(start).toBeGreaterThan(-1);
+  const section = home.slice(start, home.indexOf("</section>", start));
+  expect(section).toContain(`<h2 id="${HOME_SERVICES.titleId}">${HOME_SERVICES.title}</h2>`);
+  const cards = [...section.matchAll(/<a class="hx-svc-card" href="#([a-z-]+)">.*?<span class="hx-svc-name">([^<]+)<\/span>.*?<img class="hx-svc-art" src="assets\/services-3d\/([a-z-]+)\.webp" alt="" width="(\d+)" height="(\d+)"/g)].map(
+    (m) => ({ key: m[1], name: decode(m[2]!), image: m[3], width: Number(m[4]), height: Number(m[5]) }),
+  );
+  expect(cards).toEqual(SERVICES.map((s) => ({ key: s.key, name: s.name, image: s.key, ...HOME_SERVICES.image })));
 });

@@ -1,6 +1,7 @@
 import TechnicalPlaceholder from "@/components/foundation/TechnicalPlaceholder";
 import HomeAbout from "@/components/sections/home/HomeAbout";
 import HomeHero from "@/components/sections/home/HomeHero";
+import HomeServices from "@/components/sections/home/HomeServices";
 import LegacyHashRedirect from "@/components/routing/LegacyHashRedirect";
 import { pageMetadata } from "@/lib/metadata";
 import { HOME_ANCHORS } from "@/lib/routes";
@@ -13,7 +14,8 @@ export default function HomePage() {
       <LegacyHashRedirect />
       <HomeHero />
       <HomeAbout />
-      {/* Not migrated yet: Services, Regional Presence, Vision and Mission, Core Values. */}
+      <HomeServices />
+      {/* Not migrated yet: Regional Presence, Vision and Mission, Core Values. */}
       <div className="wrap">
         <TechnicalPlaceholder />
         {/* Placeholder targets only for anchors whose section is not migrated yet (#about is HomeAbout). */}

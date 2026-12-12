@@ -29,3 +29,15 @@ export const HOME_ABOUT = {
   ],
   promise: { source: 6, text: "From market entry to business expansion, we are your partner in navigating opportunities across borders." },
 } as const;
+
+/**
+ * Services overview (static: <section class="hx-section hx-services" id="home-services">). The title has
+ * no Word number on the static site. The seven cards come from SERVICES (content/services.ts), in the
+ * approved order, each with its original illustration in /assets/services-3d/.
+ */
+export const HOME_SERVICES = {
+  id: "home-services",
+  titleId: "home-services-title",
+  title: "Services",
+  image: { width: 800, height: 600 },
+} as const;
