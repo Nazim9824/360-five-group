@@ -53,7 +53,9 @@ Open http://127.0.0.1:4173/. To prepare the hosting folder: `node scripts/build-
 
 **Services** (`page-services`): red banner header (`assets/banners/services-banner.webp`) with white text, then the seven service sections (`#svc-<key>`), then the closing note and Contact Us button.
 
-**Our Team** (`page-team`) and **Contact Us** (`page-contact`): content from the Word file. Portraits are placeholders.
+**Our Team** (`page-team`): content from the Word file. Portraits are placeholders.
+
+**Contact Us** (`page-contact`): red tile banner header (`assets/banners/contact-banner.webp`) with white text, set up like the Services banner; then the addresses, email and website from the Word file.
 
 Service keys used everywhere (URL hash, mega menu, homepage cards, Services sections, 3D files):
 `market-entry`, `investment-advisory`, `gateway-to-asean`, `gateway-to-india`, `compliance`, `cfo-advisory`, `management-consulting`.

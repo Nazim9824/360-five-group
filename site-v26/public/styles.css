@@ -878,6 +878,24 @@ main[data-page="services"] .page-hero p { color:#ffffff; }
 }
 main[data-page="services"] .page-hero .accent { display:none; }
 
+/* Contact page header: red tile banner image (assets/banners/contact-banner.webp) with white text */
+main[data-page="contact"] .page-hero {
+  color:#ffffff;
+  background:
+    linear-gradient(90deg, rgba(70,6,0,.42) 0%, rgba(70,6,0,.30) 45%, rgba(70,6,0,.06) 80%, rgba(70,6,0,0) 100%),
+    #d40000 url("assets/banners/contact-banner.webp") center / cover no-repeat;
+  border-bottom:0;
+}
+main[data-page="contact"] .page-hero h1,
+main[data-page="contact"] .page-hero p { color:#ffffff; }
+@media (max-width:900px) {
+  main[data-page="contact"] .page-hero {
+    background:
+      linear-gradient(rgba(70,6,0,.36), rgba(70,6,0,.36)),
+      #d40000 url("assets/banners/contact-banner.webp") center / cover no-repeat;
+  }
+}
+main[data-page="contact"] .page-hero .accent { display:none; }
 
 /* Services: heading left, detail right */
 .service-full > .wrap { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px, 6vw, 96px); align-items:start; }

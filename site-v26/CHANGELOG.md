@@ -168,3 +168,6 @@
 - Gradient band above the panel: 80px on desktop, 56px at 1024px, 48px on tablet and phones; side and bottom frame 10–20px. The gradient meets the last page section directly.
 - Email added at the top right (md@360fivegroup.com, as on the Contact page); logo, description and links unchanged; back-to-top kept.
 - Checked at 1440, 1024, 768, 390 and 360 px: no overflow, 44px touch targets on phones, all footer links reach their pages.
+
+## 2026-12-12 — Contact Us page header banner
+- Red tile image (`public/assets/banners/contact-banner.webp`, 17 KB) behind the Contact Us title with white text, set up like the Services banner: a soft dark-red shade keeps the text readable (at least 4.8:1 at every width), and the short accent line is hidden.
