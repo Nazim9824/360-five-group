@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { ROUTES, renderedFonts } from "./helpers";
 
+const BODY_TEXT: Record<string, string> = { "/": "#about p", "/services/": "#market-entry p" };
+
 test.describe("Inter Display web font", () => {
   test("headings, text and links are drawn with the self-hosted Inter Display files", async ({ page }) => {
     const fontRequests: string[] = [];
@@ -12,8 +14,9 @@ test.describe("Inter Display web font", () => {
       await page.evaluate(() => document.fonts.ready);
       const fonts = [
         ...(await renderedFonts(page, "h1")),
-        // Body text: the homepage is fully migrated (its About Us paragraph); the other pages still show the placeholder notice.
-        ...(await renderedFonts(page, route.path === "/" ? "#about p" : ".fdn-notice")),
+        // Body text: on migrated pages a real paragraph (Home: About Us; Services: the first service);
+        // the other pages still show the placeholder notice.
+        ...(await renderedFonts(page, BODY_TEXT[route.path] ?? ".fdn-notice")),
         ...(await renderedFonts(page, 'nav[aria-label="Main navigation"] a')),
         // The main navigation is hidden on phones until opened; the footer link is always shown.
         ...(await renderedFonts(page, "body > footer a")),

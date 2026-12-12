@@ -1,0 +1,9 @@
+/* Copied unchanged from site-v26/public/styles.css. */
+/* p (the site-wide paragraph spacing) */
+.para { margin:0 0 17px; }
+/* main:not([data-page="home"]) .details ul */
+.list { margin:24px 0 0; }
+/* main:not([data-page="home"]) .details ul + p */
+.after { margin-top:24px; }
+/* p:last-child */
+.para:last-child { margin-bottom:0; }

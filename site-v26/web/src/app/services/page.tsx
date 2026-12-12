@@ -1,4 +1,7 @@
-import TechnicalPlaceholder from "@/components/foundation/TechnicalPlaceholder";
+import PageHero from "@/components/sections/PageHero";
+import ServiceDetail from "@/components/sections/services/ServiceDetail";
+import ServicesClose from "@/components/sections/services/ServicesClose";
+import { SERVICE_DETAILS, SERVICES_HERO } from "@/content/services-page";
 import { SERVICES } from "@/content/services";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -7,15 +10,12 @@ export const metadata = pageMetadata("services");
 export default function ServicesPage() {
   return (
     <main id="main" tabIndex={-1} data-page="services">
-      <div className="wrap">
-        <TechnicalPlaceholder title="Services" />
-        {SERVICES.map((service) => (
-          <section key={service.key} id={service.key} className="fdn-section">
-            <h2 data-source={service.source}>{service.heading}</h2>
-            <p className="fdn-small">Anchor target #{service.key}</p>
-          </section>
-        ))}
-      </div>
+      <PageHero banner="services" title={SERVICES_HERO.title} lede={SERVICES_HERO.lede} />
+      {SERVICES.map((service, i) => {
+        const detail = SERVICE_DETAILS.find((d) => d.key === service.key)!;
+        return <ServiceDetail key={service.key} detail={detail} heading={{ source: service.source, text: service.heading }} soft={i % 2 === 1} />;
+      })}
+      <ServicesClose />
     </main>
   );
 }

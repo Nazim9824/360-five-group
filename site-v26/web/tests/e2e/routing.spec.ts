@@ -43,7 +43,7 @@ test.describe("routes", () => {
     }
     await page.goForward();
     await page.waitForURL((u) => u.pathname === "/services/");
-    await expect(page.locator("h1")).toHaveText("Services");
+    await expect(page.locator("h1")).toHaveText(ROUTES[1].h1);
   });
 
   test("addresses without a trailing slash redirect to the slash form", async ({ page }) => {

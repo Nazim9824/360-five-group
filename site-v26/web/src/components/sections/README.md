@@ -1,9 +1,8 @@
 # components/sections
 
-Page sections, migrated one at a time from the approved static site. Migrated (the complete homepage): `home/HomeHero`, `home/HomeAbout`, `home/HomeServices`, `home/HomePresence` (+ `CountrySelector`), `home/HomeBelief` (Vision and Mission), `home/HomeValues` (Core Values).
+Page sections, migrated one at a time from the approved static site. Migrated (the complete homepage): `home/HomeHero`, `home/HomeAbout`, `home/HomeServices`, `home/HomePresence` (+ `CountrySelector`), `home/HomeBelief` (Vision and Mission), `home/HomeValues` (Core Values); the Services page: `PageHero` (banner header; the Contact banner is added when that page is migrated), `services/ServiceDetail` (one service, data-driven), `services/ServicesClose`.
 Still to come, e.g.
-`PageHero` (Services / Contact banners), `ServiceDetail`, `TeamMember`,
-`ContactAddresses`.
+`TeamMember`, `ContactAddresses`.
 
 Rules:
 - Build each section from the design-system components in `layout/` and `ui/`
