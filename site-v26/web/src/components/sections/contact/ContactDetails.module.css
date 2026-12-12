@@ -1,0 +1,17 @@
+/* Copied unchanged from site-v26/public/styles.css. */
+/* main:not([data-page="home"]) h2 */
+.title { margin:0 0 24px; }
+/* main:not([data-page="home"]) .contact-addresses */
+.offices { margin-bottom:36px; }
+/* .contact-addresses .tile (the minimum height is dropped on phones) */
+.office { min-height:185px; }
+/* .contact-addresses .tile h3 */
+.officeTitle { max-width:30ch; margin:0 0 16px; }
+/* .contact-addresses .tile p (its 4px spacing outranks p:last-child on the static site) */
+.line { margin:0 0 4px; overflow-wrap:anywhere; }
+/* p and p:last-child: the paragraphs after the addresses */
+.para { margin:0 0 17px; }
+.para:last-child { margin-bottom:0; }
+@media (max-width:760px) {
+  .office { min-height:0; }
+}

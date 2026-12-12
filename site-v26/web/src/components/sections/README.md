@@ -1,8 +1,7 @@
 # components/sections
 
-Page sections, migrated one at a time from the approved static site. Migrated (the complete homepage): `home/HomeHero`, `home/HomeAbout`, `home/HomeServices`, `home/HomePresence` (+ `CountrySelector`), `home/HomeBelief` (Vision and Mission), `home/HomeValues` (Core Values); the Services page: `PageHero` (banner header; the Contact banner is added when that page is migrated), `services/ServiceDetail` (one service, data-driven), `services/ServicesClose`; the Our Team page: `team/TeamMember` (one leader, data-driven), `team/TeamLeadership`, `team/TeamPartners`, with `PageHero` in its plain form.
-Still to come, e.g.
-`ContactAddresses`.
+Page sections, migrated one at a time from the approved static site. Migrated (the complete homepage): `home/HomeHero`, `home/HomeAbout`, `home/HomeServices`, `home/HomePresence` (+ `CountrySelector`), `home/HomeBelief` (Vision and Mission), `home/HomeValues` (Core Values); the Services page: `PageHero` (banner header: Services or Contact banner), `services/ServiceDetail` (one service, data-driven), `services/ServicesClose`; the Our Team page: `team/TeamMember` (one leader, data-driven), `team/TeamLeadership`, `team/TeamPartners`, with `PageHero` in its plain form; the Contact Us page: `PageHero` (Contact banner), `contact/ContactDetails` (company name, the three address tiles, email, website link and Email button; no form, as on the static page).
+All four pages are migrated.
 
 Rules:
 - Build each section from the design-system components in `layout/` and `ui/`

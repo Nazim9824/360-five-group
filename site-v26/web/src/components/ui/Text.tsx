@@ -9,6 +9,7 @@ export const TEXT_VARIANTS = {
   intro: styles.intro,
   large: styles.large,
   medium: styles.medium,
+  contact: styles.contact,
   relaxed: styles.relaxed,
   regular: styles.regular,
   promise: styles.promise,

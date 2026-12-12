@@ -5,9 +5,10 @@ import styles from "./PageHero.module.css";
 
 type Para = { source: number; text: string };
 type Props = {
-  /** A banner photo with white text (Services), or none: the plain off-white header with its accent line (Our Team). */
-  banner?: "services";
-  title: Para;
+  /** A banner photo with white text (Services, Contact Us), or none: the plain off-white header with its accent line (Our Team). */
+  banner?: "services" | "contact";
+  /** The Contact Us title has no Word paragraph number on the static site. */
+  title: { source?: number; text: string };
   paragraphs: readonly Para[];
 };
 

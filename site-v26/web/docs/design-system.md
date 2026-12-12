@@ -59,7 +59,7 @@ The reference page shows every colour token as a swatch.
 | `service` | Numbered service titles on the Services page |
 | `item`, `tile`, `person` | Core value titles, Contact address tiles, team member names |
 
-Text variants: `lede`, `lede-page`, `lead`, `intro`, `large`, `medium`, `relaxed`, `regular` and `promise`.
+Text variants: `lede`, `lede-page`, `lead`, `intro`, `large`, `medium`, `contact` (17px at every width, body line spacing; the Contact Us details), `relaxed`, `regular` and `promise`.
 
 ### Spacing, layout and breakpoints
 

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ROUTES, renderedFonts } from "./helpers";
 
-const BODY_TEXT: Record<string, string> = { "/": "#about p", "/services/": "#market-entry p", "/team/": "main article p" };
+const BODY_TEXT: Record<string, string> = { "/": "#about p", "/services/": "#market-entry p", "/team/": "main article p", "/contact/": "main article p" };
 
 test.describe("Inter Display web font", () => {
   test("headings, text and links are drawn with the self-hosted Inter Display files", async ({ page }) => {

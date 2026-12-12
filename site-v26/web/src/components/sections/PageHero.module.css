@@ -1,5 +1,5 @@
 /* Copied unchanged from site-v26/public/styles.css (.page-hero, main:not([data-page="home"]) .page-hero
-   and main[data-page="services"] .page-hero), written with the approved tokens. */
+   and main[data-page="services"|"contact"] .page-hero), written with the approved tokens. */
 .hero { position:relative; overflow:hidden; padding:clamp(64px, 8vw, 112px) 0 clamp(56px, 7vw, 96px); }
 /* .page-hero > .wrap */
 .inner { position:relative; z-index:1; }
@@ -19,4 +19,10 @@
 /* Narrow screens: text spans the whole width, so the shade is even across the banner */
 @media (max-width:900px) {
   .services { background:var(--gradient-banner-shade-narrow), var(--color-banner-services-fallback) var(--image-banner-services) center / cover no-repeat; }
+}
+
+/* Contact Us banner: red tile banner image with the same shade */
+.contact { color:var(--color-white); background:var(--gradient-banner-shade), var(--color-banner-contact-fallback) var(--image-banner-contact) center / cover no-repeat; }
+@media (max-width:900px) {
+  .contact { background:var(--gradient-banner-shade-narrow), var(--color-banner-contact-fallback) var(--image-banner-contact) center / cover no-repeat; }
 }

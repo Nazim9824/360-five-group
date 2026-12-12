@@ -16,6 +16,8 @@
 .large { font-size:18px; line-height:1.65; }
 /* Inner-page body text, 17px → 16px on phones. Static: .details > p, .bio p */
 .medium { font-size:17px; line-height:1.65; }
+/* Contact details, 17px at every width, body line spacing. Static: .contact-addresses ~ p */
+.contact { font-size:17px; line-height:1.6; }
 /* Biography text, 17px → 16px on phones, more line spacing. Static: .bio p */
 .relaxed { font-size:17px; line-height:1.7; }
 /* Standard body text, 16px. Static: .hx-value p, .contact-addresses .tile p */

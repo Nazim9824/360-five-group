@@ -161,7 +161,7 @@ export default function DesignSystemPage() {
             <Eyebrow>{S.heroEyebrow}</Eyebrow>
             <Eyebrow tone="grey">{S.roadmapEyebrow}</Eyebrow>
           </Spec>
-          <Spec name='Text variant="lede-page" · "lead" · "intro" · "large" · "medium" · "relaxed" · "regular" · "promise"' detail="19px → 17px · 19px · 18px · 18px → 17px · 17px → 16px · 17px → 16px · 16px · 22px → 30px" sample="text">
+          <Spec name='Text variant="lede-page" · "lead" · "intro" · "large" · "medium" · "contact" · "relaxed" · "regular" · "promise"' detail="19px → 17px · 19px · 18px · 18px → 17px · 17px → 16px · 17px · 17px → 16px · 16px · 22px → 30px" sample="text">
             <div className={g.stackMd}>
               <Text variant="lede-page" preserveLines data-source={S.pageLede.source}>
                 {S.pageLede.text}
@@ -464,7 +464,7 @@ export default function DesignSystemPage() {
             />
           </Spec>
           <Spec name="InlineLink" detail="Underlined accent link inside text" sample="inline-link">
-            <Text variant="medium" data-source={S.website.source}>
+            <Text variant="contact" data-source={S.website.source}>
               {S.website.prefix}
               <InlineLink href={S.website.href} target="_blank" rel="noopener">
                 {S.website.text}

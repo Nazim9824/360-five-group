@@ -2,7 +2,7 @@
 
 This folder is the Next.js version of the 360 Five Group website (branch `work/nextjs-migration`).
 
-**Status:** technical foundation + reusable design system + shared header, navigation and footer + the complete homepage (Hero, About Us, Services, Regional Presence, Vision and Mission, Core Values) + the complete Services and Our Team pages.
+**Status:** technical foundation + reusable design system + shared header, navigation and footer + the complete homepage (Hero, About Us, Services, Regional Presence, Vision and Mission, Core Values) + the complete Services, Our Team and Contact Us pages. All four website pages are migrated; only the 404 page is still a technical placeholder.
 - The **shared header** (logo, main navigation, Services mega menu, phone menu), **footer** and **back-to-top** button are migrated: same look, text, links and behaviour as the approved static site, checked automatically against it (`tests/e2e/shared-chrome.spec.ts`).
 - The **homepage Hero** (company label, heading, introduction, Services and Contact Us buttons, red-curves background) is migrated, checked automatically against the static site (`tests/e2e/home-hero.spec.ts`).
 - The **homepage About Us** section (title, two paragraphs, promise statement in its side card) is migrated, checked the same way (`tests/e2e/home-about.spec.ts`).
@@ -11,7 +11,7 @@ This folder is the Next.js version of the 360 Five Group website (branch `work/n
 - The **homepage Vision and Mission** cards and **Our Core Values** band (with the three original illustrations) are migrated, checked the same way (`tests/e2e/home-belief-values.spec.ts`). The homepage is now complete: all six sections in the approved order, checked as a whole by `tests/e2e/home-page.spec.ts`.
 - The **Services page** is migrated complete (`/services/`): the banner header, the seven services (numbered heading, lead sentence, paragraphs and numbered list) and the closing call to action, checked the same way (`tests/e2e/services-page.spec.ts`). Each service section has the id of its key, the address the menus and service cards use (`/services/#market-entry`); the static page used `svc-market-entry` internally, but its addresses were `#market-entry`, so no shared link changes.
 - The **Our Team page** is migrated complete (`/team/`): the plain header with its accent line, Core Leadership Team (two biographies with the approved light-blue portrait placeholders; there are no photos) and Associate Partners & Regional Network (text and the eleven numbered partner cards, "Unknown" placeholders included), checked the same way (`tests/e2e/team-page.spec.ts`).
-- The Contact page is still a plain **technical placeholder**. It is not a design.
+- The **Contact Us page** is migrated complete (`/contact/`): the banner header (approved Contact banner image), the company name, the three office address tiles (Singapore, India, Cambodia, with the approved line breaks, end spaces and spellings), the email text, the website link (opens in a new tab) and the Email button (`mailto:`, opens the visitor's mail app), checked the same way (`tests/e2e/contact-page.spec.ts`). The approved page has **no contact form**: nothing is submitted, sent or stored by the website.
 - The design system (tokens and components, copied from the approved site) is ready: see [`docs/design-system.md`](docs/design-system.md). The whole homepage is built from it.
 - The approved website is still the static site in `../public/`. It stays unchanged, for visual comparison and rollback.
 - The permanent static fallback is branch `work/v26-design` (baseline `5e550cfe8c773763bd95a5c60ddb2936edb0b8a1`).
@@ -168,13 +168,12 @@ site-v26/
     │   ├── components/
     │   │   ├── layout/     ← SiteHeader + MainNav (Services menu, phone menu), SiteFooter +
     │   │   │                 BackToTop, SkipLink (all migrated); Container, Section, Grid
-    │   │   ├── sections/   ← page sections: home/HomeHero, home/HomeAbout, home/HomeServices, home/HomePresence + CountrySelector, home/HomeBelief, home/HomeValues, PageHero, services/ServiceDetail, services/ServicesClose, team/TeamMember, team/TeamLeadership, team/TeamPartners (migrated); Contact later
+    │   │   ├── sections/   ← page sections: home/HomeHero, home/HomeAbout, home/HomeServices, home/HomePresence + CountrySelector, home/HomeBelief, home/HomeValues, PageHero, services/ServiceDetail, services/ServicesClose, team/TeamMember, team/TeamLeadership, team/TeamPartners, contact/ContactDetails (all migrated)
     │   │   ├── ui/         ← design-system components: Heading, Text, Eyebrow, Button,
     │   │   │                 ButtonGroup, CtaPanel, Card, ServiceCard, PresenceCard, InfoPanel,
     │   │   │                 ChipList, NumberedList, InlineLink, icons; CurrentYear
     │   │   ├── design-system/ ← reference-page helpers only (TEMPORARY)
     │   │   ├── routing/    ← LegacyHashRedirect
-    │   │   └── foundation/ ← TEMPORARY technical placeholders: delete after migration
     │   ├── content/        ← approved text as typed data (site.ts, services.ts, navigation.ts, home.ts;
     │   │                     design-system-samples.ts for the reference page)
     │   ├── lib/            ← routes.ts, legacy-hash.ts, metadata.ts, breakpoints.ts, cx.ts,
@@ -233,6 +232,8 @@ npm run verify
 | `tests/unit/home-content.spec.ts` | Hero, About Us, Services, Regional Presence (including the three addresses and six roadmap countries), Vision and Mission and Core Values text, Word paragraph numbers and button links match the static `index.html` exactly (old `#services`/`#contact` map to `/services/` and `/contact/`); the six sections are in the static order |
 | `tests/unit/services-content.spec.ts` | Services page text (banner, the seven services' headings, paragraphs and lists, the closing text and button), Word paragraph numbers, section order and the alternating backgrounds match the static `index.html` exactly (old `#contact` maps to `/contact/`) |
 | `tests/unit/team-content.spec.ts` | Our Team text (header, names, roles, biographies, partner text and the eleven partners), Word paragraph numbers and section order match the static `index.html` exactly |
+| `tests/e2e/contact-page.spec.ts` | The complete Contact Us page: the same computed styles, position and size (to 0.5 px), text and text lines as the static page for every part (banner, company name, the three address tiles and every address line, email, website link, Email button and arrow) and the same page height, at each test width and at 1 px below, at and above every breakpoint (320–1920 px); link and button hover and focus; same banner image; approved text with its exact spaces; website link `target=_blank rel=noopener`; Email button `mailto:`; no form; Contact Us buttons on Home, Services and the header or footer open the page, old `/#contact` too; same keyboard order with visible focus; no errors while starting (hydration); axe; nothing clipped (compared with the static page); no overflow. Same documented reveal-animation exception as the Services page |
+| `tests/unit/contact-content.spec.ts` | Contact Us text (header, company name, the three addresses, email, website link and Email button), Word paragraph numbers, section order and the absence of a form match the static `index.html` exactly |
 | `tests/unit/navigation-content.spec.ts` | Every header, Services menu and footer text appears word-for-word in the static header or footer; card and footer links in the same order with the same destinations; footer placeholders (phones, social, UEN) stay unpublished |
 
 The e2e suites run at **1440, 1024, 768, 390 and 360 px**.
@@ -262,7 +263,7 @@ The e2e suites run at **1440, 1024, 768, 390 and 360 px**.
 
 ### What automated tools cannot judge
 
-Automated tools find only part of all accessibility problems. On the placeholder pages only 17 of the 70 rules apply, because there are no images, forms or colours yet. Many more rules will apply once the real pages are migrated.
+Automated tools find only part of all accessibility problems. Automated rules cover all four migrated pages; the manual checks below are still needed.
 
 **Manual checks for every migrated page or section** (at 1440, 1024, 768, 390 and 360 px):
 
@@ -299,12 +300,12 @@ Record the manual results for each migrated section next to its screenshot compa
 ## Known limitations
 
 - **Static export rules (by design).** No API routes, server actions, middleware/proxy, cookies, incremental regeneration, or Next.js-configured `redirects`/`rewrites`/`headers`. Headers come from `public/_headers` on Cloudflare Pages.
-- **No contact form.** The static site has none either. A form would need a form service or server hosting, plus client-approved wording.
+- **No contact form.** The approved static Contact Us page has none, so none was added: visitors use the Email button (`mailto:`, which needs a mail app on their device) or the email address shown. A form would need a form service or server hosting, plus client-approved wording.
 - **Images are not optimised by Next.js** (`images.unoptimized`). The static site's images are already hand-sized WebP.
 - **404 page:** a static host must be set up to serve `404.html` for unknown addresses. Cloudflare Pages does this automatically (to confirm when the preview is set up); `scripts/serve-out.mjs` does it locally.
 - **Copyright year:** the HTML carries the build year; the browser then shows the visitor's current year.
-- **Placeholders:** the page content and the 404 page are technical placeholders until each approved part is migrated. Delete `src/components/foundation/` and `src/styles/foundation.css` then. (The header, footer, the complete homepage and the Services and Our Team pages are migrated.)
-- **Header see-through effect:** the header has the static site's translucent, blurred background. On the homepage, Services and Our Team the real page content now shows through it as on the static site; until Contact is migrated, their plain placeholders show through it instead of the approved banner images, so screenshots of the header alone differ only in what shows through.
+- **404 page placeholder:** all four pages are migrated; only the 404 page is still a technical placeholder (its wording needs approval). Delete `src/styles/foundation.css` when it is replaced.
+- **Header see-through effect:** the header has the static site's translucent, blurred background. On all four pages the real page content shows through it as on the static site.
 - **ESLint coverage:** no jsx-a11y accessibility lint rules yet (see "Dependency versions"). axe-core browser tests cover the WCAG rules automatically; manual checks are still required (see "Accessibility").
 - **Font files are large** (109–114 KB each; full character set). Subsetting to the characters the site needs is permitted by the licence and can be considered later.
 - **The Claude artifact preview cannot host this site.** It refuses the `_next/` folder that every Next.js export uses. The planned private preview is Cloudflare Pages with Cloudflare Access.
