@@ -1,6 +1,6 @@
 # Developer handoff — 360 Five Group website
 
-Last updated: 2026-12-11. Read this first, then `site-v26/README.md` (where to edit, URL table).
+Last updated: 2026-12-12. Read this first, then `site-v26/README.md` (where to edit, URL table).
 
 ## 1. Where the work is
 
@@ -18,13 +18,20 @@ Nothing has been merged into `main` or deployed. Merging and deploying need the 
 
 | Commit | What |
 | --- | --- |
+| `88a29fb` | Contact Us page header: red tile banner image with white text (committed with the migration baseline; owner's visual sign-off still to come) |
+| `2fad56d` | Layered gradient footer: white panel inside a full-width red-to-pink gradient |
+| `74f5f17` | Developer handoff: docs, changelog and 3D graphics source |
 | `6fa5ac8` | Homepage Services section: seven cards with red 3D graphics |
 | `a9d503d` | Services page header: red banner image with white text |
 | `060acf9` | Services mega menu as seven image cards; full-width footer |
 | `70f116c` | Modern UI redesign and client content compliance (hero, phone menu, Regional Presence, Core Values, footer, wording fixes) |
 | `06d7759` and earlier | Footer, homepage and inner-page redesign steps; site structure simplification |
 
-Every step was reviewed by the owner at 1440, 1024, 768, 390 and 360 px before it was committed.
+Every design step was reviewed by the owner at 1440, 1024, 768, 390 and 360 px before it was committed.
+
+### Migration baseline
+
+The static site at the head of `work/v26-design` (this commit) is the verified baseline for the planned Next.js migration. It holds the complete website: all pages, the approved designs and every local image in `site-v26/public/assets/`. Build and functionality checks passed on 2026-12-12. The Next.js migration has not started; wait for the owner's instruction. Local tag `checkpoint/pre-migration-baseline` (not pushed) marks the commit before the footer.
 
 ## 2. Run it locally
 
