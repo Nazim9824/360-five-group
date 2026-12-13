@@ -22,6 +22,7 @@ Related documents:
 - [`../docs/HANDOFF.md`](../docs/HANDOFF.md): the static site, its content rules and open items.
 - [`../docs/content-compliance-report.md`](../docs/content-compliance-report.md): unresolved client-content questions. Keep them unchanged.
 - [`docs/pending-decisions.md`](docs/pending-decisions.md): decisions waiting for the owner (404 wording, portraits, partner placeholders, spellings, no form, hosting) and what to exclude before public release.
+- [`docs/release-checklist.md`](docs/release-checklist.md): final migration audit results (content, visual, accessibility, performance, security), release blockers and launch-only tasks.
 
 ---
 

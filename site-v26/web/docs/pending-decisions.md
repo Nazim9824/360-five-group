@@ -88,3 +88,6 @@ export with no server code). Not planned without approval.
 | `src/styles/foundation.css` and the placeholder `not-found.tsx` | Replace with the approved 404 page (item 1). |
 | `scripts/make-preview-snapshot.mjs` | Review-snapshot tool; never part of the exported site. |
 | The search-engine blocks (item 6) | Lift only at an approved launch. |
+
+The full release checklist, with the final audit results and launch-only tasks, is in
+[`release-checklist.md`](release-checklist.md).
