@@ -62,6 +62,23 @@ test.describe("routes", () => {
     }
   });
 
+  test("a malformed #part does not stop the page (engineering audit H1)", async ({ page }) => {
+    // decodeURIComponent("%") throws; before the fix the uncaught error emptied every page.
+    const problems = watchPage(page);
+    for (const route of ROUTES) {
+      await page.goto(`${route.path}#%E0%A4%A`);
+      await expect(page.locator("h1")).toHaveText(route.h1);
+      await expect(page.locator("body > header")).toBeVisible();
+      await expect(page.locator("footer")).toBeAttached();
+    }
+    expect(problems).toEqual([]);
+    // Navigation still works afterwards.
+    await page.goto("/#%");
+    await navigateWithHeader(page, "/contact/");
+    await page.waitForURL((u) => u.pathname === "/contact/");
+    await expect(page.locator("h1")).toHaveText(ROUTES[3].h1);
+  });
+
   test("unknown address returns 404 with the exported 404 page", async ({ page }) => {
     const response = await page.goto("/no-such-page/");
     expect(response?.status()).toBe(404);

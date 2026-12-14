@@ -15,10 +15,26 @@ import { useEffect, useRef } from "react";
  */
 const trim = (path: string) => path.replace(/\/+$/, "") || "/";
 
+/**
+ * The element named by the address's #part, or null. A malformed %-escape (for example "#%")
+ * makes decodeURIComponent throw; an uncaught error here would stop the whole page, so such a
+ * #part is looked up exactly as written instead.
+ */
+function hashTarget(): HTMLElement | null {
+  const raw = window.location.hash.slice(1);
+  if (!raw) return null;
+  let id = raw;
+  try {
+    id = decodeURIComponent(raw);
+  } catch {
+    // keep the #part as written
+  }
+  return document.getElementById(id);
+}
+
 function scrollLikeStaticSite() {
   const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-  const id = decodeURIComponent(window.location.hash.slice(1));
-  const target = id ? document.getElementById(id) : null;
+  const target = hashTarget();
   if (target) target.scrollIntoView({ behavior });
   else window.scrollTo({ top: 0, behavior });
 }
