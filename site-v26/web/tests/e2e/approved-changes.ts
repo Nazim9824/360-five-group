@@ -84,6 +84,16 @@ const CHANGES: Change[] = [
     remove: [],
     css: ".footer-totop:hover { border-color:var(--footer-border); }",
   },
+  {
+    // UI Update 11: the header accent is the brand red: the current page link (and its underline)
+    // and link hover in red, the Contact Us button red, deeper red on hover. Header only.
+    name: "UI Update 11: red header accent",
+    remove: [],
+    css:
+      '.site-header nav > a:not(.btn):hover, .site-header .menu summary:hover, .site-header nav a[aria-current="page"]:not(.btn) { color:#D71920; }' +
+      ".site-header nav .btn { border-color:#D71920; background:#D71920; }" +
+      ".site-header nav .btn:hover { border-color:#A80D16; background:#A80D16; }",
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */

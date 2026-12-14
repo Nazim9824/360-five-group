@@ -641,4 +641,32 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
     await button.hover();
     await expect.poll(border).toBe(before);
   });
+
+  test("UI Update 11: the header accent is brand red (header only)", async ({ page }) => {
+    test.skip(isPhone(page), "the phone menu has its own row colours (phone-menu.spec.ts)");
+    const RED = "rgb(215, 25, 32)";
+    const DEEP = "rgb(168, 13, 22)";
+    const style = (sel: string, prop: "color" | "backgroundColor" | "borderTopColor" | "textDecorationColor") =>
+      page.locator(sel).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
+    await page.goto("/team/");
+    await page.evaluate(() => document.fonts.ready);
+    // The current page link and its underline are red.
+    const current = `${H} nav > a[aria-current="page"]`;
+    expect(await style(current, "color")).toBe(RED);
+    expect(await style(current, "textDecorationColor")).toBe(RED);
+    // The Contact Us button is red, deeper red on hover, with white text.
+    const button = `${H} nav a[href="/contact/"]`;
+    expect(await style(button, "backgroundColor")).toBe(RED);
+    expect(await style(button, "borderTopColor")).toBe(RED);
+    expect(await style(button, "color")).toBe("rgb(255, 255, 255)");
+    await page.locator(button).hover();
+    await expect.poll(() => style(button, "backgroundColor")).toBe(DEEP);
+    // Other links turn red on hover.
+    const home = `${H} nav > a[href="/"]`;
+    await page.locator(home).hover();
+    await expect.poll(() => style(home, "color")).toBe(RED);
+    // The rest of the site keeps its accent colour (the Contact page Email button).
+    await page.goto("/contact/");
+    expect(await style('main a[class*="_accent"]', "backgroundColor")).toBe("rgb(61, 90, 115)");
+  });
 });

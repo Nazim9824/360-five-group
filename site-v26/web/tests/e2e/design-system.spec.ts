@@ -48,6 +48,7 @@ type Pair = {
 
 const s = (sample: string, rest = "") => `[data-sample="${sample}"]${rest ? ` ${rest}` : ""}`;
 
+const ACCENT_COLOURS = ["background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "color"];
 const PAIRS: Pair[] = [
   // Typography
   { name: "Heading display", page: "home", static: ".hx-hero h1", ds: s("heading-display", "h2") },
@@ -85,7 +86,11 @@ const PAIRS: Pair[] = [
   { name: "Button accent (link)", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-accent", "a"), props: ALL.filter((p) => p !== "white-space") },
   { name: "Button accent (button)", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-accent", "button"), props: ALL.filter((p) => !["cursor", "text-decoration-line", "text-align", "white-space"].includes(p)) },
   // In the static header the button is a flex item, which the browser reports as display "flex".
-  { name: "Button compact", page: "home", static: ".site-header nav .btn", ds: s("button-compact", "a"), props: ALL.filter((p) => p !== "display") },
+  // UI Update 11 made the header's Contact Us button brand red (header only). The shared compact
+  // button keeps the site accent: its size and shape are compared with the header button, its
+  // colours with the static accent button (the same accent colours the header button had).
+  { name: "Button compact", page: "home", static: ".site-header nav .btn", ds: s("button-compact", "a"), props: ALL.filter((p) => p !== "display" && !ACCENT_COLOURS.includes(p)) },
+  { name: "Button compact colours", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-compact", "a"), props: ACCENT_COLOURS },
   { name: "CtaPanel", page: "services", static: ".service-close .details", ds: s("cta-panel", "> div") },
   { name: "CtaPanel lead", page: "services", static: ".service-close .details > p", ds: s("cta-panel", "> div > p"), also: ["margin-bottom"] },
   { name: "CtaPanel button", page: "services", static: ".service-close .btn", ds: s("cta-panel", "a"), also: ["margin-top"] },
@@ -193,7 +198,8 @@ test.describe("design system: components match the approved static site", () => 
     { name: "Button light", page: "home", static: ".hx-hero .hx-btn-primary", ds: s("buttons-on-image", "a:nth-child(1)"), props: ["background-color", "border-top-color", "color"] },
     { name: "Button outline-light", page: "home", static: ".hx-hero .hx-btn-secondary", ds: s("buttons-on-image", "a:nth-child(2)"), props: ["background-color", "border-top-color", "color"] },
     { name: "Button accent", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-accent", "a"), props: ["background-color", "border-top-color", "color", "box-shadow"] },
-    { name: "Button compact", page: "home", static: ".site-header nav .btn", ds: s("button-compact", "a"), props: ["background-color", "border-top-color", "box-shadow"] },
+    // Hover colours: the static accent button (see "Button compact colours" above).
+    { name: "Button compact", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-compact", "a"), props: ["background-color", "border-top-color", "box-shadow"] },
     { name: "ServiceCard", page: "home", static: ".hx-svc-grid > li:first-child .hx-svc-card", ds: s("grid-cards-4", "li:first-child a"), props: ["background-color", "color"] },
     { name: "PresenceCard", page: "home", static: ".hx-node-sg", ds: s("grid-split-45-55", '[role="group"] button:nth-child(1)'), target: "> span", props: ["background-color"] },
   ];
