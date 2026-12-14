@@ -9,11 +9,6 @@
 .lede { max-width:62ch; margin:0 0 16px; }
 .lede:last-child { margin-bottom:0; }
 
-/* Plain header (Our Team): off-white with a hairline below and a short accent line above the title */
-.plain { color:var(--hx-ink); background:var(--hx-bg); border-bottom:var(--border-line); }
-/* .page-hero .accent */
-.accent { width:40px; height:3px; margin:0 0 28px; border-radius:3px; background:var(--hx-accent); }
-
 /* Services banner: red banner image with a shade on the text side */
 .services { color:var(--color-white); background:var(--gradient-banner-shade), var(--color-banner-services-fallback) var(--image-banner-services) center / cover no-repeat; }
 /* Narrow screens: text spans the whole width, so the shade is even across the banner */

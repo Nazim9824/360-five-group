@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { REVIEW_WIDTHS } from "./src/lib/breakpoints";
 
 /**
  * Tests run against the static export (out/), served like a conventional static host
@@ -10,14 +11,9 @@ export const BASE_URL = `http://127.0.0.1:${PORT}`;
 const STATIC_PORT = PORT + 1;
 export const STATIC_URL = `http://127.0.0.1:${STATIC_PORT}`;
 
-/** The five review widths used for every approved design step. */
-const WIDTHS = [
-  { name: "1440", width: 1440, height: 900 },
-  { name: "1024", width: 1024, height: 768 },
-  { name: "768", width: 768, height: 1024 },
-  { name: "390", width: 390, height: 844 },
-  { name: "360", width: 360, height: 740 },
-];
+/** Screen height used with each review width (src/lib/breakpoints.ts, REVIEW_WIDTHS). */
+const HEIGHTS: Record<(typeof REVIEW_WIDTHS)[number], number> = { 1440: 900, 1024: 768, 768: 1024, 390: 844, 360: 740 };
+const WIDTHS = REVIEW_WIDTHS.map((width) => ({ name: String(width), width, height: HEIGHTS[width] }));
 
 export default defineConfig({
   testDir: "tests",
