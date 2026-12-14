@@ -21,7 +21,15 @@
 .header { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.96); border-bottom:1px solid rgba(20,20,23,.08); backdrop-filter:blur(16px); }
 .bar { position:relative; min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:28px; }
 .logo { display:inline-flex; flex:0 0 auto; align-items:center; gap:9px; letter-spacing:.18em; }
-.logo img { width:55px; height:46px; display:block; object-fit:contain; }
+/* UI Update 05: logo scaled to the reference's visual height (artwork about 61px tall on desktop,
+   48px on tablets and phones); same file, same proportions (object-fit: contain). */
+.logo img { width:78px; height:64px; display:block; object-fit:contain; }
+/* Desktop: a taller header gives the larger logo room above and below, as on the reference. */
+.bar { min-height:94px; }
+@media (max-width:1023px) {
+  .logo img { width:61px; height:50px; }
+  .bar { min-height:78px; }
+}
 .links { display:flex; align-items:center; gap:clamp(17px,2.25vw,32px); font-size:var(--type-support); font-weight:600; }
 .links > a:not(.btn),.menu summary { color:#252528; transition:color .18s ease,background .18s ease; }
 .links > a:not(.btn):hover,.menu summary:hover,.links a[aria-current="page"]:not(.btn),.menu summary[aria-current="page"] { color:#656569; }
@@ -38,7 +46,6 @@
 /* Lines 237–256: phones */
 @media(max-width:760px) {
   .bar { min-height:68px; flex-wrap:wrap; gap:8px; padding:9px 0; }
-  .logo img { width:49px; height:42px; }
   .logo { gap:7px; }
   .mobile { width:var(--tap-size); height:var(--tap-size); display:inline-grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; }
   .links { display:none; width:100%; align-items:stretch; flex-direction:column; gap:3px; padding:10px 0 8px; }
@@ -55,11 +62,12 @@
 /* Lines 295–296 */
 @media(max-width:370px) {
   .bar { min-height:64px; }
-  .logo img { width:44px; height:39px; }
 }
 
 /* Lines 306–307: the Home page has a slightly shorter header and tighter link spacing */
 :global(body:has(main[data-page="home"])) .bar { min-height:66px; }
+:global(body:has(main[data-page="home"])) .bar { min-height:88px; } /* UI Update 05: desktop */
+@media (max-width:1023px) { :global(body:has(main[data-page="home"])) .bar { min-height:66px; } }
 :global(body:has(main[data-page="home"])) .links { gap:clamp(12px,2vw,26px); }
 
 /* Lines 584–604: header (shared) */

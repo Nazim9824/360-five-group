@@ -40,6 +40,20 @@ const CHANGES: Change[] = [
       ".mega-card-arrow svg { fill:#ffffff; stroke:none; stroke-width:1px; stroke-linecap:butt; stroke-linejoin:miter; }" +
       "@media (max-width:760px) { .mega-card-arrow svg { fill:currentColor; } }",
   },
+  {
+    // UI Update 05: the header logo is scaled to the reference's visual height (artwork about 61px
+    // tall on desktop, 48px on tablets and phones), same file and proportions; the desktop header
+    // is taller so the logo has room above and below.
+    name: "UI Update 05: larger header logo",
+    remove: [],
+    css:
+      ".logo img { width:78px; height:64px; } .nav { min-height:94px; }" +
+      'body:has(main[data-page="home"]) .nav { min-height:88px; }' +
+      "@media (max-width:1023px) { .logo img { width:61px; height:50px; } .nav { min-height:78px; }" +
+      ' body:has(main[data-page="home"]) .nav { min-height:66px; } }' +
+      "@media (max-width:760px) { .nav { min-height:68px; } }" +
+      "@media (max-width:370px) { .nav { min-height:64px; } }",
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */
