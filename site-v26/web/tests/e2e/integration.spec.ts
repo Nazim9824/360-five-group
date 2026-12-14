@@ -106,7 +106,7 @@ test.describe("the four pages as one website", () => {
     await group.getByRole("button").nth(1).scrollIntoViewIfNeeded();
     await group.getByRole("button").nth(1).click();
     await expect(group.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
-    expect(await page.locator(`#${HOME_PRESENCE.infoId}`).textContent()).toBe(HOME_PRESENCE.countries[1]!.address);
+    expect(await page.locator(`#${HOME_PRESENCE.infoId}`).evaluate((el) => (el as HTMLElement).innerText)).toBe(HOME_PRESENCE.countries[1]!.address);
 
     // Footer back to top.
     await page.locator("[data-back-to-top]").click();
