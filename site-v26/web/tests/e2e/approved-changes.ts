@@ -78,6 +78,12 @@ const CHANGES: Change[] = [
     svg: { from: "M12 19V5M5.5 11.5 12 5l6.5 6.5", viewBox: "0 0 24 24", html: ARROW_UP },
     css: ".footer-totop svg { fill:currentColor; stroke:none; stroke-width:1px; stroke-linecap:butt; stroke-linejoin:miter; }",
   },
+  {
+    // UI Update 09: the back-to-top button keeps its light border on hover (no black outline).
+    name: "UI Update 09: back-to-top hover border",
+    remove: [],
+    css: ".footer-totop:hover { border-color:var(--footer-border); }",
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */

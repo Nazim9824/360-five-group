@@ -98,7 +98,7 @@
   background:#ffffff;
   cursor:pointer;
 }
-.totop:hover { border-color:var(--footer-text); }
+/* UI Update 09: no dark outline on hover (the border stays light). */
 .totop svg { width:20px; height:20px; fill:currentColor; }
 
 /* Narrower desktop and tablet: give the link groups more room */

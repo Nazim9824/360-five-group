@@ -616,4 +616,15 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
     expect(photos.every((p) => p === "")).toBe(true);
     expect(await page.locator(`${MEGA} img`).count()).toBe(0);
   });
+
+  test("UI Update 09: the back-to-top button keeps its light border on hover", async ({ page }) => {
+    await page.goto("/team/");
+    const button = page.locator("[data-back-to-top]");
+    await button.scrollIntoViewIfNeeded();
+    const border = () => button.evaluate((el) => getComputedStyle(el).borderTopColor);
+    const before = await border();
+    expect(before).toBe("rgb(232, 232, 232)");
+    await button.hover();
+    await expect.poll(border).toBe(before);
+  });
 });
