@@ -1,0 +1,25 @@
+/* UI Update 06: Regional Presence layout. Wide: introduction and address left, cards right
+   (the 45 : 55 split of the section). Narrow (900px and below): introduction, cards, address. */
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0, 45fr) minmax(0, 55fr);
+  grid-template-rows:auto 1fr;
+  grid-template-areas:"intro cards" "address cards";
+  column-gap:clamp(32px, 5vw, 80px);
+  align-items:start;
+}
+.intro { grid-area:intro; }
+.cards { grid-area:cards; }
+.address { grid-area:address; }
+
+/* The selected address: plain text on the section's white background, no card. */
+.panel { margin-top:40px; color:var(--color-ink-strong); font-family:var(--font-display); font-size:16px; line-height:1.6; }
+.heading { display:flex; align-items:center; gap:8px; font-weight:600; }
+.pin { flex:none; width:18px; height:18px; fill:var(--color-red); }
+.lines { padding-left:26px; white-space:pre-line; }
+
+@media (max-width:900px) {
+  .layout { grid-template-columns:minmax(0, 1fr); grid-template-rows:none; grid-template-areas:"intro" "cards" "address"; }
+  .cards { margin-top:32px; }
+  .panel { margin-top:24px; }
+}

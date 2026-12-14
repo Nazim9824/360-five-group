@@ -22,3 +22,12 @@ export function ArrowRight({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Location pin beside the selected address (UI Update 06). Filled with the text colour. Decorative. */
+export function LocationPin({ className }: { className?: string }) {
+  return (
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24">
+      <path fillRule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+    </svg>
+  );
+}

@@ -16,18 +16,16 @@ import { differences, measure, openNext, openStatic, type Part } from "./static-
  */
 const S = "#regional-stage";
 const GRID = `${S} > div > div:first-child`;
-const CARDS = `${GRID} > div:nth-child(2)`;
 const ROADMAP = `${S} > div > div:nth-child(2)`;
-const node = (n: number) => `${CARDS} [role="group"] > button:nth-child(${n})`;
+// Found the same way on both sites (the cards' wrapper changed in UI Update 06).
+const node = (n: number) => `${GRID} [role="group"] > button:nth-child(${n})`;
 const PARTS: Part[] = [
   { name: "section", sel: S },
   { name: "wrap", sel: `${S} > div` },
-  { name: "presence grid", sel: GRID },
   { name: "intro", sel: `${GRID} > div:first-child` },
   { name: "title", sel: `${GRID} h2` },
   { name: "introduction", sel: `${GRID} > div:first-child > p` },
-  { name: "cards column", sel: CARDS },
-  { name: "cards group", sel: `${CARDS} [role="group"]` },
+  { name: "cards group", sel: `${GRID} [role="group"]` },
   ...HOME_PRESENCE.countries.flatMap((c, i) => [
     { name: `${c.country} card`, sel: node(i + 1) },
     { name: `${c.country} label`, sel: `${node(i + 1)} > small` },
@@ -35,8 +33,6 @@ const PARTS: Part[] = [
     { name: `${c.country} arrow`, sel: `${node(i + 1)} > span` },
     { name: `${c.country} arrow icon`, sel: `${node(i + 1)} > span > svg` },
   ]),
-  { name: "live region", sel: `${CARDS} > div[aria-live]` },
-  { name: "address panel", sel: `#${HOME_PRESENCE.infoId}` },
   { name: "roadmap", sel: ROADMAP },
   { name: "roadmap left", sel: `${ROADMAP} > div` },
   { name: "roadmap label", sel: `${ROADMAP} > div > p` },
@@ -44,7 +40,17 @@ const PARTS: Part[] = [
   ...HOME_PRESENCE.roadmap.countries.map((c, i) => ({ name: `chip ${c}`, sel: `${ROADMAP} ul > li:nth-child(${i + 1})` })),
   { name: "roadmap text", sel: `${ROADMAP} > p` },
 ];
-const TEXTS = PARTS.filter((p) => ["title", "introduction", "address panel", "roadmap text"].includes(p.name) || p.name.endsWith(" name"));
+const TEXTS = PARTS.filter((p) => ["title", "introduction", "roadmap text"].includes(p.name) || p.name.endsWith(" name"));
+/*
+ * UI Update 06: the selected address moved from a card below the country cards to the left column
+ * (tested in presence-address.spec.ts). Still compared with the static site: the heading, the
+ * introduction and the three country cards (unchanged), in every state, and the roadmap while no
+ * country is selected (a selected address no longer adds height below the cards).
+ */
+const WITHOUT_ROADMAP = PARTS.filter((p) => !["section", "wrap"].includes(p.name) && !p.name.startsWith("roadmap") && !p.name.startsWith("chip "));
+// The cards' wrapper is new (UI Update 06): on narrow screens its 32px space above the cards is a margin
+// instead of the static grid's gap (the cards are at the same place, compared by their boxes).
+const NEW_WRAPPER = /cards group · (margin-top|min-height):/;
 
 const lines = (page: Page, sel: string) =>
   page.locator(sel).evaluate((el) => {
@@ -54,10 +60,10 @@ const lines = (page: Page, sel: string) =>
     return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
   });
 
-async function compare(staticPage: Page, nextPage: Page, label: string) {
+async function compare(staticPage: Page, nextPage: Page, label: string, parts: Part[] = PARTS) {
   // Positions are measured from the section's own top: About Us above it was redesigned (UI Update 04).
-  const out = differences(await measure(staticPage, PARTS, undefined, PARTS[0]!.sel), await measure(nextPage, PARTS, undefined, PARTS[0]!.sel), label);
-  for (const { name, sel } of TEXTS) {
+  const out = differences(await measure(staticPage, parts, undefined, PARTS[0]!.sel), await measure(nextPage, parts, undefined, PARTS[0]!.sel), label).filter((d) => !NEW_WRAPPER.test(d));
+  for (const { name, sel } of TEXTS.filter((t) => parts.includes(t))) {
     const a = await lines(staticPage, sel);
     const b = await lines(nextPage, sel);
     if (a !== b) out.push(`${label} · ${name}: ${a} lines on the static site vs ${b} migrated`);
@@ -68,7 +74,7 @@ async function compare(staticPage: Page, nextPage: Page, label: string) {
     if (a !== b) out.push(`${label} · ${c.country} aria-pressed: static "${a}" vs migrated "${b}"`);
   }
   const a = await staticPage.locator(`#${HOME_PRESENCE.infoId}`).textContent();
-  const b = await nextPage.locator(`#${HOME_PRESENCE.infoId}`).textContent();
+  const b = await nextPage.locator(`#${HOME_PRESENCE.infoId}`).evaluate((el) => ((el as HTMLElement).hidden ? "" : (el as HTMLElement).innerText));
   if (a !== b) out.push(`${label} · address text: static "${a}" vs migrated "${b}"`);
   return out;
 }
@@ -94,7 +100,7 @@ test.describe("homepage Regional Presence matches the approved static site", () 
       await select(page, i + 1);
       await staticPage.mouse.move(0, 0);
       await page.mouse.move(0, 0);
-      mismatches.push(...(await compare(staticPage, page, `${width}px · ${c.country} selected`)));
+      mismatches.push(...(await compare(staticPage, page, `${width}px · ${c.country} selected`, WITHOUT_ROADMAP)));
     }
     await staticPage.close();
     expect(mismatches).toEqual([]);
@@ -106,11 +112,7 @@ test.describe("homepage Regional Presence matches the approved static site", () 
     const staticPage = await browser.newPage();
     await openStatic(staticPage, "home");
     await openNext(page, "home");
-    // India selected, so the address panel is measured too.
-    await select(staticPage, 3);
-    await select(page, 3);
-    await staticPage.mouse.move(0, 0);
-    await page.mouse.move(0, 0);
+    // Nothing selected, so the roadmap is compared too (the address has its own tests).
     const mismatches: string[] = [];
     // Columns stack at 900; cards get smaller at 900 and 430; chips at 430; gutters change at 1080, 760, 430, 370.
     const widths = [1920, 1081, 1080, 1079, 901, 900, 899, 761, 760, 759, 431, 430, 429, 371, 370, 369, 320];
@@ -181,8 +183,8 @@ test.describe("homepage Regional Presence: behaviour, content and accessibility"
       await select(page, i + 1);
       for (const j of [0, 1, 2]) await expect(buttons.nth(j)).toHaveAttribute("aria-pressed", String(i === j));
       await expect(panel).toBeVisible();
-      expect(await panel.textContent()).toBe(c.address);
-      expect(await panel.evaluate((el) => (el as HTMLElement).innerText)).toBe(c.address); // line breaks shown
+      // The approved address, word for word, with its line breaks (UI Update 06: its first line is shown as a heading).
+      expect(await panel.evaluate((el) => (el as HTMLElement).innerText)).toBe(c.address);
       await expect(panel.locator("xpath=..")).toHaveAttribute("aria-live", "polite");
     }
     const chips = page.getByRole("list", { name: HOME_PRESENCE.roadmap.label }).locator("li");
@@ -205,7 +207,7 @@ test.describe("homepage Regional Presence: behaviour, content and accessibility"
       expect(await focused.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
       await page.keyboard.press(i % 2 ? "Space" : "Enter");
       await expect(focused).toHaveAttribute("aria-pressed", "true");
-      expect(await page.locator(`#${HOME_PRESENCE.infoId}`).textContent()).toBe(c.address);
+      expect(await page.locator(`#${HOME_PRESENCE.infoId}`).evaluate((el) => (el as HTMLElement).innerText)).toBe(c.address);
     }
   });
 
