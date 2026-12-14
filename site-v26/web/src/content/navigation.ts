@@ -14,7 +14,11 @@ export const HEADER = {
   links: { home: "Home", services: "Services", team: "Our Team", contact: "Contact Us" },
 } as const;
 
-/** Services mega menu. The intro panel shows only in the phone menu (as on the static site). */
+/**
+ * Services mega menu. Only `services` is shown. The intro card (kicker, title, intro, allServices)
+ * was removed from the phone menu in UI Update 01; its approved text is kept here, unchanged, for
+ * the upcoming Services section redesign.
+ */
 export const MEGA_MENU = {
   kicker: "360 FIVE GROUP",
   title: "Services",

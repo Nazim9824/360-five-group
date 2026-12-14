@@ -1,3 +1,4 @@
+import { applyApprovedChanges } from "./approved-changes";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
@@ -287,6 +288,7 @@ test.describe("browser Back and Forward, compared with the static site", () => {
       return steps;
     };
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
+    await applyApprovedChanges(staticPage);
     const expected = await visit(staticPage, STATIC_URL + "/", staticHref);
     await staticPage.close();
     const steps = await visit(page, "/", (h) => h);

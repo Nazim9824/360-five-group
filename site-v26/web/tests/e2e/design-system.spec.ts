@@ -1,3 +1,4 @@
+import { applyApprovedChanges } from "./approved-changes";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { SAMPLES } from "../../src/content/design-system-samples";
@@ -149,6 +150,7 @@ const normalise = (o: Record<string, string>): Record<string, string> => ({ ...o
 async function openStatic(page: Page, route: Pair["page"]) {
   // The static site links Google Fonts; tests stay offline. Fonts do not change computed styles.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await applyApprovedChanges(page);
   await page.goto(`${STATIC_URL}/#${route}`);
   await page.locator(`main[data-page="${route}"]`).waitFor();
 }

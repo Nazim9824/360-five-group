@@ -71,7 +71,6 @@ test.describe("page quality", () => {
           return {
             name: (e.getAttribute("aria-label") ?? e.textContent ?? "").trim(),
             menu: !!e.closest("#nav") || e.matches('button[aria-controls="nav"]'),
-            intro: !!e.closest("#nav details > div > div:first-child"),
             width: r.width,
             height: r.height,
           };
@@ -84,7 +83,7 @@ test.describe("page quality", () => {
       expect(t.height, t.name).toBeGreaterThanOrEqual(24);
     }
     // Phone menu, as on the static site: menu rows and the menu button 44px or more, the Contact Us
-    // button 42px; the "Services" text link in the menu's intro panel is 35px (approved design).
-    if (phone) for (const t of targets.filter((x) => x.menu && !x.intro)) expect(t.height, t.name).toBeGreaterThanOrEqual(t.name === "Contact Us" ? 42 : 44);
+    // button 42px. (The 35px "Services" link of the menu's intro card was removed in UI Update 01.)
+    if (phone) for (const t of targets.filter((x) => x.menu)) expect(t.height, t.name).toBeGreaterThanOrEqual(t.name === "Contact Us" ? 42 : 44);
   });
 });

@@ -33,19 +33,7 @@
 .menu summary::after { content:""; width:7px; height:7px; margin:-4px 0 0 9px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); transition:transform .2s ease,margin .2s ease; }
 .menu[open] summary::after { margin-top:4px; transform:rotate(225deg); }
 .mega { position:absolute; top:100%; left:50%; width:min(850px,100%); transform:translateX(-50%); display:grid; grid-template-columns:minmax(225px,.72fr) minmax(0,1.65fr); gap:0; padding:8px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-md); background:#fff; box-shadow:0 24px 64px rgba(12,12,14,.15); }
-.megaIntro { display:flex; flex-direction:column; align-items:flex-start; padding:26px 24px; border-radius:14px; color:#fff; background:var(--charcoal); }
-.megaKicker { color:#c5c5c7; font-size:var(--type-label); font-weight:750; letter-spacing:.16em; }
-.megaIntro h2 { margin:18px 0 8px; font-size:var(--type-h2); line-height:var(--leading-heading); letter-spacing:-.055em; }
-.megaIntro p { margin:0; color:rgba(255,255,255,.74); font-size:var(--type-support); line-height:1.65; }
-/* From the static site's global h2 and p rules (styles.css lines 181 and 183), which also reach the menu. */
-.megaIntro h2 { font-weight:570; text-wrap:balance; }
-.megaIntro p { white-space:pre-line; }
-.megaAll { display:inline-flex; align-items:center; gap:16px; margin-top:auto; padding-top:22px; color:#fff; font-size:var(--type-support); font-weight:650; }
-.megaArrow { color:#aaa; transition:transform .2s ease; }
-.megaAll:hover .megaArrow { transform:translate(2px,-2px); }
-.megaArrow svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.5; vertical-align:middle; }
 .mobile { display:none; }
-.megaAll { text-underline-offset:4px; }
 
 /* Lines 237–256: phones */
 @media(max-width:760px) {
@@ -63,10 +51,6 @@
   .menu { width:100%; }
   .menu summary { justify-content:space-between; }
   .mega { position:static; width:100%; transform:none; display:block; margin-top:4px; padding:7px; border-radius:13px; box-shadow:none; background:var(--mist); }
-  .megaIntro { padding:14px; border-radius:9px; }
-  .megaIntro h2 { margin:9px 0 6px; font-size:var(--type-h2); }
-  .megaIntro p { max-width:48ch; font-size:var(--type-support); }
-  .megaAll { padding-top:13px; }
 }
 /* Lines 295–296 */
 @media(max-width:370px) {
@@ -78,11 +62,6 @@
 :global(body:has(main[data-page="home"])) .bar { min-height:66px; }
 :global(body:has(main[data-page="home"])) .links { gap:clamp(12px,2vw,26px); }
 
-/* Lines 354–357: light surfaces */
-.megaIntro { color:var(--ink); background:var(--mist); }
-.megaKicker,.megaIntro p { color:var(--muted); }
-.megaAll { color:var(--ink); }
-
 /* Lines 584–604: header (shared) */
 .header { background:rgba(251,250,247,.96); border-bottom-color:var(--hx-line); }
 .header, .header .mega { font-family:var(--font-display); }
@@ -91,8 +70,6 @@
 .header .links > a:not(.btn):hover, .header .menu summary:hover,
 .header .links a[aria-current="page"]:not(.btn) { color:var(--hx-accent); }
 .header .mega { border-color:var(--hx-line); }
-.header .megaIntro { background:var(--hx-sand); }
-.header .megaAll:hover .megaArrow { transform:none; }
 .header .mobile { color:var(--hx-ink); }
 .mobileIcon { grid-area:1 / 1; width:24px; height:24px; }
 .mobileIconOpen { fill:currentColor; }
@@ -117,7 +94,6 @@
   background:#ffffff;
   box-shadow:var(--shadow-menu);
 }
-.header .megaIntro { display:none; }
 .megaCards { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; }
 .megaCard {
   position:relative;
@@ -148,11 +124,10 @@
   .megaCards { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
 
-/* Phone: the intro, then the services as compact text rows, no photos */
+/* Phone: the services as compact text rows, no photos (the intro card was removed in UI Update 01) */
 @media (max-width:760px) {
   .header .mega { max-height:none; overflow:visible; margin-top:4px; padding:7px; border:0; border-radius:13px; box-shadow:none; background:var(--mist); }
-  .header .megaIntro { display:flex; }
-  .megaCards { grid-template-columns:minmax(0, 1fr); gap:1px; padding-top:5px; }
+  .megaCards { grid-template-columns:minmax(0, 1fr); gap:1px; }
   .megaCard { flex-direction:row; align-items:center; aspect-ratio:auto; min-height:48px; padding:10px 12px; border-radius:9px; color:var(--hx-ink); background:transparent; }
   .megaCard::before { display:none; }
   .megaCardName { max-width:none; font-size:var(--type-support); font-weight:500; line-height:1.35; }

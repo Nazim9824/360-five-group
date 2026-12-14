@@ -1,3 +1,4 @@
+import { applyApprovedChanges } from "./approved-changes";
 import type { Page } from "@playwright/test";
 
 /*
@@ -93,6 +94,7 @@ export function differences(a: Measured, b: Measured, label: string): string[] {
 export async function openStatic(page: Page, route: Route) {
   // The static site links Google Fonts; tests stay offline. The same fonts are installed locally.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await applyApprovedChanges(page);
   await page.goto(`${STATIC_URL}/#${route}`);
   await page.locator(`main[data-page="${route}"]`).waitFor();
   await page.evaluate(() => document.fonts.ready);

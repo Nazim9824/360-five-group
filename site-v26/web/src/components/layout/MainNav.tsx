@@ -107,21 +107,6 @@ export default function MainNav() {
         <details ref={menuRef} className={styles.menu}>
           <summary aria-current={page(current.page === "services")}>{HEADER.links.services}</summary>
           <div className={styles.mega}>
-            <div className={styles.megaIntro}>
-              <span className={styles.megaKicker}>{MEGA_MENU.kicker}</span>
-              <h2>{MEGA_MENU.title}</h2>
-              <p>{MEGA_MENU.intro}</p>
-              <Link
-                className={styles.megaAll}
-                href={pagePath("services")}
-                aria-current={page(current.page === "services" && current.service === null)}
-              >
-                {MEGA_MENU.allServices}{" "}
-                <span className={styles.megaArrow} aria-hidden="true">
-                  <Arrow />
-                </span>
-              </Link>
-            </div>
             <div className={styles.megaCards}>
               {MEGA_MENU.services.map((service) => (
                 <Link

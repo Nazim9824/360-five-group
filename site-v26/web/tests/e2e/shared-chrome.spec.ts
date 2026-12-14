@@ -1,3 +1,4 @@
+import { applyApprovedChanges } from "./approved-changes";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { HEADER } from "../../src/content/navigation";
@@ -63,13 +64,7 @@ const HEADER_PARTS: Part[] = [
 ];
 const MEGA_PARTS: Part[] = [
   { name: "mega panel", sel: MEGA },
-  { name: "mega intro", sel: `${MEGA} > div:first-child` },
-  { name: "mega kicker", sel: `${MEGA} > div:first-child > span` },
-  { name: "mega title", sel: `${MEGA} > div:first-child > h2` },
-  { name: "mega text", sel: `${MEGA} > div:first-child > p` },
-  { name: "mega all-services link", sel: `${MEGA} > div:first-child > a` },
-  { name: "mega all-services arrow", sel: `${MEGA} > div:first-child > a > span` },
-  { name: "mega all-services arrow icon", sel: `${MEGA} > div:first-child > a svg` },
+  // The intro card (kicker, title, text, "Services" link) was removed in UI Update 01 (approved-changes.ts).
   { name: "mega cards", sel: `${MEGA} > div:last-child` },
   { name: "mega card 1", sel: CARD },
   { name: "mega card 1 overlay", sel: CARD, pseudo: "::before" },
@@ -201,6 +196,7 @@ function differences(a: Measured, b: Measured, label: string): string[] {
 async function openStatic(page: Page, route: Route) {
   // The static site links Google Fonts; tests stay offline. The same fonts are installed locally.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await applyApprovedChanges(page);
   await page.goto(`${STATIC_URL}/#${route}`);
   await page.locator(`main[data-page="${route}"]`).waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -294,7 +290,6 @@ test.describe("shared header, menus and footer match the approved static site", 
     { name: "nav: Our Team", route: "home", sel: `${NAV} > a:nth-of-type(2)`, props: COLOURS },
     { name: "nav: Contact Us button", route: "home", sel: `${NAV} > a:last-child`, props: COLOURS },
     { name: "logo", route: "team", sel: `${H} > div > a:first-child`, props: COLOURS },
-    { name: "mega all-services link", route: "team", sel: `${MEGA} > div:first-child > a`, menu: true, props: COLOURS },
     { name: "mega card", route: "team", sel: CARD, menu: true, props: COLOURS },
     { name: "footer email link", route: "team", sel: `${P} > div:nth-child(1) > p > a`, props: COLOURS },
     { name: "footer quick link", route: "team", sel: `${COL1} > div:first-child li:first-child > a`, props: COLOURS },
@@ -429,6 +424,9 @@ test.describe("shared header, menus and footer behave like the static site", () 
   test("phone menu: a long menu scrolls inside the screen", async ({ page, browser }) => {
     test.skip(!isPhone(page), "the phone menu shows at 760px and below");
     const result = await both(page, browser, "team", async (p) => {
+      // Since UI Update 01 (intro card removed) the open menu fits a full phone screen, so a short
+      // screen (landscape phone or browser bars shown) makes the menu longer than the screen.
+      await p.setViewportSize({ width: page.viewportSize()!.width, height: 560 });
       await toggle(p).click();
       await summary(p).click();
       const nav = p.locator(NAV);
@@ -444,7 +442,7 @@ test.describe("shared header, menus and footer behave like the static site", () 
     });
     expect(result.next).toEqual(result.static);
     expect(result.next.scrolls).toBe(true);
-    expect(result.next.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(result.next.bottom).toBeLessThanOrEqual(560);
   });
 
   test("choosing a link closes the menus and marks the new current page", async ({ page, browser }) => {
@@ -584,7 +582,7 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
           .filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden")
           .map((e) => {
             const r = e.getBoundingClientRect();
-            return { header: !!e.closest("#nav") || e.matches('button[aria-controls="nav"]'), intro: !!e.closest("#nav details > div > div:first-child"), name: (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 30), width: Math.round(r.width), height: Math.round(r.height) };
+            return { header: !!e.closest("#nav") || e.matches('button[aria-controls="nav"]'), name: (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 30), width: Math.round(r.width), height: Math.round(r.height) };
           }),
       );
     });
@@ -593,18 +591,17 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
     expect(header.length).toBeGreaterThan(5);
     // Phone menu and its button: the static Contact Us button is 42px tall; every other menu target is
     // at least 44px. (The header logo, 39px tall at 370px and below, is sized as on the static site.)
-    // Exception kept from the approved design (not changed, no redesign): the text link "Services"
-    // in the phone menu's intro panel is 35px tall on the static site too (checked equal above).
+    // The 35px "Services" text link of the menu's intro card was the one exception; the card was
+    // removed in UI Update 01, so every phone-menu target is now checked.
     if (isPhone(page)) {
-      for (const t of header.filter((h) => !h.intro)) expect(t.height, t.name).toBeGreaterThanOrEqual(42);
-      expect(header.filter((h) => h.intro).map((h) => h.height)).toEqual([35]);
+      for (const t of header) expect(t.height, t.name).toBeGreaterThanOrEqual(42);
     }
   });
 
   test("decorative icons are hidden from screen readers; the logo link is named", async ({ page }) => {
     await page.goto("/team/");
     const svgs = await page.locator("body > header svg, body > footer svg").evaluateAll((els) => els.map((e) => e.getAttribute("aria-hidden") === "true" || !!e.closest('[aria-hidden="true"]')));
-    expect(svgs.length).toBeGreaterThan(10);
+    expect(svgs.length).toBe(10); // 10 since the menu intro card's arrow went in UI Update 01
     expect(svgs.every(Boolean)).toBe(true);
     await expect(page.getByRole("link", { name: "360 Five Group home" })).toHaveCount(2);
     // On phones the main navigation is hidden until the menu button opens it (as on the static site).

@@ -9,7 +9,15 @@ test.describe("routes", () => {
       expect(response?.status()).toBe(200);
       await expect(page).toHaveTitle(route.title);
       await expect(page.locator("h1")).toHaveText(route.h1);
-      await expect(page.locator(`nav[aria-label="Main navigation"] a[aria-current="page"]`)).toHaveAttribute("href", route.path);
+      const nav = page.locator(`nav[aria-label="Main navigation"]`);
+      if (route.path === "/services/") {
+        // The Services menu has no link to /services/ itself since UI Update 01 (its intro card was
+        // removed), so the page is marked on the menu's summary, and no link is marked.
+        await expect(nav.locator("summary")).toHaveAttribute("aria-current", "page");
+        await expect(nav.locator(`a[aria-current="page"]`)).toHaveCount(0);
+      } else {
+        await expect(nav.locator(`a[aria-current="page"]`)).toHaveAttribute("href", route.path);
+      }
       await page.reload();
       expect(new URL(page.url()).pathname).toBe(route.path);
       await expect(page.locator("h1")).toHaveText(route.h1);
