@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ADDED_IMAGES } from "./approved-changes";
 import { watchPage } from "./helpers";
 import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
 
@@ -16,12 +17,30 @@ const PARTS: Part[] = [
   ...Array.from({ length: SECTION_COUNT }, (_, i) => ({ name: `section ${i + 1}`, sel: section(i + 1) })),
   { name: "footer", sel: "body footer" },
 ];
+/** The page height below About Us may differ by 1px: About Us now ends at a fraction of a pixel. */
+const withinOnePx = (m: string) => {
+  const v = m.match(/page height below About Us: static "(\d+)" vs migrated "(\d+)"/);
+  return !v || Math.abs(Number(v[1]) - Number(v[2])) > 1;
+};
 const BOX = ["box x", "box y", "box width", "box height", "background-color", "background-image", "padding-top", "padding-bottom", "color"];
 
+/*
+ * UI Update 04 redesigned About Us (section 2): see approved-changes.ts (REDESIGNED.homeAbout) and
+ * about-scroll.spec.ts. It is left out here, the Hero is measured from the top of the page, and the
+ * sections after About Us (and the footer) from the top of the Services section.
+ */
 async function pageShape(page: Page) {
-  const all = await measure(page, PARTS);
-  const keep = Object.fromEntries(Object.entries(all).map(([k, row]) => [k, Object.fromEntries(Object.entries(row).filter(([p]) => BOX.includes(p) || p === "element"))]));
-  keep.document = { "page height": String(await page.evaluate(() => document.documentElement.scrollHeight)) };
+  const keepBox = (all: Awaited<ReturnType<typeof measure>>) =>
+    Object.fromEntries(Object.entries(all).map(([k, row]) => [k, Object.fromEntries(Object.entries(row).filter(([p]) => BOX.includes(p) || p === "element"))]));
+  const top = keepBox(await measure(page, PARTS.filter((p) => p.name === "main" || p.name === "section 1")));
+  delete top.main!["box height"];
+  const rest = keepBox(await measure(page, PARTS.filter((p) => !["main", "section 1", "section 2"].includes(p.name)), undefined, section(3)));
+  const keep = { ...top, ...rest };
+  keep.document = {
+    "page height below About Us": String(
+      await page.evaluate((s) => Math.round(document.documentElement.scrollHeight - (document.querySelector(s)!.getBoundingClientRect().top + window.scrollY)), section(3)),
+    ),
+  };
   return keep;
 }
 
@@ -55,7 +74,7 @@ test.describe("complete homepage matches the approved static homepage", () => {
     await expect(page.locator('main[data-page="home"] > section')).toHaveCount(SECTION_COUNT);
     await expect(staticPage.locator('main[data-page="home"] > section')).toHaveCount(SECTION_COUNT);
     await expect(page.locator('main[data-page="home"] > :not(section)')).toHaveCount(0); // no placeholders left
-    const mismatches = differences(await pageShape(staticPage), await pageShape(page), `${page.viewportSize()!.width}px`);
+    const mismatches = differences(await pageShape(staticPage), await pageShape(page), `${page.viewportSize()!.width}px`).filter(withinOnePx);
     await staticPage.close();
     expect(mismatches).toEqual([]);
   });
@@ -71,7 +90,7 @@ test.describe("complete homepage matches the approved static homepage", () => {
     for (const width of widths) {
       await staticPage.setViewportSize({ width, height: 900 });
       await page.setViewportSize({ width, height: 900 });
-      mismatches.push(...differences(await pageShape(staticPage), await pageShape(page), `${width}px`));
+      mismatches.push(...differences(await pageShape(staticPage), await pageShape(page), `${width}px`).filter(withinOnePx));
     }
     await staticPage.close();
     expect(mismatches).toEqual([]);
@@ -84,7 +103,10 @@ test.describe("complete homepage matches the approved static homepage", () => {
     expect(await sectionTexts(page)).toEqual(await sectionTexts(staticPage));
     const mine = await pictures(page);
     const theirs = await pictures(staticPage);
-    expect(mine.map(({ file, alt }) => ({ file, alt }))).toEqual(theirs.map(({ file, alt }) => ({ file, alt })));
+    const added = ADDED_IMAGES.home!;
+    const isAdded = (p: { file: string; alt: string }) => added.some((a) => p.file.endsWith(a.file) && p.alt === a.alt);
+    expect(mine.filter(isAdded)).toHaveLength(added.length); // the approved new picture is there once
+    expect(mine.filter((p) => !isAdded(p)).map(({ file, alt }) => ({ file, alt }))).toEqual(theirs.map(({ file, alt }) => ({ file, alt })));
     expect(mine.every((p) => p.shown), JSON.stringify(mine)).toBe(true);
     expect(await tabOrder(page)).toEqual(await tabOrder(staticPage));
     await staticPage.close();

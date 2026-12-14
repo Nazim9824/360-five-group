@@ -1,5 +1,17 @@
-/* About Us styles no design-system component covers, copied unchanged from site-v26/public/styles.css
-   (lines 752–754): title spacing and the paragraph measure and spacing. */
+/* About Us title and paragraph spacing, copied unchanged from site-v26/public/styles.css (lines 752–754). */
 .title { margin:0 0 28px; }
 .copy p { max-width:62ch; margin:0 0 18px; }
 .copy p:last-child { margin-bottom:0; }
+
+/* UI Update 04: the promise statement as a full-width editorial line below the section's layout. */
+.statement {
+  max-width:32ch;
+  margin:0;
+  color:var(--hx-ink);
+  font-size:clamp(26px, 3.2vw, 44px);
+  font-weight:500;
+  line-height:1.2;
+  letter-spacing:-.025em;
+  font-variation-settings:var(--font-optical);
+  text-wrap:balance;
+}

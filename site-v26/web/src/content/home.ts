@@ -28,6 +28,12 @@ export const HOME_ABOUT = {
     { source: 5, text: "We bring together experienced professionals, local market knowledge and an integrated network of business advisors to make cross-border business expansion simpler, more efficient and accessible." },
   ],
   promise: { source: 6, text: "From market entry to business expansion, we are your partner in navigating opportunities across borders." },
+  /**
+   * UI Update 04: temporary image supplied by the owner (to be replaced). Change only this entry to
+   * replace it: the scroll animation reads the size from here. Decorative (alt=""): the section's
+   * text says everything; no description is invented.
+   */
+  image: { src: "/assets/about/about-temporary.webp", width: 740, height: 493, alt: "" },
 } as const;
 
 /**

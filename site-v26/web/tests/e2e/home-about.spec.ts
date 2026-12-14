@@ -41,7 +41,10 @@ async function compare(staticPage: Page, nextPage: Page, label: string) {
   return out;
 }
 
-test.describe("homepage About Us matches the approved static site", () => {
+// Historical (migration): UI Update 04 redesigned this section (approved-changes.ts, REDESIGNED.homeAbout),
+// so the static comparison no longer applies. Kept for the record; the new design is tested in
+// about-scroll.spec.ts.
+test.describe.skip("homepage About Us matches the approved static site", () => {
   test("computed styles, positions, sizes and line breaks", async ({ page, browser }) => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "home");
@@ -71,7 +74,7 @@ test.describe("homepage About Us matches the approved static site", () => {
 });
 
 test.describe("homepage About Us: content, links and accessibility", () => {
-  test("approved text in the same elements; the promise card is a side note (aside)", async ({ page }) => {
+  test("approved text in the same elements; the promise statement below the layout (UI Update 04)", async ({ page }) => {
     const problems = watchPage(page);
     await page.goto("/");
     const about = page.locator(S);
@@ -82,8 +85,11 @@ test.describe("homepage About Us: content, links and accessibility", () => {
       await expect(paragraphs.nth(i)).toHaveText(p.text);
       await expect(paragraphs.nth(i)).toHaveAttribute("data-source", String(p.source));
     }
-    await expect(about.locator("aside > p")).toHaveText(HOME_ABOUT.promise.text);
-    await expect(about.locator("aside > p")).toHaveAttribute("data-source", String(HOME_ABOUT.promise.source));
+    const promise = about.locator(`p[data-source="${HOME_ABOUT.promise.source}"]`);
+    await expect(promise).toHaveCount(1); // once, not duplicated
+    await expect(promise).toHaveText(HOME_ABOUT.promise.text);
+    await expect(about.locator("aside")).toHaveCount(0); // the side card is gone
+    expect(await promise.evaluate((p) => p.compareDocumentPosition(document.querySelector("#about h2")!) & Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
     // Section order: Hero, then About Us.
     expect(await page.locator("main > section").nth(1).getAttribute("id")).toBe("about");
     expect(problems).toEqual([]);

@@ -39,7 +39,8 @@ const lines = (page: Page, sel: string) =>
   });
 
 async function compare(staticPage: Page, nextPage: Page, label: string) {
-  const out = differences(await measure(staticPage, PARTS), await measure(nextPage, PARTS), label);
+  // Positions are measured from the section's own top: About Us above it was redesigned (UI Update 04).
+  const out = differences(await measure(staticPage, PARTS, undefined, PARTS[0]!.sel), await measure(nextPage, PARTS, undefined, PARTS[0]!.sel), label);
   for (const [i, s] of SERVICES.entries()) {
     const sel = `${card(i + 1)} > a > span > span`;
     const a = await lines(staticPage, sel);

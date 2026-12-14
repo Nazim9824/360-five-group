@@ -1,0 +1,36 @@
+/* Scroll-driven picture reveal (UI Update 04). The rules without [data-motion] are the final layout,
+   shown as is for reduced motion and without JavaScript. */
+.section { padding-block:var(--section-y); background:var(--hx-surface); overflow-x:clip; }
+
+/* Final layout: picture left, text right (each about half), from 901px; stacked at 900px and below. */
+.layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:clamp(40px, 5vw, 88px); align-items:center; }
+@media (max-width:900px) {
+  .layout { grid-template-columns:minmax(0, 1fr); gap:clamp(28px, 6vw, 40px); }
+}
+
+/* The picture's final box keeps the image's own proportions (set inline from its width and height). */
+.slot { position:relative; }
+.media { position:absolute; inset:0; overflow:hidden; transform-origin:0 0; background:var(--hx-bg); }
+.media img { display:block; width:100%; height:100%; object-fit:cover; }
+.copy { position:relative; }
+
+/* Statement below the whole layout: a plain editorial line, full width, no card. */
+.footer { margin-top:clamp(56px, 7vw, 96px); }
+
+/* Motion on: the picture is drawn above the text it uncovers. */
+.section[data-motion="pinned"] .media,
+.section[data-motion="flow"] .media { z-index:2; will-change:transform; }
+.section[data-motion="pinned"] .copy,
+.section[data-motion="flow"] .copy { z-index:1; will-change:opacity, transform; }
+
+/* Pinned (wide screens): the stage holds below the header for the scroll distance. */
+.section[data-motion="pinned"] { padding-top:0; }
+.section[data-motion="pinned"] .track { height:calc(var(--stage-h) + var(--distance)); }
+.section[data-motion="pinned"] .stage {
+  position:sticky;
+  top:var(--header-h);
+  height:var(--stage-h);
+  display:grid;
+  align-content:center;
+  overflow:hidden;
+}

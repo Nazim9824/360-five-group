@@ -86,7 +86,19 @@ export async function applyApprovedChanges(page: Page) {
  */
 export const REDESIGNED = {
   teamHeader: "UI Update 02: Our Team header banner",
+  /**
+   * UI Update 04: the homepage About Us section is a scroll-driven picture reveal, with the promise
+   * statement below it (no side card); tested in about-scroll.spec.ts. The sections below it are
+   * still compared with the static site, measured from the top of the Services section.
+   */
+  homeAbout: "UI Update 04: homepage About Us scroll reveal",
 } as const;
+
+/** Pictures an approved change added to a page (file and alt text), with the approved file. */
+export const ADDED_IMAGES: Record<string, { file: string; alt: string; staticPath: null }[]> = {
+  // UI Update 04: the owner's temporary About Us picture (no static counterpart; decorative).
+  home: [{ file: "about-temporary.webp", alt: "", staticPath: null }],
+};
 
 /** Background images an approved change added to a page, and the approved file each one is. */
 export const ADDED_BACKGROUNDS: Record<string, { file: string; staticPath: string }[]> = {

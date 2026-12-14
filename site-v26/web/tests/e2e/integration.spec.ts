@@ -1,4 +1,4 @@
-import { ADDED_BACKGROUNDS, applyApprovedChanges } from "./approved-changes";
+import { ADDED_BACKGROUNDS, ADDED_IMAGES, applyApprovedChanges } from "./approved-changes";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
@@ -328,7 +328,10 @@ test.describe("content and assets: nothing approved is lost", () => {
       const mine = await read(page);
       expect(mine.text).toBe(theirs.text);
       expect(mine.sources).toEqual(theirs.sources);
-      expect(mine.images).toEqual(theirs.images);
+      const addedImages = ADDED_IMAGES[route] ?? [];
+      const isAddedImage = (i: { file: string; alt: string }) => addedImages.some((a) => a.file === i.file && a.alt === i.alt);
+      expect(mine.images.filter(isAddedImage)).toHaveLength(addedImages.length);
+      expect(mine.images.filter((i) => !isAddedImage(i))).toEqual(theirs.images);
       const added = ADDED_BACKGROUNDS[route] ?? [];
       expect(mine.backgrounds).toEqual([...new Set([...theirs.backgrounds, ...added.map((a) => a.file)])].sort());
       expect(mine.icons).toEqual(theirs.icons);
@@ -337,6 +340,7 @@ test.describe("content and assets: nothing approved is lost", () => {
       const files = (urls: string[]) => new Map(urls.map((u) => [u.split("/").pop()!, u]));
       const staticFiles = files([...theirs.imageUrls, ...theirs.backgroundUrls, ...added.map((a) => STATIC_URL + a.staticPath)]);
       for (const [file, url] of files([...mine.imageUrls, ...mine.backgroundUrls])) {
+        if (addedImages.some((a) => a.file === file)) continue; // new owner-supplied picture: no static file to compare
         const [a, b] = [await request.get(url), await request.get(staticFiles.get(file)!)];
         expect(a.status(), file).toBe(200);
         expect(Buffer.compare(await a.body(), await b.body()), `${file} differs from the approved file`).toBe(0);
