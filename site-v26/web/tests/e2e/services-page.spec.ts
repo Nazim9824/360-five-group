@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { SERVICES } from "../../src/content/services";
 import { SERVICE_DETAILS, SERVICES_CLOSE, SERVICES_HERO } from "../../src/content/services-page";
+import { applyApprovedChanges } from "./approved-changes";
 import { watchPage } from "./helpers";
 import { differences, measure, openNext, openStatic, STATIC_URL, type Part } from "./static-compare";
 
@@ -179,6 +180,7 @@ test.describe("Services page: content, links and navigation", () => {
   test("direct service addresses open at their section, where the static page puts it", async ({ page, browser }) => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await staticPage.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+    await applyApprovedChanges(staticPage); // e.g. the taller desktop header (UI Update 05)
     const settle = async (p: Page) => {
       let last = -1;
       for (let i = 0; i < 60; i++) {

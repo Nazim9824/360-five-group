@@ -70,9 +70,10 @@ export async function applyApprovedChanges(page: Page) {
         });
       }
     };
-    const apply = () => {
+    // The styles go in as soon as <body> starts (the <head> and its stylesheet are complete by
+    // then), before the static script lays out the page and scrolls to a section.
+    const styles = () => {
       for (const c of changes) {
-        for (const sel of c.remove) document.querySelectorAll(sel).forEach((e) => e.remove());
         if (!document.querySelector(`style[data-approved-change="${c.name}"]`)) {
           const style = document.createElement("style");
           style.dataset.approvedChange = c.name;
@@ -80,12 +81,19 @@ export async function applyApprovedChanges(page: Page) {
           document.head.append(style);
         }
       }
+    };
+    const apply = () => {
+      styles();
+      for (const c of changes) for (const sel of c.remove) document.querySelectorAll(sel).forEach((e) => e.remove());
       swap(document);
       document.querySelectorAll("template").forEach((t) => swap(t.content));
     };
     // Content the static script adds later (copied from its templates) is changed as it arrives.
     new MutationObserver((records) => {
-      for (const r of records) r.addedNodes.forEach((n) => n instanceof Element && swap(n.parentNode ?? n));
+      for (const r of records) r.addedNodes.forEach((n) => {
+        if (n instanceof HTMLBodyElement) styles();
+        if (n instanceof Element) swap(n.parentNode ?? n);
+      });
     }).observe(document, { childList: true, subtree: true });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply, { once: true });
     else apply();

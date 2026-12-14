@@ -61,6 +61,8 @@ test.describe("homepage About Us scroll reveal (UI Update 04)", () => {
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
       const at_ = `${width}px`;
+      // Wait until the page script has set the animation up (the section is measured in that state).
+      await page.waitForFunction((s) => document.querySelector<HTMLElement>(s)?.dataset.motion !== "off", S);
       const ys = await positions(page, 24);
       const forward: State[] = [];
       for (const y of ys) forward.push(await at(page, y));
