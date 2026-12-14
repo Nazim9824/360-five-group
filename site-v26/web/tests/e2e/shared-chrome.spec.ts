@@ -1,4 +1,4 @@
-import { applyApprovedChanges } from "./approved-changes";
+import { REDESIGNED, applyApprovedChanges } from "./approved-changes";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { HEADER } from "../../src/content/navigation";
@@ -211,6 +211,14 @@ const isPhone = (page: Page) => page.viewportSize()!.width <= 760;
 const toggle = (page: Page) => page.locator(`${H} button[aria-controls="nav"]`);
 const summary = (page: Page) => page.locator(`${NAV} summary`);
 const settle = (page: Page) => page.waitForTimeout(300); // colour and chevron transitions (.2s)
+/** UI Update 09: on phones the menu panel and its contents are redesigned (REDESIGNED.phoneMenu). */
+const inPhoneMenu = (page: Page, sel: string) => isPhone(page) && (sel.startsWith(NAV) || sel.startsWith(MEGA));
+/** Opens the phone menu and waits for the UI Update 09 panel to finish sliding in (.18s), so the
+ * next click does not land on a moving element (the static menu had no animation). */
+async function openPhoneMenu(page: Page) {
+  await toggle(page).click();
+  await settle(page);
+}
 
 /** Every compared state of the header and footer at the page's current width. */
 async function compareStates(staticPage: Page, nextPage: Page, label: string): Promise<string[]> {
@@ -220,15 +228,13 @@ async function compareStates(staticPage: Page, nextPage: Page, label: string): P
     await p.mouse.move(0, 0);
   }
   await Promise.all([settle(staticPage), settle(nextPage)]);
-  // 1. Closed.
-  out.push(...differences(await measure(staticPage, HEADER_PARTS, "page"), await measure(nextPage, HEADER_PARTS, "page"), `${label} closed`));
+  // 1. Closed. On phones the menu's own parts are left out (redesigned, see REDESIGNED.phoneMenu):
+  // the header bar, logo and menu button are still compared.
+  const closedParts = HEADER_PARTS.filter((part) => !inPhoneMenu(nextPage, part.sel));
+  out.push(...differences(await measure(staticPage, closedParts, "page"), await measure(nextPage, closedParts, "page"), `${label} closed`));
   out.push(...differences(await measure(staticPage, FOOTER_PARTS, "footer"), await measure(nextPage, FOOTER_PARTS, "footer"), `${label} footer`));
-  // 2. Phones: menu open, Services closed.
-  if (isPhone(nextPage)) {
-    for (const p of [staticPage, nextPage]) await toggle(p).click();
-    await Promise.all([settle(staticPage), settle(nextPage)]);
-    out.push(...differences(await measure(staticPage, HEADER_PARTS, "page"), await measure(nextPage, HEADER_PARTS, "page"), `${label} phone menu open`));
-  }
+  // 2. Phones: the open menu is the UI Update 09 panel, tested in phone-menu.spec.ts.
+  if (isPhone(nextPage)) return out;
   // 3. Services menu open.
   for (const p of [staticPage, nextPage]) await summary(p).click();
   await Promise.all([settle(staticPage), settle(nextPage)]);
@@ -312,6 +318,7 @@ test.describe("shared header, menus and footer match the approved static site", 
           current = item.route;
         }
         const read = async (p: Page) => {
+          if (inPhoneMenu(p, item.sel)) return { skipped: REDESIGNED.phoneMenu } as Record<string, string>;
           await p.keyboard.press("Escape");
           if (isPhone(p) && (item.sel.startsWith(NAV) || item.sel.startsWith(MEGA)) && (await toggle(p).getAttribute("aria-expanded")) === "false") await toggle(p).click();
           if (item.menu && !(await p.locator(`${NAV} > details`).evaluate((d) => (d as HTMLDetailsElement).open))) await summary(p).click();
@@ -370,7 +377,7 @@ test.describe("shared header, menus and footer behave like the static site", () 
   test("Services menu: opens and closes with the mouse, Enter and Space", async ({ page, browser }) => {
     const result = await both(page, browser, "team", async (p) => {
       const log: unknown[] = [];
-      if (isPhone(p)) await toggle(p).click();
+      if (isPhone(p)) await openPhoneMenu(p);
       await summary(p).click();
       log.push((await state(p)).servicesOpen);
       await summary(p).click();
@@ -392,7 +399,7 @@ test.describe("shared header, menus and footer behave like the static site", () 
 
   test("Escape closes the Services menu and returns focus to its summary", async ({ page, browser }) => {
     const result = await both(page, browser, "team", async (p) => {
-      if (isPhone(p)) await toggle(p).click();
+      if (isPhone(p)) await openPhoneMenu(p);
       await summary(p).click();
       await p.locator(CARD).focus();
       await p.keyboard.press("Escape");
@@ -423,11 +430,13 @@ test.describe("shared header, menus and footer behave like the static site", () 
 
   test("phone menu: a long menu scrolls inside the screen", async ({ page, browser }) => {
     test.skip(!isPhone(page), "the phone menu shows at 760px and below");
+    // UI Update 09: the floating panel is not the static menu any more (REDESIGNED.phoneMenu), so
+    // the result is checked on its own instead of being compared with the static site.
     const result = await both(page, browser, "team", async (p) => {
       // Since UI Update 01 (intro card removed) the open menu fits a full phone screen, so a short
       // screen (landscape phone or browser bars shown) makes the menu longer than the screen.
       await p.setViewportSize({ width: page.viewportSize()!.width, height: 560 });
-      await toggle(p).click();
+      await openPhoneMenu(p);
       await summary(p).click();
       const nav = p.locator(NAV);
       const before = await nav.evaluate((n) => ({ overflow: getComputedStyle(n).overflowY, scrolls: n.scrollHeight > n.clientHeight, bottom: Math.round(n.getBoundingClientRect().bottom) }));
@@ -440,21 +449,20 @@ test.describe("shared header, menus and footer behave like the static site", () 
       await last.scrollIntoViewIfNeeded();
       return { ...before, scrolled: scrolled > 0, lastVisible: await last.isVisible(), pageScrollY: await p.evaluate(() => Math.round(window.scrollY)) };
     });
-    expect(result.next).toEqual(result.static);
-    expect(result.next.scrolls).toBe(true);
+    expect(result.next).toMatchObject({ overflow: "auto", scrolls: true, scrolled: true, lastVisible: true, pageScrollY: 0 });
     expect(result.next.bottom).toBeLessThanOrEqual(560);
   });
 
   test("choosing a link closes the menus and marks the new current page", async ({ page, browser }) => {
     const result = await both(page, browser, "team", async (p, site) => {
       const log: unknown[] = [];
-      if (isPhone(p)) await toggle(p).click();
+      if (isPhone(p)) await openPhoneMenu(p);
       await summary(p).click();
       await p.locator(`${MEGA} [data-service="gateway-to-india"]`).click();
       await p.waitForURL(site === "static" ? /#gateway-to-india$/ : /\/services\/#gateway-to-india$/);
       await p.waitForTimeout(400);
       log.push(await state(p));
-      if (isPhone(p)) await toggle(p).click();
+      if (isPhone(p)) await openPhoneMenu(p);
       await p.locator(`${NAV} > a:nth-of-type(2)`).click();
       await p.waitForURL(site === "static" ? /#team$/ : /\/team\/$/);
       await p.waitForTimeout(400);
@@ -492,7 +500,7 @@ test.describe("shared header, menus and footer behave like the static site", () 
 
   test("skip link closes open menus and moves focus to the page content", async ({ page, browser }) => {
     const result = await both(page, browser, "team", async (p) => {
-      if (isPhone(p)) await toggle(p).click();
+      if (isPhone(p)) await openPhoneMenu(p);
       await summary(p).click();
       const url = p.url();
       await p.locator("a.skip").focus();
@@ -538,7 +546,7 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
       test.skip(open === "phone" && !isPhone(page), "phones only");
       await page.goto("/team/");
       await page.evaluate(() => document.fonts.ready);
-      if ((open === "phone" || open === "services") && isPhone(page)) await toggle(page).click();
+      if ((open === "phone" || open === "services") && isPhone(page)) await openPhoneMenu(page);
       if (open === "services") await summary(page).click();
       await settle(page);
       const results = await new AxeBuilder({ page })
@@ -574,7 +582,7 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
 
   test("touch targets: same sizes as the static site; phone-menu targets at least 42px tall", async ({ page, browser }) => {
     const result = await both(page, browser, "team", async (p) => {
-      if (isPhone(p)) await toggle(p).click();
+      if (isPhone(p)) await openPhoneMenu(p);
       await summary(p).click();
       await settle(p);
       return p.evaluate(() =>
@@ -586,7 +594,10 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
           }),
       );
     });
-    expect(result.next).toEqual(result.static);
+    // On phones the menu's targets are the UI Update 09 panel's rows (REDESIGNED.phoneMenu): the
+    // other targets (logo, menu button, footer) are still compared with the static site.
+    const comparable = (list: typeof result.next) => (isPhone(page) ? list.filter((t) => !t.header || t.name === HEADER.openMenu || t.name === HEADER.closeMenu) : list);
+    expect(comparable(result.next)).toEqual(comparable(result.static));
     const header = result.next.filter((t) => t.header);
     expect(header.length).toBeGreaterThan(5);
     // Phone menu and its button: the static Contact Us button is 42px tall; every other menu target is
@@ -595,13 +606,16 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
     // removed in UI Update 01, so every phone-menu target is now checked.
     if (isPhone(page)) {
       for (const t of header) expect(t.height, t.name).toBeGreaterThanOrEqual(42);
+      // UI Update 09: every row of the panel is at least 44px tall.
+      for (const t of header.filter((x) => x.name !== HEADER.openMenu && x.name !== HEADER.closeMenu)) expect(t.height, t.name).toBeGreaterThanOrEqual(44);
     }
   });
 
   test("decorative icons are hidden from screen readers; the logo link is named", async ({ page }) => {
     await page.goto("/team/");
     const svgs = await page.locator("body > header svg, body > footer svg").evaluateAll((els) => els.map((e) => e.getAttribute("aria-hidden") === "true" || !!e.closest('[aria-hidden="true"]')));
-    expect(svgs.length).toBe(10); // 10 since the menu intro card's arrow went in UI Update 01
+    // 10 since the menu intro card's arrow went in UI Update 01; 14 with the four phone-menu icons (UI Update 09).
+    expect(svgs.length).toBe(14);
     expect(svgs.every(Boolean)).toBe(true);
     await expect(page.getByRole("link", { name: "360 Five Group home" })).toHaveCount(2);
     // On phones the main navigation is hidden until the menu button opens it (as on the static site).

@@ -61,7 +61,10 @@ test.describe("page quality", () => {
     await page.goto("/");
     const toggle = page.locator('button[aria-controls="nav"]');
     const phone = await toggle.isVisible();
-    if (phone) await toggle.click();
+    if (phone) {
+      await toggle.click();
+      await page.waitForTimeout(300); // UI Update 09: the phone menu slides in over .18s
+    }
     await page.locator('nav[aria-label="Main navigation"] summary').click();
     const targets = await page.locator("body > header").evaluate((header) =>
       [...header.querySelectorAll<HTMLElement>("a, button, summary")]

@@ -1,4 +1,4 @@
-import { ADDED_BACKGROUNDS, ADDED_IMAGES, applyApprovedChanges } from "./approved-changes";
+import { ADDED_BACKGROUNDS, ADDED_ICONS, ADDED_IMAGES, applyApprovedChanges } from "./approved-changes";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
@@ -31,7 +31,10 @@ const nav = (page: Page) => page.locator('nav[aria-label="Main navigation"]');
 const toggle = (page: Page) => page.locator('button[aria-controls="nav"]');
 const isPhone = (page: Page) => toggle(page).isVisible();
 async function openPhoneMenu(page: Page) {
-  if ((await isPhone(page)) && (await toggle(page).getAttribute("aria-expanded")) === "false") await toggle(page).click();
+  if ((await isPhone(page)) && (await toggle(page).getAttribute("aria-expanded")) === "false") {
+    await toggle(page).click();
+    await page.waitForTimeout(300); // UI Update 09: the phone menu slides in over .18s
+  }
 }
 const stayed = (page: Page) => page.evaluate(() => (window as unknown as { __stayed?: boolean }).__stayed === true);
 /** Waits until the page has stopped scrolling (smooth scrolling), as a visitor would before the next click. */
@@ -256,7 +259,10 @@ test.describe("browser Back and Forward, compared with the static site", () => {
       const click = async (sel: string) => p.locator(sel).filter({ visible: true }).first().click();
       const menu = async () => {
         const t = p.locator('button[aria-controls="nav"]');
-        if ((await t.isVisible()) && (await t.getAttribute("aria-expanded")) === "false") await t.click();
+        if ((await t.isVisible()) && (await t.getAttribute("aria-expanded")) === "false") {
+          await t.click();
+          await p.waitForTimeout(300); // UI Update 09: the phone menu slides in over .18s
+        }
       };
       const steps: Array<{ hash: string; y: number }> = [];
       await p.goto(base);
@@ -334,7 +340,10 @@ test.describe("content and assets: nothing approved is lost", () => {
       expect(mine.images.filter((i) => !isAddedImage(i))).toEqual(theirs.images);
       const added = ADDED_BACKGROUNDS[route] ?? [];
       expect(mine.backgrounds).toEqual([...new Set([...theirs.backgrounds, ...added.map((a) => a.file)])].sort());
-      expect(mine.icons).toEqual(theirs.icons);
+      // UI Update 09 added the four phone-menu icons; every other icon is the static page's.
+      const isAddedIcon = (html: string) => ADDED_ICONS.some((d) => html.startsWith(`<path d="${d}`));
+      expect(mine.icons.filter(isAddedIcon).map((html) => ADDED_ICONS.findIndex((d) => html.startsWith(`<path d="${d}`)))).toEqual([0, 1, 2, 3]);
+      expect(mine.icons.filter((html) => !isAddedIcon(html))).toEqual(theirs.icons);
       expect(mine.emails).toEqual(theirs.emails);
       // Every picture, illustration, logo and background is byte-for-byte the approved file.
       const files = (urls: string[]) => new Map(urls.map((u) => [u.split("/").pop()!, u]));

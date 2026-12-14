@@ -32,3 +32,53 @@ export function LocationPin({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * Phone-menu icons (UI Update 09), the owner's line icons, paths unchanged. Drawn with a 1.5px
+ * line in the text colour (stroke: currentColor), as supplied. Decorative: hidden from screen
+ * readers (the link text names each item).
+ */
+const lineIcon = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+/** Home (owner's home-06.svg). */
+export function HomeIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" {...lineIcon}>
+      <path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z" />
+      <path d="M15 13.5C15 11.8431 13.6568 10.5 12 10.5C10.3431 10.5 9 11.8431 9 13.5C9 15.1568 10.3431 16.5 12 16.5C13.6568 16.5 15 15.1568 15 13.5Z" strokeLinecap="butt" />
+    </svg>
+  );
+}
+
+/** Services (owner's work.svg). */
+export function ServicesIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" {...lineIcon}>
+      <path d="M9 21H15C17.8089 21 19.2134 21 20.2223 20.3259C20.659 20.034 21.034 19.659 21.3259 19.2223C22 18.2134 22 16.8089 22 14C22 11.1911 22 9.78661 21.3259 8.77772C21.034 8.34096 20.659 7.96596 20.2223 7.67412C19.2134 7 17.8089 7 15 7H9C6.19108 7 4.78661 7 3.77772 7.67412C3.34096 7.96596 2.96596 8.34096 2.67412 8.77772C2 9.78661 2 11.1911 2 14C2 16.8089 2 18.2134 2.67412 19.2223C2.96596 19.659 3.34096 20.034 3.77772 20.3259C4.78661 21 6.19108 21 9 21Z" />
+      <path d="M16 7C16 5.11438 16 4.17157 15.4142 3.58579C14.8284 3 13.8856 3 12 3C10.1144 3 9.17157 3 8.58579 3.58579C8 4.17157 8 5.11438 8 7" />
+      <path d="M6 11L6.65197 11.202C8.36853 11.734 10.1843 12 12 12M12 12C13.8157 12 15.6315 11.734 17.348 11.202L18 11M12 12V14" />
+    </svg>
+  );
+}
+
+/** Our Team (owner's user-multiple-02.svg). */
+export function TeamIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" {...lineIcon}>
+      <path d="M18.5 7C18.5 9.20914 16.7091 11 14.5 11C12.2909 11 10.5 9.20914 10.5 7C10.5 4.79086 12.2909 3 14.5 3C16.7091 3 18.5 4.79086 18.5 7Z" />
+      <path d="M8 11C6.34315 11 5 9.65685 5 8C5 6.34315 6.34315 5 8 5" />
+      <path d="M14.5 14C9.8125 14 7 16.5 7 19C7 20.1046 7.83947 21 8.875 21H20.125C21.1605 21 22 20.1046 22 19C22 16.5 19.1875 14 14.5 14Z" />
+      <path d="M4 19.9992H3.5C2.67157 19.9992 2 19.2317 2 18.2849C2 16.673 3.27307 15.0612 5.5 14.3613" />
+    </svg>
+  );
+}
+
+/** Contact Us (owner's sms.svg). */
+export function ContactIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" {...lineIcon} strokeMiterlimit={10}>
+      <path d="M17 20.5H7C4 20.5 2 19 2 15.5V8.5C2 5 4 3.5 7 3.5H17C20 3.5 22 5 22 8.5V15.5C22 19 20 20.5 17 20.5Z" />
+      <path d="M17 9L13.87 11.5C12.84 12.32 11.15 12.32 10.12 11.5L7 9" />
+    </svg>
+  );
+}

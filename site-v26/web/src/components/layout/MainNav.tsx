@@ -9,7 +9,7 @@ import { currentNav } from "@/lib/current-nav";
 import { CLOSE_MENUS_EVENT, useLocationHash } from "@/lib/location-hash";
 import { pagePath, serviceHref } from "@/lib/routes";
 import { cx } from "@/lib/cx";
-import { LinkArrow } from "@/components/ui/icons";
+import { ContactIcon, HomeIcon, LinkArrow, ServicesIcon, TeamIcon } from "@/components/ui/icons";
 import styles from "./SiteHeader.module.css";
 
 const page = (current: boolean) => (current ? ("page" as const) : undefined);
@@ -22,6 +22,10 @@ const page = (current: boolean) => (current ? ("page" as const) : undefined);
  *   - Escape closes both menus and returns focus to the button that opened the one in use;
  *   - the current page's link carries aria-current="page" (see lib/current-nav.ts).
  * The Services menu is a native <details> element, as on the static site.
+ *
+ * UI Update 09: on phones (760px and narrower) the menu is a compact floating panel below the
+ * menu button, with the owner's icon beside each label (the icons are hidden on wider screens).
+ * A tap or click outside the open panel closes it.
  */
 export default function MainNav() {
   const pathname = usePathname();
@@ -32,6 +36,10 @@ export default function MainNav() {
   // The phone menu remembers the address it was opened on, so it is closed on any other.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === location;
+  // UI Update 09: the panel's fade and slide run only from opening the phone menu until it has
+  // finished closing, so a change of screen width (e.g. turning a tablet) never shows the closed
+  // panel fading out over the page.
+  const [animated, setAnimated] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDetailsElement>(null);
@@ -69,6 +77,18 @@ export default function MainNav() {
     };
   }, []);
 
+  // UI Update 09: a tap or click outside the open phone menu (and its button) closes it.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && (navRef.current?.contains(target) || toggleRef.current?.contains(target))) return;
+      setOpenAt(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
   const onNavClick = (event: MouseEvent<HTMLElement>) => {
     if ((event.target as Element).closest("a")) setOpenAt(null);
   };
@@ -82,7 +102,10 @@ export default function MainNav() {
         aria-label={open ? HEADER.closeMenu : HEADER.openMenu}
         className={styles.mobile}
         type="button"
-        onClick={() => setOpenAt(open ? null : location)}
+        onClick={() => {
+          setAnimated(true);
+          setOpenAt(open ? null : location);
+        }}
       >
         <svg className={cx(styles.mobileIcon, styles.mobileIconOpen)} aria-hidden="true" viewBox="0 0 24 24">
           {/* UI Update 07: the owner's menu icon (was three dots); filled with the text colour. */}
@@ -96,12 +119,19 @@ export default function MainNav() {
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
       </button>
-      <nav ref={navRef} aria-label={HEADER.navLabel} id="nav" className={cx(styles.links, open && styles.open)} onClick={onNavClick}>
+      <nav ref={navRef} aria-label={HEADER.navLabel} id="nav" className={cx(styles.links, animated && styles.animated, open && styles.open)}
+        onTransitionEnd={(event) => {
+          if (!open && event.target === event.currentTarget) setAnimated(false);
+        }} onClick={onNavClick}>
         <Link href={pagePath("home")} aria-current={page(current.page === "home")}>
+          <HomeIcon className={styles.navIcon} />
           {HEADER.links.home}
         </Link>
         <details ref={menuRef} className={styles.menu}>
-          <summary aria-current={page(current.page === "services")}>{HEADER.links.services}</summary>
+          <summary aria-current={page(current.page === "services")}>
+            <ServicesIcon className={styles.navIcon} />
+            {HEADER.links.services}
+          </summary>
           <div className={styles.mega}>
             <div className={styles.megaCards}>
               {MEGA_MENU.services.map((service) => (
@@ -122,6 +152,7 @@ export default function MainNav() {
           </div>
         </details>
         <Link href={pagePath("team")} aria-current={page(current.page === "team")}>
+          <TeamIcon className={styles.navIcon} />
           {HEADER.links.team}
         </Link>
         <Button
@@ -132,6 +163,7 @@ export default function MainNav() {
           href={pagePath("contact")}
           aria-current={page(current.page === "contact")}
         >
+          <ContactIcon className={styles.navIcon} />
           {HEADER.links.contact}
         </Button>
       </nav>

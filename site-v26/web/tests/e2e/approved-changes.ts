@@ -145,6 +145,12 @@ export const REDESIGNED = {
    * still compared with the static site, measured from the top of the Services section.
    */
   homeAbout: "UI Update 04: homepage About Us scroll reveal",
+  /**
+   * UI Update 09: the phone menu (760px and narrower) is a compact floating panel with the owner's
+   * icons; tested in phone-menu.spec.ts. The closed header (bar, logo, menu button) and the
+   * desktop and tablet navigation are still compared with the static site.
+   */
+  phoneMenu: "UI Update 09: floating phone menu",
 } as const;
 
 /** Pictures an approved change added to a page (file and alt text), with the approved file. */
@@ -157,3 +163,15 @@ export const ADDED_IMAGES: Record<string, { file: string; alt: string; staticPat
 export const ADDED_BACKGROUNDS: Record<string, { file: string; staticPath: string }[]> = {
   team: [{ file: "contact-banner.webp", staticPath: "/assets/banners/contact-banner.webp" }], // UI Update 02
 };
+
+/**
+ * Icons an approved change added to every page, identified by the start of their first path (the
+ * owner's files, paths unchanged). UI Update 09: the four phone-menu icons (home-06, work,
+ * user-multiple-02, sms); hidden on wider screens.
+ */
+export const ADDED_ICONS: string[] = [
+  "M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749",
+  "M9 21H15C17.8089 21 19.2134 21 20.2223 20.3259",
+  "M18.5 7C18.5 9.20914 16.7091 11 14.5 11",
+  "M17 20.5H7C4 20.5 2 19 2 15.5V8.5",
+];

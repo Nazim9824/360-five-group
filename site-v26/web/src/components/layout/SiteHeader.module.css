@@ -43,21 +43,47 @@
 .mega { position:absolute; top:100%; left:50%; width:min(850px,100%); transform:translateX(-50%); display:grid; grid-template-columns:minmax(225px,.72fr) minmax(0,1.65fr); gap:0; padding:8px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-md); background:#fff; box-shadow:0 24px 64px rgba(12,12,14,.15); }
 .mobile { display:none; }
 
-/* Lines 237–256: phones */
+/* The phone-menu icons (UI Update 09) show only in the phone menu. */
+.navIcon { display:none; }
+
+/* Lines 237–256: phones (header bar, logo and menu button unchanged).
+   UI Update 09: the menu is a compact floating panel anchored below the menu button, aligned to
+   the right edge of the content. It floats over the page, so opening it never changes the header's
+   height or moves the page; it scrolls inside itself when it is taller than the screen. It fades
+   and slides in and out over .18s (instant when reduced motion is asked for, base.css). */
 @media(max-width:760px) {
   .bar { min-height:68px; flex-wrap:wrap; gap:8px; padding:9px 0; }
   .logo { gap:7px; }
   .mobile { width:var(--tap-size); height:var(--tap-size); display:inline-grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; }
-  .links { display:none; width:100%; align-items:stretch; flex-direction:column; gap:3px; padding:10px 0 8px; }
-  .links.open { display:flex; max-height:calc(100dvh - 110px); overflow-y:auto; }
-  .links.open > * { flex-shrink:0; }
-  .links > a:not(.btn),.menu summary { display:flex; align-items:center; width:100%; min-height:var(--tap-size); padding:10px 12px; border-radius:9px; font-size:var(--type-support); }
-  .links > a:not(.btn):hover,.menu summary:hover { background:var(--mist); }
-  .links > a[aria-current="page"]:not(.btn) { text-decoration:none; background:var(--mist); }
-  .links .btn { width:100%; margin-top:6px; }
+  .links {
+    display:none;
+    position:absolute;
+    top:calc(100% + 8px);
+    right:0;
+    z-index:1;
+    width:min(280px, 100%);
+    max-height:calc(100dvh - 96px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    flex-direction:column;
+    align-items:stretch;
+    gap:2px;
+    padding:8px;
+    border:1px solid #e9e9eb;
+    border-radius:var(--radius-md);
+    background:#ffffff;
+    box-shadow:var(--shadow);
+    opacity:0;
+    transform:translateY(-4px);
+  }
+  /* The fade and slide, from opening until closed (MainNav: not on a change of screen width). */
+  .links.animated { transition:opacity .18s ease, transform .18s ease, display .18s allow-discrete; }
+  .links.open { display:flex; opacity:1; transform:none; }
+  @starting-style { .links.open { opacity:0; transform:translateY(-4px); } }
+  .links > * { flex-shrink:0; }
+  .navIcon { display:block; flex:none; width:22px; height:22px; }
   .menu { width:100%; }
-  .menu summary { justify-content:space-between; }
-  .mega { position:static; width:100%; transform:none; display:block; margin-top:4px; padding:7px; border-radius:13px; box-shadow:none; background:var(--mist); }
+  .mega { position:static; width:100%; transform:none; display:block; }
 }
 /* Lines 295–296 */
 @media(max-width:370px) {
@@ -132,14 +158,46 @@
   .megaCards { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
 
-/* Phone: the services as compact text rows, no photos (the intro card was removed in UI Update 01) */
+/* Phone menu rows (UI Update 09): icon and label, light-grey rounded background for the current
+   page (and on hover with a mouse). The Contact Us button becomes a row like the others. */
 @media (max-width:760px) {
-  .header .mega { max-height:none; overflow:visible; margin-top:4px; padding:7px; border:0; border-radius:13px; box-shadow:none; background:var(--mist); }
-  .megaCards { grid-template-columns:minmax(0, 1fr); gap:1px; }
-  .megaCard { flex-direction:row; align-items:center; aspect-ratio:auto; min-height:48px; padding:10px 12px; border-radius:9px; color:var(--hx-ink); background:transparent; }
+  .header .links > a:not(.btn), .header .menu summary, .header .links .btn {
+    width:100%;
+    min-height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:12px;
+    padding:12px;
+    margin:0;
+    border:0;
+    border-radius:var(--radius-sm);
+    color:var(--hx-ink);
+    background:transparent;
+    font-size:16px;
+    font-weight:500;
+    line-height:1.35;
+    text-decoration:none;
+  }
+  /* The same row spacing on every page (the Home page's wider desktop link gap is not used here). */
+  .header .bar .links { gap:2px; }
+  .header .menu summary::after { margin-left:auto; margin-right:4px; }
+  /* Text stays charcoal after a tap (touch screens keep the desktop hover colour otherwise). */
+  .header .links > a:not(.btn):hover, .header .menu summary:hover { color:var(--hx-ink); }
+  @media (hover:hover) {
+    .header .links > a:not(.btn):hover, .header .menu summary:hover, .header .links .btn:hover { color:var(--hx-ink); background:var(--mist); }
+  }
+  .header .links > a[aria-current="page"]:not(.btn), .header .menu summary[aria-current="page"], .header .links .btn[aria-current="page"] { color:var(--hx-ink); background:#f0f0f0; }
+
+  /* Services expanded: the seven services as indented text rows, with a hairline guide below the
+     Services icon; no photos (the intro card was removed in UI Update 01). */
+  .header .mega { max-height:none; overflow:visible; margin:2px 0 4px 23px; padding:0 0 0 10px; border:0; border-left:1px solid #e9e9eb; border-radius:0; box-shadow:none; background:transparent; }
+  .megaCards { grid-template-columns:minmax(0, 1fr); gap:2px; }
+  .megaCard { flex-direction:row; align-items:center; aspect-ratio:auto; min-height:44px; padding:10px 12px; border-radius:var(--radius-sm); color:var(--hx-ink); background:transparent; }
   .megaCard::before { display:none; }
-  .megaCardName { max-width:none; font-size:var(--type-support); font-weight:500; line-height:1.35; }
+  .megaCardName { max-width:none; font-size:15px; font-weight:400; line-height:1.35; }
   .megaCardArrow { align-self:center; width:14px; height:14px; color:#777777; }
   .megaCardArrow svg { fill:currentColor; }
-  @media (hover:hover) { .megaCard:hover { background:#ffffff; } }
+  @media (hover:hover) { .megaCard:hover { background:var(--mist); } }
+  .header .mega .megaCard[aria-current="page"] { background:#f0f0f0; }
 }

@@ -46,7 +46,10 @@ export async function renderedFonts(page: Page, selector: string) {
  */
 export async function navigateWithHeader(page: Page, path: string) {
   const toggle = page.locator('button[aria-controls="nav"]');
-  if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+  if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false") {
+    await toggle.click();
+    await page.waitForTimeout(300); // UI Update 09: the phone menu slides in over .18s
+  }
   const nav = page.locator('nav[aria-label="Main navigation"]');
   if (path === "/services/") {
     await nav.locator("summary").click();
