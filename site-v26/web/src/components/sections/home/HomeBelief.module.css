@@ -5,3 +5,8 @@
 .text { max-width:48ch; }
 /* The Vision paragraph's .section-statement: the one rule that .hx-card p does not override. */
 .statement { width:100%; }
+
+/* UI Update 10: the owner's icon above each card's title, the same size and place on both cards. */
+.icon { display:block; width:48px; height:48px; margin:0 0 24px; }
+.iconOnRed { color:var(--color-white); }
+.iconRed { color:var(--color-red); }

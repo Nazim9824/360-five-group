@@ -1,4 +1,4 @@
-import { ADDED_BACKGROUNDS, ADDED_ICONS, ADDED_IMAGES, applyApprovedChanges } from "./approved-changes";
+import { ADDED_BACKGROUNDS, ADDED_ICONS, ADDED_IMAGES, ADDED_PAGE_ICONS, applyApprovedChanges } from "./approved-changes";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
@@ -340,9 +340,11 @@ test.describe("content and assets: nothing approved is lost", () => {
       expect(mine.images.filter((i) => !isAddedImage(i))).toEqual(theirs.images);
       const added = ADDED_BACKGROUNDS[route] ?? [];
       expect(mine.backgrounds).toEqual([...new Set([...theirs.backgrounds, ...added.map((a) => a.file)])].sort());
-      // UI Update 09 added the four phone-menu icons; every other icon is the static page's.
-      const isAddedIcon = (html: string) => ADDED_ICONS.some((d) => html.startsWith(`<path d="${d}`));
-      expect(mine.icons.filter(isAddedIcon).map((html) => ADDED_ICONS.findIndex((d) => html.startsWith(`<path d="${d}`)))).toEqual([0, 1, 2, 3]);
+      // UI Update 09 added the four phone-menu icons to every page and UI Update 10 the two Vision and
+      // Mission icons to the homepage, each once and in this order; every other icon is the static page's.
+      const addedIcons = [...ADDED_ICONS, ...(ADDED_PAGE_ICONS[route] ?? [])];
+      const isAddedIcon = (html: string) => addedIcons.some((d) => html.startsWith(`<path d="${d}`));
+      expect(mine.icons.filter(isAddedIcon).map((html) => addedIcons.findIndex((d) => html.startsWith(`<path d="${d}`)))).toEqual(addedIcons.map((_, i) => i));
       expect(mine.icons.filter((html) => !isAddedIcon(html))).toEqual(theirs.icons);
       expect(mine.emails).toEqual(theirs.emails);
       // Every picture, illustration, logo and background is byte-for-byte the approved file.

@@ -151,6 +151,12 @@ export const REDESIGNED = {
    * desktop and tablet navigation are still compared with the static site.
    */
   phoneMenu: "UI Update 09: floating phone menu",
+  /**
+   * UI Update 10: the homepage Vision and Mission cards are Red Accent Split Cards (brand-red Vision,
+   * off-white Mission, the owner's icons); tested in home-belief-values.spec.ts. Their words and text
+   * lines, and the Core Values section below, are still compared with the static site.
+   */
+  homeBelief: "UI Update 10: Vision and Mission red accent cards",
 } as const;
 
 /** Pictures an approved change added to a page (file and alt text), with the approved file. */
@@ -175,3 +181,11 @@ export const ADDED_ICONS: string[] = [
   "M18.5 7C18.5 9.20914 16.7091 11 14.5 11",
   "M17 20.5H7C4 20.5 2 19 2 15.5V8.5",
 ];
+
+/**
+ * Icons an approved change added to one page only (same identification as ADDED_ICONS).
+ * UI Update 10: the homepage Vision (view.svg) and Mission (target-02.svg) card icons.
+ */
+export const ADDED_PAGE_ICONS: Record<string, string[]> = {
+  home: ["M21.544 11.045C21.848 11.4713 22 11.6845 22 12", "M17 12C17 14.7614 14.7614 17 12 17"],
+};

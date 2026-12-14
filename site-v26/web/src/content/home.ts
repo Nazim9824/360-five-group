@@ -78,8 +78,8 @@ export const HOME_PRESENCE = {
  */
 export const HOME_BELIEF = {
   cards: [
-    { key: "vision", tone: "sky", title: "Our Vision ", text: { source: 15, text: "To simplify business expansion and cross-border operations by providing one stop and integrated professional services, local market expertise and reliable business connections." } },
-    { key: "mission", tone: "sage", title: "Our Mission:", text: { source: 18, text: "In the world where everything is getting automated, we want to work with our estimeed clients with more human touch and personalized professional services." } },
+    { key: "vision", tone: "red", title: "Our Vision ", text: { source: 15, text: "To simplify business expansion and cross-border operations by providing one stop and integrated professional services, local market expertise and reliable business connections." } },
+    { key: "mission", tone: "mist", title: "Our Mission:", text: { source: 18, text: "In the world where everything is getting automated, we want to work with our estimeed clients with more human touch and personalized professional services." } },
   ],
 } as const;
 

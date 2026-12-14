@@ -17,28 +17,34 @@ const PARTS: Part[] = [
   ...Array.from({ length: SECTION_COUNT }, (_, i) => ({ name: `section ${i + 1}`, sel: section(i + 1) })),
   { name: "footer", sel: "body footer" },
 ];
-/** The page height below About Us may differ by 1px: About Us now ends at a fraction of a pixel. */
+/** The page height below a redesigned section may differ by 1px: About Us now ends at a fraction of a pixel. */
 const withinOnePx = (m: string) => {
-  const v = m.match(/page height below About Us: static "(\d+)" vs migrated "(\d+)"/);
+  const v = m.match(/page height below Vision and Mission: static "(\d+)" vs migrated "(\d+)"/);
   return !v || Math.abs(Number(v[1]) - Number(v[2])) > 1;
 };
 const BOX = ["box x", "box y", "box width", "box height", "background-color", "background-image", "padding-top", "padding-bottom", "color"];
 
 /*
  * UI Update 04 redesigned About Us (section 2): see approved-changes.ts (REDESIGNED.homeAbout) and
- * about-scroll.spec.ts. It is left out here, the Hero is measured from the top of the page, and the
- * sections after About Us (and the footer) from the top of the Services section.
+ * about-scroll.spec.ts. It is left out here, the Hero is measured from the top of the page, and
+ * Services, Regional Presence and Vision and Mission from the top of the Services section.
+ * UI Update 10 redesigned the Vision and Mission cards (REDESIGNED.homeBelief), which made that
+ * section taller (each card gained a 48px icon and its 24px gap): its height is tested in
+ * home-belief-values.spec.ts, so it is left out here, and Core Values, the footer and the page
+ * height are measured from the top of Core Values.
  */
 async function pageShape(page: Page) {
   const keepBox = (all: Awaited<ReturnType<typeof measure>>) =>
     Object.fromEntries(Object.entries(all).map(([k, row]) => [k, Object.fromEntries(Object.entries(row).filter(([p]) => BOX.includes(p) || p === "element"))]));
   const top = keepBox(await measure(page, PARTS.filter((p) => p.name === "main" || p.name === "section 1")));
   delete top.main!["box height"];
-  const rest = keepBox(await measure(page, PARTS.filter((p) => !["main", "section 1", "section 2"].includes(p.name)), undefined, section(3)));
-  const keep = { ...top, ...rest };
+  const middle = keepBox(await measure(page, PARTS.filter((p) => ["section 3", "section 4", "section 5"].includes(p.name)), undefined, section(3)));
+  delete middle["section 5"]!["box height"];
+  const end = keepBox(await measure(page, PARTS.filter((p) => ["section 6", "footer"].includes(p.name)), undefined, section(6)));
+  const keep = { ...top, ...middle, ...end };
   keep.document = {
-    "page height below About Us": String(
-      await page.evaluate((s) => Math.round(document.documentElement.scrollHeight - (document.querySelector(s)!.getBoundingClientRect().top + window.scrollY)), section(3)),
+    "page height below Vision and Mission": String(
+      await page.evaluate((s) => Math.round(document.documentElement.scrollHeight - (document.querySelector(s)!.getBoundingClientRect().top + window.scrollY)), section(6)),
     ),
   };
   return keep;

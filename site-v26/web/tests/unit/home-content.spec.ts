@@ -82,7 +82,8 @@ test("Vision and Mission: titles and texts match the static section exactly", ()
     `<article class="hx-card hx-card-mission">\n      <h2>${mission.title}</h2>\n      <p data-source="${mission.text.source}">${mission.text.text}</p>\n    </article>`,
   );
   expect(section.match(/<article/g)?.length).toBe(2);
-  expect([vision.tone, mission.tone]).toEqual(["sky", "sage"]);
+  // UI Update 10: Vision is brand red and Mission soft off-white (static: light blue, light green).
+  expect([vision.tone, mission.tone]).toEqual(["red", "mist"]);
 });
 
 test("Core Values: title and the three values (illustrations, titles, texts, order) match the static section exactly", () => {
