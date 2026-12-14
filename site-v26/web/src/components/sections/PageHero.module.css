@@ -26,3 +26,17 @@
 @media (max-width:900px) {
   .contact { background:var(--gradient-banner-shade-narrow), var(--color-banner-contact-fallback) var(--image-banner-contact) center / cover no-repeat; }
 }
+
+/* Our Team banner (UI Update 02): the Contact Us banner's layout, image treatment and shade, with
+   only the title on the banner. The image always shows, at every width (cover keeps its aspect
+   ratio and crops the edges; it is never stretched). */
+.team { color:var(--color-white); background:var(--gradient-banner-shade), var(--color-banner-team-fallback) var(--image-banner-team) center / cover no-repeat; }
+@media (max-width:900px) {
+  .team { background:var(--gradient-banner-shade-narrow), var(--color-banner-team-fallback) var(--image-banner-team) center / cover no-repeat; }
+}
+/* Title alone on the banner: no space below it inside the banner */
+.titleOnly { margin-bottom:0; }
+/* The banner and the paragraphs below it form one page header */
+.split { position:relative; background:var(--hx-bg); border-bottom:var(--border-line); }
+/* Paragraphs below the banner, on the light background; the space above follows the screen width */
+.introBelow { padding:clamp(40px, 5vw, 64px) 0 clamp(56px, 7vw, 96px); color:var(--hx-ink); }

@@ -1,4 +1,4 @@
-import { applyApprovedChanges } from "./approved-changes";
+import { ADDED_BACKGROUNDS, applyApprovedChanges } from "./approved-changes";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
@@ -329,12 +329,13 @@ test.describe("content and assets: nothing approved is lost", () => {
       expect(mine.text).toBe(theirs.text);
       expect(mine.sources).toEqual(theirs.sources);
       expect(mine.images).toEqual(theirs.images);
-      expect(mine.backgrounds).toEqual(theirs.backgrounds);
+      const added = ADDED_BACKGROUNDS[route] ?? [];
+      expect(mine.backgrounds).toEqual([...new Set([...theirs.backgrounds, ...added.map((a) => a.file)])].sort());
       expect(mine.icons).toEqual(theirs.icons);
       expect(mine.emails).toEqual(theirs.emails);
       // Every picture, illustration, logo and background is byte-for-byte the approved file.
       const files = (urls: string[]) => new Map(urls.map((u) => [u.split("/").pop()!, u]));
-      const staticFiles = files([...theirs.imageUrls, ...theirs.backgroundUrls]);
+      const staticFiles = files([...theirs.imageUrls, ...theirs.backgroundUrls, ...added.map((a) => STATIC_URL + a.staticPath)]);
       for (const [file, url] of files([...mine.imageUrls, ...mine.backgroundUrls])) {
         const [a, b] = [await request.get(url), await request.get(staticFiles.get(file)!)];
         expect(a.status(), file).toBe(200);

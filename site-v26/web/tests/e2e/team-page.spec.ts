@@ -17,11 +17,8 @@ const [HERO, LEAD, PARTNERS] = [sec(1), sec(2), sec(3)];
 const art = (n: number) => `${LEAD} article:nth-of-type(${n})`;
 const PARTS: Part[] = [
   { name: "main", sel: M },
-  { name: "header", sel: HERO },
-  { name: "header wrap", sel: `${HERO} > div` },
-  { name: "header accent line", sel: `${HERO} > div > div` },
-  { name: "header title", sel: `${HERO} h1` },
-  ...TEAM_HERO.paragraphs.map((_, k) => ({ name: `header paragraph ${k + 1}`, sel: `${HERO} p:nth-of-type(${k + 1})` })),
+  // The header (title, accent line, paragraphs) was redesigned in UI Update 02 and is no longer
+  // compared with the static site: see approved-changes.ts (REDESIGNED) and team-banner.spec.ts.
   { name: "leadership section", sel: LEAD },
   { name: "leadership wrap", sel: `${LEAD} > div` },
   { name: "leadership title", sel: `${LEAD} h2` },
@@ -66,16 +63,21 @@ const lines = (page: Page, sel: string) =>
   });
 
 async function compare(staticPage: Page, nextPage: Page, label: string) {
-  const out = differences(await measure(staticPage, PARTS), await measure(nextPage, PARTS), label).filter((m) => !revealTrace(m));
+  // Positions are measured from the top of the leadership section: the redesigned header above it
+  // (UI Update 02) has its own height. For the same reason main's own height is not compared.
+  const out = differences(await measure(staticPage, PARTS, undefined, LEAD), await measure(nextPage, PARTS, undefined, LEAD), label)
+    .filter((m) => !revealTrace(m))
+    .filter((m) => !/ · main · (height|box y|box height): /.test(m));
   for (const { name, sel } of TEXTS) {
     const [la, lb] = [await lines(staticPage, sel), await lines(nextPage, sel)];
     if (la !== lb) out.push(`${label} · ${name}: ${la} lines on the static site vs ${lb} migrated`);
     const [ta, tb] = [await staticPage.locator(sel).textContent(), await nextPage.locator(sel).textContent()];
     if (ta !== tb) out.push(`${label} · ${name} text: static "${ta}" vs migrated "${tb}"`);
   }
-  const height = (p: Page) => p.evaluate(() => document.documentElement.scrollHeight);
+  const height = (p: Page) => p.evaluate((lead) => document.documentElement.scrollHeight - (document.querySelector(lead)!.getBoundingClientRect().top + window.scrollY), LEAD);
   const [ha, hb] = [await height(staticPage), await height(nextPage)];
-  if (ha !== hb) out.push(`${label} · page height: static ${ha} vs migrated ${hb}`);
+  // Within 1px: the header above now ends at a fraction of a pixel, the page height is whole pixels.
+  if (Math.abs(ha - hb) > 1) out.push(`${label} · page height below the header: static ${ha} vs migrated ${hb}`);
   return out;
 }
 
@@ -141,14 +143,16 @@ test.describe("Our Team page: content and accessibility", () => {
     await openNext(page, "team");
     const result = await new AxeBuilder({ page }).include(M).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
-    const scan = (p: Page) =>
-      p.locator(`${M} *`).evaluateAll((els) =>
+    // The redesigned header (UI Update 02) is checked in team-banner.spec.ts; the rest is compared.
+    const scan = (p: Page, sel = `${M} > section:not(:first-child) *`) =>
+      p.locator(sel).evaluateAll((els) =>
         els.map((e) => {
           const cs = getComputedStyle(e);
           const over = e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;
           return { tag: e.tagName, text: e.textContent?.slice(0, 40), hidden: over && (cs.overflowX !== "visible" || cs.overflowY !== "visible"), over };
         }),
       );
+    expect((await scan(page, `${M} *`)).filter((e) => e.hidden && e.text).map((e) => e.text)).toEqual([]);
     const mine = await scan(page);
     expect(mine.filter((e) => e.hidden && e.text).map((e) => e.text)).toEqual([]); // no text cut off (the portraits clip only their circles)
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });

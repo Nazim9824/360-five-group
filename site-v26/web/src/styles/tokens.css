@@ -142,12 +142,16 @@
   --color-presence-fallback: #d91f1f;
   --color-banner-services-fallback: #d8331f;
   --color-banner-contact-fallback: #d40000;
+  --color-banner-team-fallback: #d40000;
 
   /* Images used as backgrounds (absolute paths: the CSS is served from /_next/) */
   --image-hero: url("/assets/hero/hero-red-curves.webp");
   --image-presence-card: url("/assets/presence/presence-card-gradient.webp");
   --image-banner-services: url("/assets/banners/services-banner.webp");
   --image-banner-contact: url("/assets/banners/contact-banner.webp");
+  /* UI Update 02: the owner supplied the Our Team banner image; it is byte-for-byte the Contact Us
+     banner file, so the same file is used (downloaded once, shared by both pages). */
+  --image-banner-team: url("/assets/banners/contact-banner.webp");
 
   /* Gradients */
   --gradient-banner-shade: linear-gradient(90deg, rgba(70,6,0,.42) 0%, rgba(70,6,0,.30) 45%, rgba(70,6,0,.06) 80%, rgba(70,6,0,0) 100%);

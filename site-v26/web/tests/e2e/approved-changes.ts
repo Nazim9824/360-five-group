@@ -8,7 +8,9 @@ import type { Page } from "@playwright/test";
  * here to the static page in the browser before it is compared, so every other part keeps being
  * checked against the static site. The static files themselves are never changed.
  *
- * Add one entry per change, with its name and what it removes or restyles.
+ * Add one entry per change, with its name and what it removes or restyles. A part that is redesigned
+ * (not just removed) has no static reference any more: it is listed in REDESIGNED below, left out
+ * of the static comparisons, and checked by its own tests instead.
  */
 const CHANGES = [
   {
@@ -40,3 +42,18 @@ export async function applyApprovedChanges(page: Page) {
     else apply();
   }, CHANGES as unknown as { name: string; remove: string[]; css: string }[]);
 }
+
+/**
+ * Redesigned parts, compared with the static site no more. Each has its own tests.
+ * - UI Update 02: the Our Team header is the red tile banner (title only, white) with the three
+ *   paragraphs below it on the light background; tested in team-banner.spec.ts. The rest of the
+ *   page is still compared with the static site, measured from the top of the leadership section.
+ */
+export const REDESIGNED = {
+  teamHeader: "UI Update 02: Our Team header banner",
+} as const;
+
+/** Background images an approved change added to a page, and the approved file each one is. */
+export const ADDED_BACKGROUNDS: Record<string, { file: string; staticPath: string }[]> = {
+  team: [{ file: "contact-banner.webp", staticPath: "/assets/banners/contact-banner.webp" }], // UI Update 02
+};

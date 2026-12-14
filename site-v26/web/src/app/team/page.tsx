@@ -9,7 +9,7 @@ export const metadata = pageMetadata("team");
 export default function TeamPage() {
   return (
     <main id="main" tabIndex={-1} data-page="team">
-      <PageHero title={TEAM_HERO.title} paragraphs={TEAM_HERO.paragraphs} />
+      <PageHero banner="team" introBelow title={TEAM_HERO.title} paragraphs={TEAM_HERO.paragraphs} />
       <TeamLeadership />
       <TeamPartners />
     </main>

@@ -32,10 +32,14 @@ export const PROPS = [
 export type Part = { name: string; sel: string; pseudo?: "::before" | "::after" };
 export type Measured = Record<string, Record<string, string>>;
 
-/** Computed styles plus position (from the top of the page) and size, rounded to 0.5px. */
-export async function measure(page: Page, parts: Part[], props: string[] = PROPS): Promise<Measured> {
+/**
+ * Computed styles plus position (from the top of the page, or from the top of `origin` when given)
+ * and size, rounded to 0.5px.
+ */
+export async function measure(page: Page, parts: Part[], props: string[] = PROPS, origin?: string): Promise<Measured> {
   return page.evaluate(
-    ([list, names]) => {
+    ([list, names, from]) => {
+      const top = from ? document.querySelector(from)!.getBoundingClientRect().top + window.scrollY : 0;
       const out: Record<string, Record<string, string>> = {};
       for (const part of list) {
         const el = document.querySelector(part.sel);
@@ -50,13 +54,13 @@ export async function measure(page: Page, parts: Part[], props: string[] = PROPS
         if (!part.pseudo && el.getClientRects().length > 0) {
           const r = el.getBoundingClientRect();
           const px = (n: number) => String(Math.round(n * 2) / 2);
-          Object.assign(row, { "box x": px(r.left), "box y": px(r.top + window.scrollY), "box width": px(r.width), "box height": px(r.height) });
+          Object.assign(row, { "box x": px(r.left), "box y": px(r.top + window.scrollY - top), "box width": px(r.width), "box height": px(r.height) });
         }
         out[part.name] = row;
       }
       return out;
     },
-    [parts, props] as const,
+    [parts, props, origin] as const,
   );
 }
 
