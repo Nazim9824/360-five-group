@@ -6,7 +6,7 @@
 /* Title row keeps room for two lines, so all illustrations line up */
 .head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; min-height:calc(2 * 1.3em); font-size:var(--text-card-name); line-height:1.3; }
 .name { font-family:var(--font-display); font-size:1em; font-weight:500; line-height:1.3; letter-spacing:-.01em; color:var(--color-ink-strong); text-wrap:balance; overflow-wrap:break-word; hyphens:none; }
-.arrow { flex:none; width:16px; height:16px; margin-top:.2em; fill:none; stroke:var(--color-ink-strong); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.arrow { flex:none; width:16px; height:16px; margin-top:.2em; fill:var(--color-ink-strong); }
 .art { display:block; width:100%; height:auto; aspect-ratio:4 / 3; margin:auto 0; padding-top:clamp(8px, 1vw, 16px); object-fit:contain; }
 
 /* Narrow four-column range: the longest name wraps to three lines */

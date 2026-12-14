@@ -9,17 +9,10 @@ import { currentNav } from "@/lib/current-nav";
 import { CLOSE_MENUS_EVENT, useLocationHash } from "@/lib/location-hash";
 import { pagePath, serviceHref } from "@/lib/routes";
 import { cx } from "@/lib/cx";
+import { LinkArrow } from "@/components/ui/icons";
 import styles from "./SiteHeader.module.css";
 
 const page = (current: boolean) => (current ? ("page" as const) : undefined);
-
-function Arrow() {
-  return (
-    <svg viewBox="0 0 16 16">
-      <path d="M4 12 12 4M5 4h7v7" />
-    </svg>
-  );
-}
 
 /**
  * The phone-menu button and the main navigation with the Services mega menu.
@@ -118,7 +111,7 @@ export default function MainNav() {
                 >
                   <span className={styles.megaCardName}>{service.name}</span>
                   <span className={styles.megaCardArrow} aria-hidden="true">
-                    <Arrow />
+                    <LinkArrow className="" />
                   </span>
                 </Link>
               ))}

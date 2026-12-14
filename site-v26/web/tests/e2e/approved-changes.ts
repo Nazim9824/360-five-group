@@ -12,7 +12,13 @@ import type { Page } from "@playwright/test";
  * (not just removed) has no static reference any more: it is listed in REDESIGNED below, left out
  * of the static comparisons, and checked by its own tests instead.
  */
-const CHANGES = [
+const LINK_ARROW =
+  '<path d="M14.4301 18.8201C14.2401 18.8201 14.0501 18.7501 13.9001 18.6001C13.6101 18.3101 13.6101 17.8301 13.9001 17.5401L19.4401 12.0001L13.9001 6.46012C13.6101 6.17012 13.6101 5.69012 13.9001 5.40012C14.1901 5.11012 14.6701 5.11012 14.9601 5.40012L21.0301 11.4701C21.3201 11.7601 21.3201 12.2401 21.0301 12.5301L14.9601 18.6001C14.8101 18.7501 14.6201 18.8201 14.4301 18.8201Z"></path>' +
+  '<path d="M20.33 12.75H3.5C3.09 12.75 2.75 12.41 2.75 12C2.75 11.59 3.09 11.25 3.5 11.25H20.33C20.74 11.25 21.08 11.59 21.08 12C21.08 12.41 20.74 12.75 20.33 12.75Z"></path>';
+
+type Change = { name: string; remove: string[]; css: string; svg?: { from: string; viewBox: string; html: string } };
+
+const CHANGES: Change[] = [
   {
     // UI Update 01: the Services intro card (kicker, title, text and "Services" link) is removed
     // from the Services menu. It was shown only in the phone menu. Its approved text is kept in
@@ -22,11 +28,34 @@ const CHANGES = [
     // Without the card, the space above the first service row is closed.
     css: "@media (max-width:760px) { .site-header .mega-cards { padding-top:0; } }",
   },
-] as const;
+  {
+    // UI Update 03: the diagonal arrow (buttons, homepage service cards, Services menu cards) is
+    // replaced by the owner's arrow-right icon, a filled shape in the same colour and size.
+    name: "UI Update 03: owner's arrow-right icon",
+    remove: [],
+    svg: { from: "M4 12 12 4M5 4h7v7", viewBox: "0 0 24 24", html: LINK_ARROW },
+    css:
+      ".inline-arrow { fill:currentColor; stroke:none; stroke-width:1px; stroke-linecap:butt; stroke-linejoin:miter; }" +
+      ".hx-svc-arrow { fill:#111111; stroke:none; stroke-width:1px; stroke-linecap:butt; stroke-linejoin:miter; }" +
+      ".mega-card-arrow svg { fill:#ffffff; stroke:none; stroke-width:1px; stroke-linecap:butt; stroke-linejoin:miter; }" +
+      "@media (max-width:760px) { .mega-card-arrow svg { fill:currentColor; } }",
+  },
+];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */
 export async function applyApprovedChanges(page: Page) {
-  await page.addInitScript((changes) => {
+  await page.addInitScript((changes: Change[]) => {
+    // Replaces an icon in a tree (the page, or a <template> the static script copies pages from).
+    const swap = (root: ParentNode) => {
+      for (const c of changes) {
+        if (!c.svg) continue;
+        root.querySelectorAll(`svg path[d="${c.svg.from}"]`).forEach((path) => {
+          const svg = path.closest("svg")!;
+          svg.setAttribute("viewBox", c.svg!.viewBox);
+          svg.innerHTML = c.svg!.html;
+        });
+      }
+    };
     const apply = () => {
       for (const c of changes) {
         for (const sel of c.remove) document.querySelectorAll(sel).forEach((e) => e.remove());
@@ -37,10 +66,16 @@ export async function applyApprovedChanges(page: Page) {
           document.head.append(style);
         }
       }
+      swap(document);
+      document.querySelectorAll("template").forEach((t) => swap(t.content));
     };
+    // Content the static script adds later (copied from its templates) is changed as it arrives.
+    new MutationObserver((records) => {
+      for (const r of records) r.addedNodes.forEach((n) => n instanceof Element && swap(n.parentNode ?? n));
+    }).observe(document, { childList: true, subtree: true });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply, { once: true });
     else apply();
-  }, CHANGES as unknown as { name: string; remove: string[]; css: string }[]);
+  }, CHANGES);
 }
 
 /**

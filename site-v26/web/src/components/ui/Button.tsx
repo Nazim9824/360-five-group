@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
-import { ArrowUpRight } from "./icons";
+import { LinkArrow } from "./icons";
 import styles from "./Button.module.css";
 
 export const BUTTON_VARIANTS = {
@@ -41,7 +41,7 @@ export default function Button(props: LinkProps | ActionProps) {
   const content = (
     <>
       {children}
-      {arrow && <> <ArrowUpRight /></>}
+      {arrow && <> <LinkArrow /></>}
     </>
   );
 
