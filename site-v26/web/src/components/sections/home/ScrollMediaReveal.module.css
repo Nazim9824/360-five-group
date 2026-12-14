@@ -15,7 +15,9 @@
 .copy { position:relative; }
 
 /* Statement below the whole layout: a plain editorial line, full width, no card. */
-.footer { margin-top:clamp(56px, 7vw, 96px); }
+.footer { margin-top:clamp(32px, 4vw, 56px); }
+/* Pinned: the stage fills the screen with the layout centred; the footer keeps the same distance from the layout. */
+.section[data-motion="pinned"] .footer { margin-top:calc(clamp(32px, 4vw, 56px) - var(--slack, 0px)); }
 
 /* Motion on: the picture is drawn above the text it uncovers. */
 .section[data-motion="pinned"] .media,

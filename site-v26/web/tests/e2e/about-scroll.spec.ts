@@ -126,6 +126,7 @@ test.describe("homepage About Us scroll reveal (UI Update 04)", () => {
       }
       expect(r.statement.top, at_).toBeGreaterThan(Math.max(r.slot.bottom, r.copy.bottom));
       expect(r.statement.left, at_).toBeCloseTo(r.wrap.left, 0);
+      expect(r.statement.right, at_).toBeCloseTo(r.wrap.right, 0); // full width of the content area
       expect(r.clipped, at_).toBe(false);
       expect(r.overflow, at_).toBeLessThanOrEqual(0);
     }

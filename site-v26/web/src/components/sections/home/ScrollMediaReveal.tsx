@@ -57,6 +57,7 @@ export default function ScrollMediaReveal({ id, image, children, footer }: Props
       section.dataset.motion = "off"; // measure the final layout first
       section.style.removeProperty("--stage-h");
       section.style.removeProperty("--distance");
+      section.style.removeProperty("--slack");
       if (reduce.matches) {
         mode = "off";
         reset();
@@ -72,6 +73,8 @@ export default function ScrollMediaReveal({ id, image, children, footer }: Props
         section.style.setProperty("--stage-h", `${stageH}px`);
         section.style.setProperty("--distance", `${Math.round(stageH * 0.9)}px`);
         section.style.setProperty("--header-h", `${headerH}px`);
+        // The empty space below the centred layout on the pinned stage: the footer moves up into it.
+        section.style.setProperty("--slack", `${Math.max(0, Math.floor((stageH - needed) / 2))}px`);
       }
       update();
     };
