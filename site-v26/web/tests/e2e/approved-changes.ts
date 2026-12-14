@@ -12,11 +12,17 @@ import type { Page } from "@playwright/test";
  * (not just removed) has no static reference any more: it is listed in REDESIGNED below, left out
  * of the static comparisons, and checked by its own tests instead.
  */
+const MENU_ICON =
+  '<path d="M21 5.25H14C13.59 5.25 13.25 4.91 13.25 4.5C13.25 4.09 13.59 3.75 14 3.75H21C21.41 3.75 21.75 4.09 21.75 4.5C21.75 4.91 21.41 5.25 21 5.25Z"></path>' +
+  '<path d="M21 10.25H14C13.59 10.25 13.25 9.91 13.25 9.5C13.25 9.09 13.59 8.75 14 8.75H21C21.41 8.75 21.75 9.09 21.75 9.5C21.75 9.91 21.41 10.25 21 10.25Z"></path>' +
+  '<path d="M21 15.25H3C2.59 15.25 2.25 14.91 2.25 14.5C2.25 14.09 2.59 13.75 3 13.75H21C21.41 13.75 21.75 14.09 21.75 14.5C21.75 14.91 21.41 15.25 21 15.25Z"></path>' +
+  '<path d="M21 20.25H3C2.59 20.25 2.25 19.91 2.25 19.5C2.25 19.09 2.59 18.75 3 18.75H21C21.41 18.75 21.75 19.09 21.75 19.5C21.75 19.91 21.41 20.25 21 20.25Z"></path>' +
+  '<path d="M7.92 10.75H5.08C3.54 10.75 2.75 9.97 2.75 8.42V5.58C2.75 4.04 3.53 3.25 5.08 3.25H7.93C9.47 3.25 10.26 4.03 10.26 5.58V8.43C10.25 9.97 9.47 10.75 7.92 10.75ZM5.08 4.75C4.37 4.75 4.25 4.87 4.25 5.58V8.43C4.25 9.14 4.37 9.26 5.08 9.26H7.93C8.64 9.26 8.76 9.14 8.76 8.43V5.58C8.76 4.87 8.64 4.75 7.93 4.75H5.08Z"></path>';
 const LINK_ARROW =
   '<path d="M14.4301 18.8201C14.2401 18.8201 14.0501 18.7501 13.9001 18.6001C13.6101 18.3101 13.6101 17.8301 13.9001 17.5401L19.4401 12.0001L13.9001 6.46012C13.6101 6.17012 13.6101 5.69012 13.9001 5.40012C14.1901 5.11012 14.6701 5.11012 14.9601 5.40012L21.0301 11.4701C21.3201 11.7601 21.3201 12.2401 21.0301 12.5301L14.9601 18.6001C14.8101 18.7501 14.6201 18.8201 14.4301 18.8201Z"></path>' +
   '<path d="M20.33 12.75H3.5C3.09 12.75 2.75 12.41 2.75 12C2.75 11.59 3.09 11.25 3.5 11.25H20.33C20.74 11.25 21.08 11.59 21.08 12C21.08 12.41 20.74 12.75 20.33 12.75Z"></path>';
 
-type Change = { name: string; remove: string[]; css: string; svg?: { from: string; viewBox: string; html: string } };
+type Change = { name: string; remove: string[]; css: string; svg?: { from: string; viewBox: string; html: string }; content?: { sel: string; html: string } };
 
 const CHANGES: Change[] = [
   {
@@ -54,6 +60,14 @@ const CHANGES: Change[] = [
       "@media (max-width:760px) { .nav { min-height:68px; } }" +
       "@media (max-width:370px) { .nav { min-height:64px; } }",
   },
+  {
+    // UI Update 07: the phone menu button shows the owner's menu icon instead of three dots
+    // (same size and colour; the close icon is unchanged).
+    name: "UI Update 07: phone menu icon",
+    remove: [],
+    css: "",
+    content: { sel: ".mobile-icon-open", html: MENU_ICON },
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */
@@ -85,6 +99,7 @@ export async function applyApprovedChanges(page: Page) {
     const apply = () => {
       styles();
       for (const c of changes) for (const sel of c.remove) document.querySelectorAll(sel).forEach((e) => e.remove());
+      for (const c of changes) if (c.content) document.querySelectorAll(c.content.sel).forEach((e) => (e.innerHTML = c.content!.html));
       swap(document);
       document.querySelectorAll("template").forEach((t) => swap(t.content));
     };
