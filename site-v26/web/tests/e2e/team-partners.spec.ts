@@ -49,7 +49,7 @@ const layout = (page: Page) =>
 
 const cardLook = (page: Page, n: number) =>
   page.locator(CARD).nth(n).evaluate((li) => {
-    const info = li.querySelector<HTMLElement>("[aria-hidden='true']:not(:last-child)")!;
+    const info = li.querySelector<HTMLElement>(":scope > span:nth-child(2)")!;
     const r = li.getBoundingClientRect();
     const place = info.children.length > 1 ? getComputedStyle(info.children[0]!) : null;
     return {
@@ -103,10 +103,11 @@ test.describe("UI Update 13: Associate Partners grid layout and content", () => 
       await expect(card.locator("> span").first()).toHaveAttribute("data-source", String(p.source));
       expect(await card.locator("> span").first().textContent()).toBe(p.text);
       const { name, place } = splitPartner(p.text);
-      const shown = card.locator("> span[aria-hidden='true']:not(:last-child) > span");
+      const shown = card.locator("> span:nth-child(2) > span");
       expect(await shown.allTextContents()).toEqual(place ? [place, name] : [name]);
-      // The portrait area is a decorative placeholder until the photographs come.
-      await expect(card.locator("> :last-child")).toHaveAttribute("aria-hidden", "true");
+      await expect(card.locator("> span:nth-child(2)")).toHaveAttribute("aria-hidden", "true");
+      // Until the photographs come the card holds nothing else: no inner placeholder box, no image.
+      await expect(card.locator("> *")).toHaveCount(2);
       await expect(card.locator("img")).toHaveCount(0);
     }
     // Only the approved text reaches assistive technology.
@@ -136,11 +137,11 @@ test.describe("UI Update 13: desktop hover and keyboard reveal", () => {
     await page.locator(CARD).nth(1).hover();
     await expect.poll(() => cardLook(page, 1)).toMatchObject({ box: before.box, background: "rgb(229, 229, 229)", opacity: "1", shift: "0px" });
     for (const other of [0, 2, 10]) expect((await cardLook(page, other)).opacity).toBe("0");
-    // The details sit above the portrait area and are not cut off.
+    // The details sit in the top part of the card, above the photo layer, and are not cut off.
     const fits = await page.locator(CARD).nth(1).evaluate((li) => {
       const info = li.children[1]!.getBoundingClientRect();
-      const portrait = li.lastElementChild!.getBoundingClientRect();
-      return info.bottom <= portrait.top && info.top >= li.getBoundingClientRect().top;
+      const card = li.getBoundingClientRect();
+      return info.top >= card.top && info.bottom <= card.top + card.height / 2 && getComputedStyle(li.children[1]!).zIndex === "1";
     });
     expect(fits).toBe(true);
     await page.mouse.move(5, 5);
@@ -171,10 +172,11 @@ test.describe("UI Update 13: the red circle", () => {
     await openTeam(page);
     await expect(page.locator(CIRCLE)).toHaveCount(1); // one circle for the whole grid
     const circle = page.locator(CIRCLE);
-    expect(await circle.evaluate((c) => ({ ...Object.fromEntries(["pointerEvents", "backgroundColor", "borderRadius"].map((k) => [k, getComputedStyle(c)[k as "color"]])), hidden: c.getAttribute("aria-hidden") }))).toEqual({
+    expect(await circle.evaluate((c) => ({ ...Object.fromEntries(["pointerEvents", "backgroundColor", "borderRadius", "mixBlendMode"].map((k) => [k, getComputedStyle(c)[k as "color"]])), hidden: c.getAttribute("aria-hidden") }))).toEqual({
       pointerEvents: "none",
       backgroundColor: RED,
       borderRadius: "50%",
+      mixBlendMode: "multiply", // see-through: the name and photo under it stay visible, tinted red
       hidden: "true",
     });
     await page.mouse.move(5, 5);
