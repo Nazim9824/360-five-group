@@ -196,9 +196,10 @@
   }
   .header .links > a[aria-current="page"]:not(.btn), .header .menu summary[aria-current="page"], .header .links .btn[aria-current="page"] { color:var(--hx-ink); background:#f0f0f0; }
 
-  /* Services expanded: the seven services as indented text rows, with a hairline guide below the
-     Services icon; no photos (the intro card was removed in UI Update 01). */
-  .header .mega { max-height:none; overflow:visible; margin:2px 0 4px 23px; padding:0 0 0 10px; border:0; border-left:1px solid #e9e9eb; border-radius:0; box-shadow:none; background:transparent; }
+  /* Services expanded: the seven services as text rows; no photos (the intro card was removed in
+     UI Update 01). UI Update 14: no vertical guide line, and the names start where the menu icons
+     start (both rows have 12px inner padding). */
+  .header .mega { max-height:none; overflow:visible; margin:2px 0 4px; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
   .megaCards { grid-template-columns:minmax(0, 1fr); gap:2px; }
   .megaCard { flex-direction:row; align-items:center; aspect-ratio:auto; min-height:44px; padding:10px 12px; border-radius:var(--radius-sm); color:var(--hx-ink); background:transparent; }
   .megaCard::before { display:none; }

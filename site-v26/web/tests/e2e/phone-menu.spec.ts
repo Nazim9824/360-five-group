@@ -177,6 +177,15 @@ test.describe("UI Update 09: floating phone menu", () => {
       await expect(services.nth(i)).toBeVisible();
       expect((await services.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
+    // UI Update 14: no vertical guide line, and the service names start where the row icons start.
+    const align = await page.evaluate(() => {
+      const mega = document.querySelector("#nav summary")!.nextElementSibling!;
+      const icon = document.querySelector("#nav summary svg")!.getBoundingClientRect().left;
+      const names = [...document.querySelectorAll("#nav details a[data-service] > span:first-child")].map((n) => n.getBoundingClientRect().left - icon);
+      return { line: getComputedStyle(mega).borderLeftStyle, names };
+    });
+    expect(align.line).toBe("none");
+    for (const offset of align.names) expect(Math.abs(offset)).toBeLessThanOrEqual(1);
     await page.waitForTimeout(250);
     expect(await chevron()).not.toBe(closedChevron); // the chevron turns
     // Collapsing Services leaves the phone menu open.

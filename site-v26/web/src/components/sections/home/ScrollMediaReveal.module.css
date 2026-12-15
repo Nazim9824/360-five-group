@@ -1,6 +1,7 @@
 /* Scroll-driven picture reveal (UI Update 04). The rules without [data-motion] are the final layout,
    shown as is for reduced motion and without JavaScript. */
-.section { padding-block:var(--section-y); background:var(--hx-surface); overflow-x:clip; }
+/* UI Update 14: tighter space below the statement (was the full section spacing, 64–120px). */
+.section { padding-block:var(--section-y) clamp(40px, 5vw, 72px); background:var(--hx-surface); overflow-x:clip; }
 
 /* Final layout: picture left, text right (each about half), from 901px; stacked at 900px and below. */
 .layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:clamp(40px, 5vw, 88px); align-items:center; }
@@ -14,10 +15,11 @@
 .media img { display:block; width:100%; height:100%; object-fit:cover; }
 .copy { position:relative; }
 
-/* Statement below the whole layout: a plain editorial line, full width, no card. */
-.footer { margin-top:clamp(32px, 4vw, 56px); }
+/* Statement below the whole layout: a plain editorial line, full width, no card.
+   UI Update 14: closer to the layout (was clamp(32px, 4vw, 56px)). */
+.footer { margin-top:clamp(24px, 3vw, 40px); }
 /* Pinned: the stage fills the screen with the layout centred; the footer keeps the same distance from the layout. */
-.section[data-motion="pinned"] .footer { margin-top:calc(clamp(32px, 4vw, 56px) - var(--slack, 0px)); }
+.section[data-motion="pinned"] .footer { margin-top:calc(clamp(24px, 3vw, 40px) - var(--slack, 0px)); }
 
 /* Motion on: the picture is drawn above the text it uncovers. */
 .section[data-motion="pinned"] .media,

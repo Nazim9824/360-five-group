@@ -95,6 +95,20 @@ test.describe("homepage About Us: content, links and accessibility", () => {
     expect(problems).toEqual([]);
   });
 
+  test("UI Update 14: tighter space around the promise statement", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // the final layout, without the scroll animation
+    await page.goto("/");
+    const gaps = await page.evaluate((src) => {
+      const about = document.querySelector<HTMLElement>("#about")!;
+      const promise = about.querySelector(`p[data-source="${src}"]`)!;
+      const footer = promise.parentElement!;
+      return { above: parseFloat(getComputedStyle(footer).marginTop), below: parseFloat(getComputedStyle(about).paddingBottom), width: innerWidth };
+    }, HOME_ABOUT.promise.source);
+    // clamp(24px, 3vw, 40px) above and clamp(40px, 5vw, 72px) below (were 32–56px and 64–120px).
+    expect(gaps.above).toBeCloseTo(Math.min(40, Math.max(24, gaps.width * 0.03)), 0);
+    expect(gaps.below).toBeCloseTo(Math.min(72, Math.max(40, gaps.width * 0.05)), 0);
+  });
+
   test("old and footer links to About Us land on this section", async ({ page }) => {
     await page.goto("/team/");
     await page.locator('footer a[href="/#about"]').click();
