@@ -127,7 +127,11 @@ test.describe("UI Update 13: Associate Partners grid layout and content", () => 
 
   test("no accessibility violations in the section", async ({ page }) => {
     await openTeam(page);
-    if (isDesktop(page)) await page.locator(CARD).nth(1).hover(); // with a card's details shown too
+    if (isDesktop(page)) {
+      await page.locator(CARD).nth(1).hover(); // with a card's details shown too
+      // Checked once the details have finished fading in (0.25s), not halfway through the fade.
+      await expect.poll(() => cardLook(page, 1)).toMatchObject({ background: "rgb(229, 229, 229)", opacity: "1", shift: "0px" });
+    }
     const result = await new AxeBuilder({ page }).include('main[data-page="team"] > section:nth-of-type(3)').withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });

@@ -7,6 +7,18 @@ export const ROUTES = [
   { path: "/contact/", h1: "Contact Us", title: "360 Five Group | Contact Us" },
 ] as const;
 
+/**
+ * UI Update 16: on desktop the footer is uncovered only by the last screen of scroll (the curtain
+ * reveal: the page content covers it until then), so scroll to the end first, as a visitor does,
+ * before using a footer link or button. Without the reveal this just scrolls to the footer.
+ */
+export async function revealFooter(page: Page) {
+  await page.evaluate(async () => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
 /** Collects console errors, uncaught exceptions and failed or 4xx/5xx requests for a page. */
 export function watchPage(page: Page, { allow404 = false } = {}) {
   const problems: string[] = [];

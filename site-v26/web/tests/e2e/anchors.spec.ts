@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { SERVICES } from "../../src/content/services";
-import { topOf, watchPage } from "./helpers";
+import { revealFooter, topOf, watchPage } from "./helpers";
 
 // The sticky-header offset from base.css (scroll-padding-top: 96px). Allow a little leeway.
 const landedBelowHeader = (top: number) => top >= 0 && top <= 120;
@@ -20,9 +20,11 @@ test.describe("section anchors", () => {
   test("footer links reach anchors on another page", async ({ page }) => {
     const problems = watchPage(page);
     await page.goto("/team/");
+    await revealFooter(page);
     await page.locator('footer a[href="/services/#management-consulting"]').click();
     await page.waitForURL((u) => u.pathname === "/services/" && u.hash === "#management-consulting");
     await expect(page.locator("#management-consulting")).toBeInViewport();
+    await revealFooter(page);
     await page.locator('footer a[href="/#about"]').click();
     await page.waitForURL((u) => u.pathname === "/" && u.hash === "#about");
     await expect(page.locator("#about")).toBeInViewport();

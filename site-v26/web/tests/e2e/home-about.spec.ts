@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { HOME_ABOUT } from "../../src/content/home";
-import { watchPage } from "./helpers";
+import { revealFooter, watchPage } from "./helpers";
 import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
 
 /*
@@ -111,6 +111,7 @@ test.describe("homepage About Us: content, links and accessibility", () => {
 
   test("old and footer links to About Us land on this section", async ({ page }) => {
     await page.goto("/team/");
+    await revealFooter(page); // UI Update 16: the footer is uncovered at the end of the page
     await page.locator('footer a[href="/#about"]').click();
     await page.waitForURL((u) => u.pathname === "/" && u.hash === "#about");
     await expect(page.locator(`${S} h2`)).toBeInViewport();

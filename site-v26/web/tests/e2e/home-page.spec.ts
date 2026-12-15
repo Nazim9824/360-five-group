@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ADDED_IMAGES } from "./approved-changes";
-import { watchPage } from "./helpers";
+import { revealFooter, watchPage } from "./helpers";
 import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
 
 /*
@@ -40,7 +40,11 @@ async function pageShape(page: Page) {
   delete top.main!["box height"];
   const middle = keepBox(await measure(page, PARTS.filter((p) => ["section 3", "section 4", "section 5"].includes(p.name)), undefined, section(3)));
   delete middle["section 5"]!["box height"];
+  // UI Update 16: the footer is measured at its place in the page (where it ends up once uncovered);
+  // its pinned position during the curtain reveal is checked in footer-reveal.spec.ts.
+  const reveal = await page.evaluate(() => { const on = document.documentElement.hasAttribute("data-footer-reveal"); document.documentElement.removeAttribute("data-footer-reveal"); return on; });
   const end = keepBox(await measure(page, PARTS.filter((p) => ["section 6", "footer"].includes(p.name)), undefined, section(6)));
+  if (reveal) await page.evaluate(() => document.documentElement.setAttribute("data-footer-reveal", ""));
   const keep = { ...top, ...middle, ...end };
   keep.document = {
     "page height below Vision and Mission": String(
@@ -144,6 +148,7 @@ test.describe("complete homepage behaves correctly", () => {
         .poll(() => page.evaluate((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }, sel), { timeout: 15_000 })
         .toBe(true);
     // The footer's About Us link, followed from the homepage itself.
+    await revealFooter(page);
     await page.locator('footer a[href="/#about"]').click();
     await page.waitForURL((u) => u.pathname === "/" && u.hash === "#about");
     await inView("#about");

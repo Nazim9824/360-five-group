@@ -2,7 +2,7 @@ import { REDESIGNED, applyApprovedChanges } from "./approved-changes";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { HEADER } from "../../src/content/navigation";
-import { watchPage } from "./helpers";
+import { revealFooter, watchPage } from "./helpers";
 
 /*
  * Shared header, Services menu, phone menu, footer and back-to-top (Phase 05).
@@ -324,7 +324,8 @@ test.describe("shared header, menus and footer match the approved static site", 
           if (item.menu && !(await p.locator(`${NAV} > details`).evaluate((d) => (d as HTMLDetailsElement).open))) await summary(p).click();
           const el = p.locator(item.sel).first();
           if (!(await el.isVisible())) return { hidden: "not shown at this width" } as Record<string, string>;
-          await el.scrollIntoViewIfNeeded();
+          if (await el.evaluate((e) => e.closest("footer") !== null)) await revealFooter(p); // UI Update 16
+          else await el.scrollIntoViewIfNeeded();
           if (mode === "hover") await el.hover();
           else {
             await p.keyboard.press("Shift");
@@ -517,7 +518,7 @@ test.describe("shared header, menus and footer behave like the static site", () 
   test("back to top: jumps to the top and moves focus to the header logo", async ({ page, browser }) => {
     const result = await both(page, browser, "home", async (p) => {
       const button = p.getByRole("button", { name: "Back to top" });
-      await button.scrollIntoViewIfNeeded();
+      await revealFooter(p); // UI Update 16: the footer is uncovered at the end of the page
       const before = await p.evaluate(() => Math.round(window.scrollY));
       await button.focus();
       await p.keyboard.press("Enter");

@@ -2,7 +2,7 @@ import { ADDED_BACKGROUNDS, ADDED_ICONS, ADDED_IMAGES, ADDED_PAGE_ICONS, applyAp
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
-import { ROUTES, topOf, watchPage } from "./helpers";
+import { revealFooter, ROUTES, topOf, watchPage } from "./helpers";
 import { STATIC_URL, openStatic } from "./static-compare";
 
 /*
@@ -88,6 +88,7 @@ test.describe("the four pages as one website", () => {
     await nav(page).locator('> a[href="/team/"]').click();
     await landed(page, "/team/");
     await menusClosed(page);
+    await revealFooter(page);
     await page.locator('footer a[href="/#about"]').click();
     await landed(page, "/", "#about");
 
@@ -142,6 +143,7 @@ test.describe("the four pages as one website", () => {
     await landed(page, "/services/", "#compliance");
     await page.reload();
     await landed(page, "/services/", "#compliance");
+    await revealFooter(page);
     await page.locator('footer a[href="/contact/"]').first().click();
     await landed(page, "/contact/");
     await page.reload();
@@ -277,6 +279,7 @@ test.describe("browser Back and Forward, compared with the static site", () => {
       await menu();
       await click(`nav > a[href="${href("/team/")}"]`);
       steps.push(await where());
+      await revealFooter(p);
       await click(`footer a[href="${href("/#about")}"]`);
       steps.push(await where());
       await click(`main a[href="${href("/services/#cfo-advisory")}"]`);

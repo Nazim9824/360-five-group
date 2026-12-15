@@ -115,6 +115,16 @@ const CHANGES: Change[] = [
     css: 'main[data-page="team"] .section.soft > .wrap > ol.details ~ p { max-width:none; }',
   },
   {
+    // UI Update 16: the footer curtain reveal, the same rules as src/styles/base.css. The attribute
+    // is switched on below (footerReveal) under the same conditions as FooterReveal.tsx.
+    name: "UI Update 16: footer curtain reveal",
+    remove: [],
+    css:
+      "html[data-footer-reveal] body > main { position:relative; z-index:1; }" +
+      ":where(html[data-footer-reveal] body > main) { background-color:#fff; }" +
+      "html[data-footer-reveal] body > footer { position:sticky; bottom:0; z-index:0; }",
+  },
+  {
     // UI Update 15: the Contact Us office cards are near-black with white text, 16px corners and
     // more padding, with the owner's location pin (28px, 20px below it) above each heading; with a
     // mouse, the hovered card turns brand red in 0.22s. The pin's space stands in for the icon here
@@ -170,8 +180,35 @@ export async function applyApprovedChanges(page: Page) {
         if (n instanceof Element) swap(n.parentNode ?? n);
       });
     }).observe(document, { childList: true, subtree: true });
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply, { once: true });
-    else apply();
+    // UI Update 16: the footer curtain reveal is on under the same conditions as FooterReveal.tsx
+    // (desktop with a mouse, no reduced motion, the whole footer fits below the header).
+    const footerReveal = () => {
+      const footer = document.querySelector<HTMLElement>("body > footer");
+      const header = document.querySelector<HTMLElement>("body > header");
+      if (!footer) return;
+      const on =
+        matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)").matches &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        footer.offsetHeight <= innerHeight - (header?.offsetHeight ?? 0);
+      if (on) document.documentElement.dataset.footerReveal = "";
+      else delete document.documentElement.dataset.footerReveal;
+    };
+    const start = () => {
+      apply();
+      const footer = document.querySelector("body > footer");
+      const header = document.querySelector("body > header");
+      if (!footer) return;
+      // The same triggers as FooterReveal.tsx, so both pages switch at the same moment.
+      const observer = new ResizeObserver(footerReveal);
+      observer.observe(footer);
+      if (header) observer.observe(header);
+      addEventListener("resize", footerReveal);
+      matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)").addEventListener("change", footerReveal);
+      matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", footerReveal);
+      footerReveal();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+    else start();
   }, CHANGES);
 }
 
