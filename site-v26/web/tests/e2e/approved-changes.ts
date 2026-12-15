@@ -180,6 +180,12 @@ export const REDESIGNED = {
    * lines, and the Core Values section below, are still compared with the static site.
    */
   homeBelief: "UI Update 10: Vision and Mission red accent cards",
+  /**
+   * UI Update 13: the Our Team Associate Partners list is a portrait grid with a hover reveal and a
+   * red circle that follows the pointer (desktop with a mouse); tested in team-partners.spec.ts.
+   * The section's title and paragraphs are still compared with the static site.
+   */
+  teamPartners: "UI Update 13: Associate Partners portrait grid",
 } as const;
 
 /** Pictures an approved change added to a page (file and alt text), with the approved file. */

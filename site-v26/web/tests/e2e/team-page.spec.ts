@@ -42,14 +42,12 @@ const PARTS: Part[] = [
   { name: "partners wrap", sel: `${PARTNERS} > div` },
   { name: "partners title", sel: `${PARTNERS} h2` },
   ...TEAM_PARTNERS.intro.map((_, k) => ({ name: `partners paragraph ${k + 1}`, sel: `${PARTNERS} > div > p:nth-of-type(${k + 1})` })),
-  { name: "partners list", sel: `${PARTNERS} ol` },
-  ...TEAM_PARTNERS.partners.flatMap((_, k) => [
-    { name: `partner ${k + 1}`, sel: `${PARTNERS} li:nth-child(${k + 1})` },
-    { name: `partner ${k + 1} number`, sel: `${PARTNERS} li:nth-child(${k + 1})`, pseudo: "::before" as const },
-  ]),
-  { name: "partners closing paragraph", sel: `${PARTNERS} > div > p:nth-of-type(${TEAM_PARTNERS.intro.length + 1})` },
+  // UI Update 13 redesigned the partner list as a portrait grid (REDESIGNED.teamPartners, tested in
+  // team-partners.spec.ts); the closing paragraph below it is measured from its own top (CLOSING).
 ];
-const TEXTS = PARTS.filter((p) => !p.pseudo && /title|text|paragraph|name|partner \d+$/.test(p.name));
+const CLOSING_SEL = `${PARTNERS} > div > p:nth-of-type(${TEAM_PARTNERS.intro.length + 1})`;
+const CLOSING: Part[] = [{ name: "partners closing paragraph", sel: CLOSING_SEL }];
+const TEXTS = [...PARTS, ...CLOSING].filter((p) => !p.pseudo && /title|text|paragraph|name|partner \d+$/.test(p.name));
 
 /* The same documented exception as the Services page: the static script's switched-off reveal
    animation leaves transition-property "none" on .section elements (durations are 0s on both). */
@@ -67,17 +65,21 @@ async function compare(staticPage: Page, nextPage: Page, label: string) {
   // (UI Update 02) has its own height. For the same reason main's own height is not compared.
   const out = differences(await measure(staticPage, PARTS, undefined, LEAD), await measure(nextPage, PARTS, undefined, LEAD), label)
     .filter((m) => !revealTrace(m))
-    .filter((m) => !/ · main · (height|box y|box height): /.test(m));
+    .filter((m) => !/ · main · (height|box y|box height): /.test(m))
+    // The partners section and its container are taller with the portrait grid (UI Update 13).
+    .filter((m) => !/ · partners (section|wrap) · (height|box height): /.test(m));
+  out.push(...differences(await measure(staticPage, CLOSING, undefined, CLOSING_SEL), await measure(nextPage, CLOSING, undefined, CLOSING_SEL), label));
   for (const { name, sel } of TEXTS) {
     const [la, lb] = [await lines(staticPage, sel), await lines(nextPage, sel)];
     if (la !== lb) out.push(`${label} · ${name}: ${la} lines on the static site vs ${lb} migrated`);
     const [ta, tb] = [await staticPage.locator(sel).textContent(), await nextPage.locator(sel).textContent()];
     if (ta !== tb) out.push(`${label} · ${name} text: static "${ta}" vs migrated "${tb}"`);
   }
-  const height = (p: Page) => p.evaluate((lead) => document.documentElement.scrollHeight - (document.querySelector(lead)!.getBoundingClientRect().top + window.scrollY), LEAD);
+  // The page below the partner grid (closing paragraph and footer), measured from the closing paragraph.
+  const height = (p: Page) => p.evaluate((sel) => document.documentElement.scrollHeight - (document.querySelector(sel)!.getBoundingClientRect().top + window.scrollY), CLOSING_SEL);
   const [ha, hb] = [await height(staticPage), await height(nextPage)];
-  // Within 1px: the header above now ends at a fraction of a pixel, the page height is whole pixels.
-  if (Math.abs(ha - hb) > 1) out.push(`${label} · page height below the header: static ${ha} vs migrated ${hb}`);
+  // Within 1px: sections above end at a fraction of a pixel, the page height is whole pixels.
+  if (Math.abs(ha - hb) > 1) out.push(`${label} · page height below the partner grid: static ${ha} vs migrated ${hb}`);
   return out;
 }
 
@@ -100,7 +102,7 @@ test.describe("Our Team page matches the approved static Our Team page", () => {
     await openStatic(staticPage, "team");
     await openNext(page, "team");
     const mismatches: string[] = [];
-    // Partner cards 3 → 2 at 900 and → 1 at 480; biographies stack and portraits shrink at 760; gutters change at 1080, 430, 370.
+    // Biographies stack and portraits shrink at 760; gutters change at 1080, 430, 370 (static partner cards changed at 900 and 480).
     const widths = [1920, 1440, 1081, 1080, 1079, 1024, 901, 900, 899, 768, 761, 760, 759, 481, 480, 479, 431, 430, 429, 390, 371, 370, 369, 360, 320];
     for (const width of widths) {
       await staticPage.setViewportSize({ width, height: 900 });
@@ -135,7 +137,8 @@ test.describe("Our Team page: content and accessibility", () => {
     await expect(page.locator(`${LEAD} article > div > div:first-child > div[aria-hidden="true"]`)).toHaveCount(2); // decorative portrait placeholders
     await exact(`${PARTNERS} h2`, [TEAM_PARTNERS.title]);
     await exact(`${PARTNERS} > div > p`, [...TEAM_PARTNERS.intro, TEAM_PARTNERS.closing]);
-    await exact(`${PARTNERS} ol > li`, TEAM_PARTNERS.partners);
+    // UI Update 13: each partner card keeps the approved text whole (for screen readers), with its source.
+    await exact(`${PARTNERS} ol > li > span:first-child`, TEAM_PARTNERS.partners);
     expect(problems).toEqual([]);
   });
 
@@ -144,7 +147,9 @@ test.describe("Our Team page: content and accessibility", () => {
     const result = await new AxeBuilder({ page }).include(M).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     // The redesigned header (UI Update 02) is checked in team-banner.spec.ts; the rest is compared.
-    const scan = (p: Page, sel = `${M} > section:not(:first-child) *`) =>
+    // The partner portrait grid (UI Update 13) has its own checks in team-partners.spec.ts (its
+    // screen-reader text is clipped on purpose); the static numbered list is left out to match.
+    const scan = (p: Page, sel = `${M} > section:not(:first-child) *:not([data-partner-grid], [data-partner-grid] *, ol.details, ol.details *)`) =>
       p.locator(sel).evaluateAll((els) =>
         els.map((e) => {
           const cs = getComputedStyle(e);
@@ -152,7 +157,7 @@ test.describe("Our Team page: content and accessibility", () => {
           return { tag: e.tagName, text: e.textContent?.slice(0, 40), hidden: over && (cs.overflowX !== "visible" || cs.overflowY !== "visible"), over };
         }),
       );
-    expect((await scan(page, `${M} *`)).filter((e) => e.hidden && e.text).map((e) => e.text)).toEqual([]);
+    expect((await scan(page, `${M} *:not([data-partner-grid] *)`)).filter((e) => e.hidden && e.text).map((e) => e.text)).toEqual([]);
     const mine = await scan(page);
     expect(mine.filter((e) => e.hidden && e.text).map((e) => e.text)).toEqual([]); // no text cut off (the portraits clip only their circles)
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
@@ -168,8 +173,12 @@ test.describe("Our Team page: content and accessibility", () => {
     await openStatic(staticPage, "team");
     await openNext(page, "team");
     const focusable = (p: Page) => p.locator(`${M} a[href], ${M} button, ${M} [tabindex]:not([tabindex="-1"])`).count();
-    expect(await focusable(page)).toBe(await focusable(staticPage));
-    expect(await focusable(page)).toBe(0);
+    expect(await focusable(staticPage)).toBe(0);
+    // UI Update 13: on desktop with a mouse (1024px and wider here) the eleven partner cards take
+    // keyboard focus so their details can be shown without hovering; nothing else does.
+    const desktop = page.viewportSize()!.width >= 1024;
+    expect(await focusable(page)).toBe(desktop ? TEAM_PARTNERS.partners.length : 0);
+    expect(await page.locator(`${M} a[href], ${M} button`).count()).toBe(0);
     await staticPage.close();
     await expect(page.locator('nav[aria-label="Main navigation"] a[href="/team/"]')).toHaveAttribute("aria-current", "page");
   });

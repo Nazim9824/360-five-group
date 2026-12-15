@@ -313,8 +313,17 @@ test.describe("content and assets: nothing approved is lost", () => {
           const backgrounds = all.flatMap((e) =>
             ["", "::before", "::after"].flatMap((pseudo) => [...getComputedStyle(e, pseudo || null).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]!)),
           );
+          // UI Update 13: the partner cards show country and name on separate lines and keep the approved
+          // text whole for screen readers. The list is compared by that approved text, one partner per
+          // line, on both sites (static: the numbered list).
+          let text = document.body.innerText;
+          const list = document.querySelector("[data-partner-grid]") ?? document.querySelector('main[data-page="team"] ol.details');
+          if (list instanceof HTMLElement) {
+            const approved = [...list.querySelectorAll("li")].map((li) => (li.querySelector("[data-source]") ?? li).textContent!.trim()).join("\n");
+            text = text.replace(list.innerText, approved);
+          }
           return {
-            text: document.body.innerText.replace(/[ \t]+\n/g, "\n"),
+            text: text.replace(/[ \t]+\n/g, "\n"),
             sources: [...document.querySelectorAll("[data-source]")].map((e) => e.getAttribute("data-source")),
             images: [...document.images].map((i) => ({ file: name(i.currentSrc || i.src), alt: i.alt, hidden: i.getAttribute("aria-hidden") })),
             backgrounds: [...new Set(backgrounds.map(name))].sort(),
