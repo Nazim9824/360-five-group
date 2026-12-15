@@ -181,6 +181,12 @@ test.describe("design system: components match the approved static site", () => 
         await page.locator(s("grid-split-45-55", '[role="group"] button:nth-child(1)')).click();
         pairs.push({ name: "InfoPanel", page: "home", static: "#country-info", ds: "#ds-country-info", also: ["margin-top"] });
       }
+      if (route === "contact") {
+        // UI Update 15 restyled only the Contact page's office cards, which no longer use the shared
+        // Card tile, Heading tile and Text regular components: those keep the original static tiles'
+        // look, so they are compared with the static tiles without that change.
+        await staticPage.evaluate(() => document.querySelector('style[data-approved-change^="UI Update 15"]')!.remove());
+      }
       await staticPage.mouse.move(0, 0);
       await page.mouse.move(0, 0);
       const mismatches: string[] = [];

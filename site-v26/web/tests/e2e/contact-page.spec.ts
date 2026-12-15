@@ -194,11 +194,15 @@ test.describe("Contact Us page: content, links and accessibility", () => {
         els.map((e) => {
           const cs = getComputedStyle(e);
           const over = e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;
-          return { tag: e.tagName, text: e.textContent?.slice(0, 40), hidden: over && (cs.overflowX !== "visible" || cs.overflowY !== "visible"), over };
+          return { tag: e.tagName, text: e.textContent?.slice(0, 40), hidden: over && (cs.overflowX !== "visible" || cs.overflowY !== "visible"), over, inButton: !e.closest("article") };
         }),
       );
-    const mine = await scan(page);
-    expect(mine.filter((e) => e.hidden).map((e) => e.text)).toEqual([]);
+    const all = await scan(page);
+    expect(all.filter((e) => e.hidden).map((e) => e.text)).toEqual([]);
+    // UI Update 15 added a decorative pin (an <svg> and its two paths) to each office card; the static
+    // page has none, so they are left out of the element-by-element comparison (contact-offices.spec.ts
+    // checks them).
+    const mine = all.filter((e) => !["svg", "path"].includes(e.tag) || e.inButton);
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "contact");
     // The static banner holds one more element: the hidden accent line (display:none).

@@ -1,10 +1,17 @@
-/* Copied unchanged from site-v26/public/styles.css. */
+/* Copied from site-v26/public/styles.css, except the office cards (UI Update 15). */
 /* main:not([data-page="home"]) h2 */
 .title { margin:0 0 24px; }
 /* main:not([data-page="home"]) .contact-addresses */
 .offices { margin-bottom:36px; }
-/* .contact-addresses .tile (the minimum height is dropped on phones) */
-.office { min-height:185px; }
+/* UI Update 15: the office cards. Near-black, white text, 16px corners, generous padding; the three
+   share the grid row's height. With a mouse, the hovered card turns brand red (background only). */
+.office { min-width:0; min-height:185px; padding:36px 32px; border-radius:var(--radius-panel); background:var(--color-ink-strong); color:var(--color-white); }
+@media (hover:hover) {
+  .office { transition:background-color .22s ease; }
+  .office:hover { background:var(--color-red); }
+}
+/* The owner's location pin (UI Update 08), white, above the heading. Decorative. */
+.pin { display:block; width:28px; height:28px; margin:0 0 20px; fill:currentColor; }
 /* .contact-addresses .tile h3 */
 .officeTitle { max-width:30ch; margin:0 0 16px; }
 /* .contact-addresses .tile p (its 4px spacing outranks p:last-child on the static site) */
@@ -13,5 +20,5 @@
 .para { margin:0 0 17px; }
 .para:last-child { margin-bottom:0; }
 @media (max-width:760px) {
-  .office { min-height:0; }
+  .office { min-height:0; padding:28px 24px; }
 }

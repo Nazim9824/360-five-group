@@ -114,6 +114,20 @@ const CHANGES: Change[] = [
     remove: [],
     css: 'main[data-page="team"] .section.soft > .wrap > ol.details ~ p { max-width:none; }',
   },
+  {
+    // UI Update 15: the Contact Us office cards are near-black with white text, 16px corners and
+    // more padding, with the owner's location pin (28px, 20px below it) above each heading; with a
+    // mouse, the hovered card turns brand red in 0.22s. The pin's space stands in for the icon here
+    // (the icon itself is checked in contact-offices.spec.ts).
+    name: "UI Update 15: black office cards with location pin, red hover",
+    remove: [],
+    css:
+      'main[data-page="contact"] .contact-addresses .tile, main[data-page="contact"] .contact-addresses .tile:first-child { padding:36px 32px; border:0; border-radius:16px; color:#ffffff; background:#111111; }' +
+      'main[data-page="contact"] .contact-addresses .tile::before { content:""; display:block; width:28px; height:28px; margin:0 0 20px; }' +
+      'main[data-page="contact"] .contact-addresses .tile h3, main[data-page="contact"] .contact-addresses .tile p { color:#ffffff; }' +
+      '@media (hover:hover) { main[data-page="contact"] .contact-addresses .tile { transition:background-color .22s ease; } main[data-page="contact"] .contact-addresses .tile:hover { background:#D71920; } }' +
+      '@media (max-width:760px) { main[data-page="contact"] .contact-addresses .tile, main[data-page="contact"] .contact-addresses .tile:first-child { padding:28px 24px; } }',
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */
@@ -221,7 +235,10 @@ export const ADDED_ICONS: string[] = [
 /**
  * Icons an approved change added to one page only (same identification as ADDED_ICONS).
  * UI Update 10: the homepage Vision (view.svg) and Mission (target-02.svg) card icons.
+ * UI Update 15: the Contact Us office card pins (one per card, so listed three times).
  */
 export const ADDED_PAGE_ICONS: Record<string, string[]> = {
   home: ["M21.544 11.045C21.848 11.4713 22 11.6845 22 12", "M17 12C17 14.7614 14.7614 17 12 17"],
+  // UI Update 15: the owner's location pin (UI Update 08) above each Contact Us office heading.
+  contact: Array(3).fill("M11.9999 14.1699C9.86988 14.1699 8.12988 12.4399 8.12988 10.2999") as string[],
 };
