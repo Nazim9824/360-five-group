@@ -107,6 +107,13 @@ const CHANGES: Change[] = [
       ".contact-addresses ~ p .btn svg { transition:transform .2s ease; }" +
       ".contact-addresses ~ p .btn:hover svg { transform:translateX(4px); }",
   },
+  {
+    // UI Update 13c: the Our Team Associate Partners closing paragraph (below the partner grid) runs
+    // the full width of the container instead of stopping at 68 characters.
+    name: "UI Update 13c: full-width partners closing paragraph",
+    remove: [],
+    css: 'main[data-page="team"] .section.soft > .wrap > ol.details ~ p { max-width:none; }',
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */

@@ -9,6 +9,7 @@ import styles from "./TeamSections.module.css";
  * Associate Partners & Regional Network (static: <section class="section soft">): text, the partners,
  * closing text. UI Update 13: the eleven partners are a portrait grid (PartnerGrid) instead of the
  * numbered cards; title and texts unchanged.
+ * UI Update 13c: the closing paragraph runs the full container width.
  */
 export default function TeamPartners() {
   const { title, intro, partners, closing } = TEAM_PARTNERS;
@@ -24,7 +25,7 @@ export default function TeamPartners() {
           </Text>
         ))}
         <PartnerGrid partners={partners} className={styles.partners} />
-        <Text variant="intro" preserveLines data-source={closing.source} className={styles.text}>
+        <Text variant="intro" preserveLines data-source={closing.source} className={`${styles.text} ${styles.wide}`}>
           {closing.text}
         </Text>
       </div>

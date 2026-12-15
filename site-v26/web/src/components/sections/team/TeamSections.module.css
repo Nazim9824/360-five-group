@@ -5,5 +5,7 @@
 /* p.text: wins over the Text "intro" variant whatever order the stylesheets are bundled in (as on the static site). */
 p.text { max-width:68ch; margin:0 0 17px; line-height:1.65; }
 p.text:last-child { margin-bottom:0; }
+/* UI Update 13c: the closing paragraph below the partner grid runs the full container width. */
+p.text.wide { max-width:none; }
 /* main:not([data-page="home"]) ol.details */
 .partners { margin:36px 0; }

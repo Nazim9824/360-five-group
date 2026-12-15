@@ -115,6 +115,16 @@ test.describe("UI Update 13: Associate Partners grid layout and content", () => 
     expect(names.every((t, k) => t!.startsWith(TEAM_PARTNERS.partners[k]!.text))).toBe(true);
   });
 
+  test("UI Update 13c: the closing paragraph below the grid runs the full container width", async ({ page }) => {
+    await openTeam(page);
+    const widths = await page.locator(AREA).evaluate((area) => {
+      const p = area.nextElementSibling as HTMLElement;
+      return { paragraph: Math.round(p.getBoundingClientRect().width), grid: Math.round(area.getBoundingClientRect().width), max: getComputedStyle(p).maxWidth };
+    });
+    expect(widths.max).toBe("none");
+    expect(widths.paragraph).toBe(widths.grid);
+  });
+
   test("no accessibility violations in the section", async ({ page }) => {
     await openTeam(page);
     if (isDesktop(page)) await page.locator(CARD).nth(1).hover(); // with a card's details shown too
