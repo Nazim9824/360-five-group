@@ -3,6 +3,7 @@
  *   light          white button on the red hero photo       (static: .hx-hero .hx-btn-primary)
  *   outline-light  white outline button on the hero photo   (static: .hx-hero .hx-btn-secondary)
  *   accent         blue-grey button on light pages          (static: main .btn)
+ *   brand          brand-red button, black on hover         (UI Update 12: the Contact page Email button)
  *   compact size   the header "Contact Us" button           (static: .site-header nav .btn)
  */
 .button { min-height:50px; display:inline-flex; align-items:center; justify-content:center; padding:12px 24px; border:1px solid transparent; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:16px; font-weight:600; line-height:1.2; }
@@ -18,6 +19,13 @@
 .accent { gap:12px; color:var(--color-white); background:var(--hx-accent); border-color:var(--hx-accent); box-shadow:none; transition:background var(--duration-fast) ease; }
 .accent:hover { background:var(--hx-accent-hover); border-color:var(--hx-accent-hover); }
 .accent:focus-visible { box-shadow:none; }
+
+/* UI Update 12: brand red, fading to black on hover while the arrow slides a little to the right. */
+.brand { gap:12px; color:var(--color-white); background:var(--color-red); border-color:var(--color-red); box-shadow:none; transition:background .2s ease, border-color .2s ease; }
+.brand:hover { background:var(--color-ink-strong); border-color:var(--color-ink-strong); }
+.brand:focus-visible { box-shadow:none; }
+.brand svg { transition:transform .2s ease; }
+.brand:hover svg { transform:translateX(4px); }
 
 .compact { min-height:42px; padding:9px 18px; font-size:var(--type-support); }
 

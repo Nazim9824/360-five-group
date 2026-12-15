@@ -8,12 +8,13 @@ export const BUTTON_VARIANTS = {
   light: styles.light,
   "outline-light": styles.outlineLight,
   accent: styles.accent,
+  brand: styles.brand,
 } as const;
 
 export type ButtonVariant = keyof typeof BUTTON_VARIANTS;
 
 type Common = {
-  /** `light` and `outline-light` sit on the red photo backgrounds; `accent` on light pages. */
+  /** `light` and `outline-light` sit on the red photo backgrounds; `accent` and `brand` (red) on light pages. */
   variant: ButtonVariant;
   /** `compact` is the smaller header button (accent only). */
   size?: "default" | "compact";

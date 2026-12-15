@@ -645,7 +645,7 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
   test("UI Update 11: the header accent is brand red (header only)", async ({ page }) => {
     test.skip(isPhone(page), "the phone menu has its own row colours (phone-menu.spec.ts)");
     const RED = "rgb(215, 25, 32)";
-    const DEEP = "rgb(168, 13, 22)";
+    const BLACK = "rgb(17, 17, 17)";
     const style = (sel: string, prop: "color" | "backgroundColor" | "borderTopColor" | "textDecorationColor") =>
       page.locator(sel).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
     await page.goto("/team/");
@@ -654,19 +654,43 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
     const current = `${H} nav > a[aria-current="page"]`;
     expect(await style(current, "color")).toBe(RED);
     expect(await style(current, "textDecorationColor")).toBe(RED);
-    // The Contact Us button is red, deeper red on hover, with white text.
+    // The Contact Us button is red, with white text (black on hover since UI Update 12).
     const button = `${H} nav a[href="/contact/"]`;
     expect(await style(button, "backgroundColor")).toBe(RED);
     expect(await style(button, "borderTopColor")).toBe(RED);
     expect(await style(button, "color")).toBe("rgb(255, 255, 255)");
     await page.locator(button).hover();
-    await expect.poll(() => style(button, "backgroundColor")).toBe(DEEP);
+    await expect.poll(() => style(button, "backgroundColor")).toBe(BLACK);
     // Other links turn red on hover.
     const home = `${H} nav > a[href="/"]`;
     await page.locator(home).hover();
     await expect.poll(() => style(home, "color")).toBe(RED);
-    // The rest of the site keeps its accent colour (the Contact page Email button).
-    await page.goto("/contact/");
+    // The rest of the site keeps its accent colour (the Services page closing button).
+    await page.goto("/services/");
     expect(await style('main a[class*="_accent"]', "backgroundColor")).toBe("rgb(61, 90, 115)");
+  });
+
+  test("UI Update 12: the Email and header Contact Us buttons fade to black on hover", async ({ page }) => {
+    const RED = "rgb(215, 25, 32)";
+    const BLACK = "rgb(17, 17, 17)";
+    const look = (sel: string) =>
+      page.locator(sel).first().evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const svg = el.querySelector("svg");
+        return { background: cs.backgroundColor, border: cs.borderTopColor, color: cs.color, fade: `${cs.transitionProperty} ${cs.transitionDuration}`, arrow: svg ? getComputedStyle(svg).transform : null };
+      });
+    await page.goto("/contact/");
+    const email = 'main a[href^="mailto:"][class*="_brand"]';
+    await page.locator(email).scrollIntoViewIfNeeded();
+    expect(await look(email)).toMatchObject({ background: RED, border: RED, color: "rgb(255, 255, 255)", arrow: "none" });
+    expect((await look(email)).fade).toBe("background, border-color 0.2s, 0.2s");
+    await page.locator(email).hover();
+    await expect.poll(() => look(email)).toMatchObject({ background: BLACK, border: BLACK, color: "rgb(255, 255, 255)", arrow: "matrix(1, 0, 0, 1, 4, 0)" });
+    if (isPhone(page)) return; // the phone menu has its own rows (phone-menu.spec.ts)
+    const button = `${H} nav a[href="/contact/"]`;
+    expect((await look(button)).fade).toBe("background, border-color 0.2s, 0.2s");
+    await page.mouse.move(0, 0);
+    await page.locator(button).hover();
+    await expect.poll(() => look(button)).toMatchObject({ background: BLACK, border: BLACK, color: "rgb(255, 255, 255)" });
   });
 });

@@ -447,6 +447,11 @@ export default function DesignSystemPage() {
               </Button>
             </div>
           </Spec>
+          <Spec name='Button variant="brand"' detail="50px tall · brand red · hover: black, arrow slides right · focus: grey ring" sample="button-brand">
+            <Button variant="brand" href={`mailto:${S.email}`}>
+              {S.buttonEmail}
+            </Button>
+          </Spec>
           <Spec name='Button variant="accent" size="compact"' detail="42px tall · the header button" sample="button-compact">
             <Button variant="accent" size="compact" href="/contact/">
               {S.buttonContact}

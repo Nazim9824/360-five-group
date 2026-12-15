@@ -45,7 +45,7 @@ export default function ContactDetails() {
           </InlineLink>
         </Text>
         <Text variant="contact" preserveLines className={styles.para}>
-          <Button variant="accent" href={action.href}>
+          <Button variant="brand" href={action.href}>
             {action.label}
           </Button>
         </Text>

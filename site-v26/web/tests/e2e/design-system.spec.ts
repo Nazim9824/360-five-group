@@ -48,7 +48,8 @@ type Pair = {
 
 const s = (sample: string, rest = "") => `[data-sample="${sample}"]${rest ? ` ${rest}` : ""}`;
 
-const ACCENT_COLOURS = ["background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "color"];
+// The header button's colours (UI Update 11) and hover fade (UI Update 12) are header-only.
+const ACCENT_COLOURS = ["background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "color", "transition-property", "transition-duration"];
 const PAIRS: Pair[] = [
   // Typography
   { name: "Heading display", page: "home", static: ".hx-hero h1", ds: s("heading-display", "h2") },
@@ -83,14 +84,17 @@ const PAIRS: Pair[] = [
   { name: "Button outline-light", page: "home", static: ".hx-hero .hx-btn-secondary", ds: s("buttons-on-image", "a:nth-child(2)") },
   { name: "Button arrow icon", page: "home", static: ".hx-hero .hx-btn-primary svg", ds: s("buttons-on-image", "a:nth-child(1) svg"), props: [...BOX, "width", "height", "stroke-linecap", "stroke-linejoin"] },
   // white-space is inherited from the paragraph around the static button; it has no effect on a one-line label.
-  { name: "Button accent (link)", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-accent", "a"), props: ALL.filter((p) => p !== "white-space") },
-  { name: "Button accent (button)", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-accent", "button"), props: ALL.filter((p) => !["cursor", "text-decoration-line", "text-align", "white-space"].includes(p)) },
+  // UI Update 12 made the Contact page Email button brand red ("Button brand" below); the slate
+  // accent button is compared with the Services page closing button, the same static .btn style.
+  { name: "Button brand", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-brand", "a"), props: ALL.filter((p) => p !== "white-space") },
+  { name: "Button accent (link)", page: "services", static: ".service-close .btn", ds: s("button-accent", "a"), props: ALL.filter((p) => p !== "white-space") },
+  { name: "Button accent (button)", page: "services", static: ".service-close .btn", ds: s("button-accent", "button"), props: ALL.filter((p) => !["cursor", "text-decoration-line", "text-align", "white-space"].includes(p)) },
   // In the static header the button is a flex item, which the browser reports as display "flex".
   // UI Update 11 made the header's Contact Us button brand red (header only). The shared compact
   // button keeps the site accent: its size and shape are compared with the header button, its
   // colours with the static accent button (the same accent colours the header button had).
   { name: "Button compact", page: "home", static: ".site-header nav .btn", ds: s("button-compact", "a"), props: ALL.filter((p) => p !== "display" && !ACCENT_COLOURS.includes(p)) },
-  { name: "Button compact colours", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-compact", "a"), props: ACCENT_COLOURS },
+  { name: "Button compact colours", page: "services", static: ".service-close .btn", ds: s("button-compact", "a"), props: ACCENT_COLOURS },
   { name: "CtaPanel", page: "services", static: ".service-close .details", ds: s("cta-panel", "> div") },
   { name: "CtaPanel lead", page: "services", static: ".service-close .details > p", ds: s("cta-panel", "> div > p"), also: ["margin-bottom"] },
   { name: "CtaPanel button", page: "services", static: ".service-close .btn", ds: s("cta-panel", "a"), also: ["margin-top"] },
@@ -197,16 +201,17 @@ test.describe("design system: components match the approved static site", () => 
   const HOVER: State[] = [
     { name: "Button light", page: "home", static: ".hx-hero .hx-btn-primary", ds: s("buttons-on-image", "a:nth-child(1)"), props: ["background-color", "border-top-color", "color"] },
     { name: "Button outline-light", page: "home", static: ".hx-hero .hx-btn-secondary", ds: s("buttons-on-image", "a:nth-child(2)"), props: ["background-color", "border-top-color", "color"] },
-    { name: "Button accent", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-accent", "a"), props: ["background-color", "border-top-color", "color", "box-shadow"] },
+    { name: "Button accent", page: "services", static: ".service-close .btn", ds: s("button-accent", "a"), props: ["background-color", "border-top-color", "color", "box-shadow"] },
+    { name: "Button brand", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-brand", "a"), props: ["background-color", "border-top-color", "color", "box-shadow"] },
     // Hover colours: the static accent button (see "Button compact colours" above).
-    { name: "Button compact", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-compact", "a"), props: ["background-color", "border-top-color", "box-shadow"] },
+    { name: "Button compact", page: "services", static: ".service-close .btn", ds: s("button-compact", "a"), props: ["background-color", "border-top-color", "box-shadow"] },
     { name: "ServiceCard", page: "home", static: ".hx-svc-grid > li:first-child .hx-svc-card", ds: s("grid-cards-4", "li:first-child a"), props: ["background-color", "color"] },
     { name: "PresenceCard", page: "home", static: ".hx-node-sg", ds: s("grid-split-45-55", '[role="group"] button:nth-child(1)'), target: "> span", props: ["background-color"] },
   ];
   const FOCUS: State[] = [
     { name: "Button light", page: "home", static: ".hx-hero .hx-btn-primary", ds: s("buttons-on-image", "a:nth-child(1)"), props: ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"] },
     { name: "Button outline-light", page: "home", static: ".hx-hero .hx-btn-secondary", ds: s("buttons-on-image", "a:nth-child(2)"), props: ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"] },
-    { name: "Button accent", page: "contact", static: ".contact-addresses ~ p .btn", ds: s("button-accent", "a"), props: ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"] },
+    { name: "Button accent", page: "services", static: ".service-close .btn", ds: s("button-accent", "a"), props: ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"] },
     { name: "Button compact", page: "home", static: ".site-header nav .btn", ds: s("button-compact", "a"), props: ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"] },
     { name: "ServiceCard", page: "home", static: ".hx-svc-grid > li:first-child .hx-svc-card", ds: s("grid-cards-4", "li:first-child a"), props: ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"] },
     { name: "PresenceCard", page: "home", static: ".hx-node-sg", ds: s("grid-split-45-55", '[role="group"] button:nth-child(1)'), props: ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"] },
@@ -319,10 +324,10 @@ test.describe("design system: behaviour and accessibility", () => {
 
   test("touch targets: buttons are at least 42px tall, presence cards at least 184px", async ({ page }) => {
     await page.goto("/design-system/");
-    const buttons = await page.locator(`${s("buttons-on-image", "a")}, ${s("button-accent", "a")}, ${s("button-accent", "button")}, ${s("button-compact", "a")}, ${s("cta-panel", "a")}`).evaluateAll((els) =>
+    const buttons = await page.locator(`${s("buttons-on-image", "a")}, ${s("button-accent", "a")}, ${s("button-accent", "button")}, ${s("button-brand", "a")}, ${s("button-compact", "a")}, ${s("cta-panel", "a")}`).evaluateAll((els) =>
       els.map((e) => e.getBoundingClientRect().height),
     );
-    expect(buttons.length).toBe(6);
+    expect(buttons.length).toBe(7);
     for (const h of buttons) expect(h).toBeGreaterThanOrEqual(42);
     for (const h of await page.locator(s("grid-split-45-55", '[role="group"] button')).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
       expect(h).toBeGreaterThanOrEqual(184);

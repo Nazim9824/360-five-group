@@ -94,6 +94,19 @@ const CHANGES: Change[] = [
       ".site-header nav .btn { border-color:#D71920; background:#D71920; }" +
       ".site-header nav .btn:hover { border-color:#A80D16; background:#A80D16; }",
   },
+  {
+    // UI Update 12: the header Contact Us and the Contact page Email button turn black on hover with
+    // a 0.2s fade; the Email button is brand red, and its arrow slides 4px to the right on hover.
+    name: "UI Update 12: red Email button, black CTA hover",
+    remove: [],
+    css:
+      ".site-header nav .btn { transition:background .2s ease, border-color .2s ease; }" +
+      ".site-header nav .btn:hover { border-color:#111111; background:#111111; }" +
+      ".contact-addresses ~ p .btn { border-color:#D71920; background:#D71920; transition:background .2s ease, border-color .2s ease; }" +
+      ".contact-addresses ~ p .btn:hover { border-color:#111111; background:#111111; }" +
+      ".contact-addresses ~ p .btn svg { transition:transform .2s ease; }" +
+      ".contact-addresses ~ p .btn:hover svg { transform:translateX(4px); }",
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */
