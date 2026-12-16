@@ -258,6 +258,14 @@ export const REDESIGNED = {
    * services-page.spec.ts and integration.spec.ts.
    */
   servicesDetails: "UI Update 18: alternating Services text-and-picture panels",
+  /**
+   * UI Update 20: the Contact Us content below the banner is an editorial layout on white (company
+   * name with the Email button, four contact columns, the approved homepage statement in two tones,
+   * three square picture places); tested in contact-details.spec.ts, which checks every approved
+   * address line, the email address and the website link. The banner is still compared with the
+   * static site.
+   */
+  contactDetails: "UI Update 20: Contact Us editorial layout",
 } as const;
 
 /** Pictures an approved change added to a page (file and alt text), with the approved file. */
@@ -290,6 +298,5 @@ export const ADDED_ICONS: string[] = [
  */
 export const ADDED_PAGE_ICONS: Record<string, string[]> = {
   home: ["M21.544 11.045C21.848 11.4713 22 11.6845 22 12", "M17 12C17 14.7614 14.7614 17 12 17"],
-  // UI Update 15: the owner's location pin (UI Update 08) above each Contact Us office heading.
-  contact: Array(3).fill("M11.9999 14.1699C9.86988 14.1699 8.12988 12.4399 8.12988 10.2999") as string[],
+  // (UI Update 15's location pins on the Contact Us office cards went with the cards in UI Update 20.)
 };

@@ -122,8 +122,8 @@ test.describe("UI Update 16: footer curtain reveal", () => {
   test("keyboard: Tab into the footer brings the whole footer into view; every link reachable", async ({ browser }) => {
     const { context, page } = await openAt(browser, "/contact/", 1440, 900);
     await expect(page.locator(ON)).toHaveCount(1);
-    // Focus the last control in the page content (the Email button), then Tab into the footer.
-    await page.locator('main a[href^="mailto:"]').last().focus();
+    // Focus the last control in the page content (since UI Update 20 the website link), then Tab into the footer.
+    await page.locator("main a").last().focus();
     await page.keyboard.press("Tab");
     const focused = page.locator("body > footer :focus");
     await expect(focused).toHaveCount(1);

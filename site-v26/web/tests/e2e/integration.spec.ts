@@ -2,6 +2,7 @@ import { ADDED_BACKGROUNDS, ADDED_ICONS, ADDED_IMAGES, ADDED_PAGE_ICONS, applyAp
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/content/home";
 import { SERVICES } from "../../src/content/services";
+import { CONTACT_DETAILS } from "../../src/content/contact-page";
 import { revealFooter, ROUTES, topOf, watchPage } from "./helpers";
 import { STATIC_URL, openStatic } from "./static-compare";
 
@@ -99,7 +100,8 @@ test.describe("the four pages as one website", () => {
     // Services closing Contact Us button → Contact Us; its email and website links.
     await page.locator('main a[href="/contact/"]').click();
     await landed(page, "/contact/");
-    await expect(page.locator(`main a[href="${EMAIL}"]`)).toHaveText(/Email/);
+    // UI Update 20: the Email button and, in the Business Inquiry column, the email address itself.
+    await expect(page.locator(`main a[href="${EMAIL}"]`)).toHaveText([/Email/, "md@360fivegroup.com"]);
     await expect(page.locator(`main a[href="${WEBSITE}"]`)).toHaveAttribute("target", "_blank");
     await expect(page.locator(`footer a[href="${EMAIL}"]`)).toHaveText("md@360fivegroup.com");
 
@@ -223,8 +225,16 @@ test.describe("every link on every page", () => {
         );
       const staticPage = await browser.newPage();
       await openStatic(staticPage, route);
-      const expected = (await list(staticPage)).map((l) => ({ ...l, href: migrated(l.href) }));
+      let expected = (await list(staticPage)).map((l) => ({ ...l, href: migrated(l.href) }));
       await staticPage.close();
+      if (route === "contact") {
+        // UI Update 20: in the Contact Us content the Email button comes first (beside the company
+        // name), then the email address as a link (new) and the website link (Business Inquiry column).
+        const site = expected.findIndex((l) => l.href === "https://www.360fivegroup.com");
+        const button = expected[site + 1]!;
+        expect(button).toMatchObject({ href: EMAIL, text: "Email" });
+        expected = [...expected.slice(0, site), button, { href: EMAIL, text: "md@360fivegroup.com", target: null, rel: null }, expected[site]!, ...expected.slice(site + 2)];
+      }
       await page.goto(PAGE_OF[route]!);
       expect(await list(page)).toEqual(expected);
     });
@@ -344,6 +354,7 @@ test.describe("content and assets: nothing approved is lost", () => {
             imageUrls: [...document.images].map((i) => i.currentSrc || i.src),
             icons: [...document.querySelectorAll("svg")].map((s) => s.innerHTML.replace(/\s+/g, " ").trim()),
             emails: [...document.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute("href")),
+            contactDetails: (document.querySelector('main[data-page="contact"] > section:nth-of-type(2)') as HTMLElement | null)?.innerText.replace(/[ \t]+\n/g, "\n") ?? "",
           };
         });
       const staticPage = await browser.newPage({ viewport: page.viewportSize() });
@@ -365,8 +376,21 @@ test.describe("content and assets: nothing approved is lost", () => {
           expectedText = expectedText.replace(line, `\n${s.name}\n`);
         }
       }
+      let expectedSources = theirs.sources;
+      let expectedEmails = theirs.emails;
+      if (route === "contact") {
+        // UI Update 20 redesigned the Contact Us content (REDESIGNED.contactDetails): its text is
+        // contact-details.spec.ts's to check, line by line. Here: every other word is the static
+        // page's, every approved address line is still shown, the homepage statement (paragraph 6)
+        // is added after the contact details, and the email address is now also a link.
+        expect(expectedText.split(theirs.contactDetails).length - 1).toBe(1);
+        expectedText = expectedText.replace(theirs.contactDetails, mine.contactDetails);
+        for (const office of CONTACT_DETAILS.offices) for (const line of office.lines) for (const part of line.text.split("\n")) expect(mine.contactDetails).toContain(part.trim());
+        expectedSources = [...theirs.sources.filter((s) => s !== "148" && s !== "149"), "148", "149", "6"];
+        expectedEmails = [theirs.emails[0]!, ...theirs.emails];
+      }
       expect(mine.text).toBe(expectedText);
-      expect(mine.sources).toEqual(theirs.sources);
+      expect(mine.sources).toEqual(expectedSources);
       const addedImages = ADDED_IMAGES[route] ?? [];
       const isAddedImage = (i: { file: string; alt: string }) => addedImages.some((a) => a.file === i.file && a.alt === i.alt);
       expect(mine.images.filter(isAddedImage)).toHaveLength(addedImages.length);
@@ -374,13 +398,13 @@ test.describe("content and assets: nothing approved is lost", () => {
       const added = ADDED_BACKGROUNDS[route] ?? [];
       expect(mine.backgrounds).toEqual([...new Set([...theirs.backgrounds, ...added.map((a) => a.file)])].sort());
       // UI Update 09 added the four phone-menu icons to every page, UI Update 10 the two Vision and
-      // Mission icons to the homepage and UI Update 15 a pin to each Contact Us office card: exactly
+      // Mission icons to the homepage (UI Update 15's Contact Us pins went with the cards in UI Update 20): exactly
       // these, as many times as listed and in this order; every other icon is the static page's.
       const addedIcons = [...ADDED_ICONS, ...(ADDED_PAGE_ICONS[route] ?? [])];
       const isAddedIcon = (html: string) => addedIcons.some((d) => html.startsWith(`<path d="${d}`));
       expect(mine.icons.filter(isAddedIcon).map((html) => addedIcons.find((d) => html.startsWith(`<path d="${d}`)))).toEqual(addedIcons);
       expect(mine.icons.filter((html) => !isAddedIcon(html))).toEqual(theirs.icons);
-      expect(mine.emails).toEqual(theirs.emails);
+      expect(mine.emails).toEqual(expectedEmails);
       // Every picture, illustration, logo and background is byte-for-byte the approved file.
       const files = (urls: string[]) => new Map(urls.map((u) => [u.split("/").pop()!, u]));
       const staticFiles = files([...theirs.imageUrls, ...theirs.backgroundUrls, ...added.map((a) => STATIC_URL + a.staticPath)]);

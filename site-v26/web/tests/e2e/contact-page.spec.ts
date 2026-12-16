@@ -5,38 +5,28 @@ import { watchPage } from "./helpers";
 import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
 
 /*
- * The complete Contact Us page (Phase 09), compared with the approved static page
- * (<template id="page-contact">): the banner header, then the company name, three office address
- * tiles, email, website link and Email button. The approved page has no contact form.
- * Both sites use the same element structure, so one selector finds the element on each.
- * Compared: computed styles, each element's position and size, the text and its lines.
+ * The Contact Us page (Phase 09), compared with the approved static page (<template id="page-contact">).
+ * Since UI Update 20 only the banner header is compared part by part: the content below it is an
+ * editorial layout (REDESIGNED.contactDetails) with no static counterpart, tested in
+ * contact-details.spec.ts (every approved address line, email address and website link). The
+ * approved page has no contact form. Compared: computed styles, each element's position and size,
+ * the text and its lines.
  */
 const M = 'main[data-page="contact"]';
 const HERO = `${M} > section:nth-of-type(1)`;
 const DETAILS = `${M} > section:nth-of-type(2)`;
 const W = `${DETAILS} > div`;
-const tile = (n: number) => `${W} > div > article:nth-child(${n})`;
+/* The links in the content: static (website link, then Email button) and migrated (Email button,
+   email address, website link). */
+const STATIC_SITE = `${W} > p:nth-of-type(2) > a`;
+const STATIC_BUTTON = `${W} > p:nth-of-type(3) > a`;
+const SITE = `${W} a[href="${CONTACT_DETAILS.website.href}"]`;
+const BUTTON = `${W} a[href="${CONTACT_DETAILS.action.href}"]:has(svg)`;
 const PARTS: Part[] = [
-  { name: "main", sel: M },
   { name: "header", sel: HERO },
   { name: "header wrap", sel: `${HERO} > div` },
   { name: "header title", sel: `${HERO} h1` },
   { name: "header text", sel: `${HERO} p` },
-  { name: "details section", sel: DETAILS },
-  { name: "details wrap", sel: W },
-  { name: "company title", sel: `${W} > h2` },
-  { name: "address grid", sel: `${W} > div` },
-  ...CONTACT_DETAILS.offices.flatMap((o, i) => [
-    { name: `${o.title.text} tile`, sel: tile(i + 1) },
-    { name: `${o.title.text} title`, sel: `${tile(i + 1)} > h3` },
-    ...o.lines.map((_, k) => ({ name: `${o.title.text} line ${k + 1} text`, sel: `${tile(i + 1)} > p:nth-of-type(${k + 1})` })),
-  ]),
-  { name: "email text", sel: `${W} > p:nth-of-type(1)` },
-  { name: "website text", sel: `${W} > p:nth-of-type(2)` },
-  { name: "website link", sel: `${W} > p:nth-of-type(2) > a` },
-  { name: "button paragraph", sel: `${W} > p:nth-of-type(3)` },
-  { name: "Email button", sel: `${W} > p:nth-of-type(3) > a` },
-  { name: "Email button arrow", sel: `${W} > p:nth-of-type(3) > a svg` },
 ];
 const TEXTS = PARTS.filter((p) => /title|text|link|button$/.test(p.name));
 
@@ -59,9 +49,10 @@ async function compare(staticPage: Page, nextPage: Page, label: string) {
     const [ta, tb] = [await staticPage.locator(sel).textContent(), await nextPage.locator(sel).textContent()];
     if (ta !== tb) out.push(`${label} · ${name} text: static "${ta}" vs migrated "${tb}"`);
   }
-  const height = (p: Page) => p.evaluate(() => document.documentElement.scrollHeight);
-  const [ha, hb] = [await height(staticPage), await height(nextPage)];
-  if (ha !== hb) out.push(`${label} · page height: static ${ha} vs migrated ${hb}`);
+  // The content below the banner starts where it did (its height changed with UI Update 20).
+  const top = (p: Page) => p.locator(DETAILS).evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+  const [ta, tb] = [await top(staticPage), await top(nextPage)];
+  if (ta !== tb) out.push(`${label} · content top: static ${ta} vs migrated ${tb}`);
   return out;
 }
 
@@ -112,7 +103,8 @@ test.describe("Contact Us page matches the approved static Contact Us page", () 
         await p.waitForTimeout(250);
         return el.evaluate((n, list) => Object.fromEntries(list.map((k) => [k, getComputedStyle(n).getPropertyValue(k)])), props);
       };
-      for (const sel of [`${W} > p:nth-of-type(2) > a`, `${W} > p:nth-of-type(3) > a`]) expect(await read(page, sel)).toEqual(await read(staticPage, sel));
+      // The same link and button styles as on the static page (UI Update 20 moved them, not restyled them).
+      for (const [mine, theirs] of [[SITE, STATIC_SITE], [BUTTON, STATIC_BUTTON]] as const) expect(await read(page, mine)).toEqual(await read(staticPage, theirs));
       await staticPage.close();
     });
   }
@@ -126,23 +118,13 @@ test.describe("Contact Us page: content, links and accessibility", () => {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveText(CONTACT_HERO.title.text);
     expect(await page.locator(`${HERO} p`).textContent()).toBe(CONTACT_HERO.paragraphs[0].text);
-    await expect(page.locator(`${W} > h2`)).toHaveText(CONTACT_DETAILS.company.text);
-    for (const [i, o] of CONTACT_DETAILS.offices.entries()) {
-      await expect(page.locator(`${tile(i + 1)} > h3`)).toHaveText(o.title.text);
-      const ps = page.locator(`${tile(i + 1)} > p`);
-      await expect(ps).toHaveCount(o.lines.length);
-      for (const [k, l] of o.lines.entries()) {
-        expect(await ps.nth(k).textContent()).toBe(l.text); // exact, with line breaks and end spaces
-        await expect(ps.nth(k)).toHaveAttribute("data-source", String(l.source));
-      }
-    }
-    expect(await page.locator(`${W} > p:nth-of-type(1)`).textContent()).toBe(CONTACT_DETAILS.email.text);
-    expect(await page.locator(`${W} > p:nth-of-type(2)`).textContent()).toBe(CONTACT_DETAILS.website.text);
-    const site = page.locator(`${W} > p:nth-of-type(2) > a`);
-    await expect(site).toHaveAttribute("href", CONTACT_DETAILS.website.href);
+    // The content's text, line by line, is checked in contact-details.spec.ts (UI Update 20).
+    await expect(page.locator(`${W} h2`)).toHaveText(CONTACT_DETAILS.company.text);
+    const site = page.locator(SITE);
+    await expect(site).toHaveText(CONTACT_DETAILS.website.label);
     await expect(site).toHaveAttribute("target", "_blank");
     await expect(site).toHaveAttribute("rel", "noopener");
-    await expect(page.locator(`${W} > p:nth-of-type(3) > a`)).toHaveAttribute("href", CONTACT_DETAILS.action.href);
+    await expect(page.locator(BUTTON)).toHaveText(CONTACT_DETAILS.action.label);
     await expect(page.locator(`${M} form, ${M} input, ${M} textarea, ${M} select`)).toHaveCount(0); // the approved page has no form
     const staticPage = await browser.newPage();
     await openStatic(staticPage, "contact");
@@ -171,26 +153,31 @@ test.describe("Contact Us page: content, links and accessibility", () => {
     await page.waitForURL((u) => u.pathname === "/contact/");
   });
 
-  test("keyboard: Tab order matches the static page; both links show a visible focus ring", async ({ page, browser }) => {
+  test("keyboard: Tab order is the static page's, with UI Update 20's order in the content; visible focus rings", async ({ page, browser }) => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "contact");
     await openNext(page, "contact");
     const order = (p: Page) => p.locator(`${M} a[href], ${M} button`).evaluateAll((els) => els.map((e) => `${e.tagName} ${(e as HTMLElement).innerText.trim()}`));
-    expect(await order(page)).toEqual(await order(staticPage));
+    // UI Update 20: the Email button (beside the company name), then the email address and the website link.
+    const theirs = await order(staticPage);
+    const site = theirs.findIndex((t) => t === `A ${CONTACT_DETAILS.website.label}`);
+    expect(theirs[site + 1]).toBe(`A ${CONTACT_DETAILS.action.label}`);
+    const expected = [...theirs.slice(0, site), theirs[site + 1]!, `A ${CONTACT_DETAILS.inquiry.emailAddress}`, theirs[site]!, ...theirs.slice(site + 2)];
+    expect(await order(page)).toEqual(expected);
     await staticPage.close();
     await page.keyboard.press("Shift");
-    for (const sel of [`${W} > p:nth-of-type(2) > a`, `${W} > p:nth-of-type(3) > a`]) {
+    for (const sel of [SITE, BUTTON]) {
       await page.locator(sel).focus();
       expect(await page.locator(sel).evaluate((e) => e.matches(":focus-visible") && getComputedStyle(e).outlineStyle !== "none")).toBe(true);
     }
   });
 
-  test("no accessibility violations; nothing clipped (as on the static site); no overflow", async ({ page, browser }) => {
+  test("no accessibility violations; nothing clipped (banner: as on the static site); no overflow", async ({ page, browser }) => {
     await openNext(page, "contact");
     const result = await new AxeBuilder({ page }).include(M).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
-    const scan = (p: Page) =>
-      p.locator(`${M} *`).evaluateAll((els) =>
+    const scan = (p: Page, sel = `${M} *`) =>
+      p.locator(sel).evaluateAll((els) =>
         els.map((e) => {
           const cs = getComputedStyle(e);
           const over = e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;
@@ -199,14 +186,13 @@ test.describe("Contact Us page: content, links and accessibility", () => {
       );
     const all = await scan(page);
     expect(all.filter((e) => e.hidden).map((e) => e.text)).toEqual([]);
-    // UI Update 15 added a decorative pin (an <svg> and its two paths) to each office card; the static
-    // page has none, so they are left out of the element-by-element comparison (contact-offices.spec.ts
-    // checks them).
-    const mine = all.filter((e) => !["svg", "path"].includes(e.tag) || e.inButton);
+    // Element by element, the banner is compared with the static page (the content below it was
+    // redesigned in UI Update 20, see contact-details.spec.ts).
+    const mine = await scan(page, `${HERO} *`);
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "contact");
     // The static banner holds one more element: the hidden accent line (display:none).
-    const theirs = (await scan(staticPage)).filter((e, i, all) => !(e.tag === "DIV" && e.text === "" && all[i - 1]?.tag === "DIV"));
+    const theirs = (await scan(staticPage, `${HERO} *`)).filter((e, i, all) => !(e.tag === "DIV" && e.text === "" && all[i - 1]?.tag === "DIV"));
     await staticPage.close();
     expect(mine.map((e) => `${e.tag} ${e.over}`)).toEqual(theirs.map((e) => `${e.tag} ${e.over}`));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
