@@ -1,9 +1,30 @@
-/* Copied unchanged from site-v26/public/styles.css. */
+/*
+ * UI Update 18: each service is a white panel with a thin border, text and picture side by side,
+ * the picture alternating right and left; the panels follow one another with a small gap. On
+ * screens of 900px and narrower the panel is one column, the picture below the text.
+ */
+.section { padding-block:12px; background:var(--hx-surface); }
+.first { padding-top:var(--section-y); }
+.last { padding-bottom:var(--section-y); }
+
+.panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px, 4vw, 56px); align-items:center; padding:clamp(20px, 2.6vw, 36px); border:var(--border-line); border-radius:var(--radius-card); background:var(--hx-surface); }
+.flip .media { order:-1; }
+
+.title { margin:0 0 20px; }
 /* p (the site-wide paragraph spacing) */
 .para { margin:0 0 17px; }
-/* main:not([data-page="home"]) .details ul */
-.list { margin:24px 0 0; }
-/* main:not([data-page="home"]) .details ul + p */
-.after { margin-top:24px; }
-/* p:last-child */
 .para:last-child { margin-bottom:0; }
+.after { margin-top:24px; }
+
+/* The service points: a plain list with small round brand-red markers, no numbers or lines. */
+.list { display:grid; gap:10px; margin:24px 0 0; padding:0; list-style:none; }
+.list li { display:grid; grid-template-columns:6px minmax(0,1fr); column-gap:12px; color:var(--hx-ink); font-family:var(--font-display); font-size:17px; line-height:1.5; }
+.list li::before { content:""; width:6px; height:6px; margin-top:10px; border-radius:50%; background:var(--color-red); }
+
+@media (max-width:900px) {
+  .panel { grid-template-columns:minmax(0,1fr); }
+  .flip .media { order:0; }
+}
+@media (max-width:760px) {
+  .list li { font-size:16px; }
+}

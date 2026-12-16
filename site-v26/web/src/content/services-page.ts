@@ -18,6 +18,12 @@ export type ServiceDetail = {
   readonly list: readonly Para[];
   /** A paragraph after the list (Gateway to ASEAN only). */
   readonly after?: Para;
+  /**
+   * The service's picture (UI Update 18), shown beside the text. None is approved yet: until one
+   * is added here (a file in public/assets and its alt text), a light-grey placeholder of the same
+   * size is shown.
+   */
+  readonly image?: { readonly src: string; readonly alt: string };
 };
 
 export const SERVICES_HERO = {

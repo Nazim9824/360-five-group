@@ -256,7 +256,17 @@ test.describe("browser Back and Forward, compared with the static site", () => {
     const visit = async (p: Page, base: string, href: (h: string) => string) => {
       const where = async () => {
         await settle(p);
-        return p.evaluate(() => ({ hash: location.hash.replace(/^#(home|services|team|contact)$/, ""), y: Math.round(scrollY) }));
+        return p.evaluate((services) => {
+          const hash = location.hash.replace(/^#(home|services|team|contact)$/, "");
+          // UI Update 18 changed the Services page's sections, so at a service's address the place
+          // where its section starts in the window is compared, not the scroll distance.
+          const key = hash.slice(1);
+          if (services.includes(key)) {
+            const el = document.getElementById(key) ?? document.getElementById(`svc-${key}`);
+            return { hash, sectionTop: Math.round(el!.getBoundingClientRect().top) };
+          }
+          return { hash, y: Math.round(scrollY) };
+        }, SERVICES.map((s) => s.key as string));
       };
       const click = async (sel: string) => p.locator(sel).filter({ visible: true }).first().click();
       const menu = async () => {
@@ -266,7 +276,7 @@ test.describe("browser Back and Forward, compared with the static site", () => {
           await p.waitForTimeout(300); // UI Update 09: the phone menu slides in over .18s
         }
       };
-      const steps: Array<{ hash: string; y: number }> = [];
+      const steps: Array<{ hash: string; y?: number; sectionTop?: number }> = [];
       await p.goto(base);
       await p.waitForLoadState("networkidle");
       await settle(p);

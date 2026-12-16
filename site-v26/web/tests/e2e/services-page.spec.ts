@@ -23,24 +23,9 @@ const PARTS: Part[] = [
   { name: "hero wrap", sel: `${HERO} > div` },
   { name: "hero title", sel: `${HERO} h1` },
   { name: "hero text", sel: `${HERO} p` },
-  ...SERVICES.flatMap((s, i) => {
-    const S = sec(i + 2);
-    const d = SERVICE_DETAILS[i]!;
-    const n = d.paragraphs.length;
-    return [
-      { name: `${s.key} section`, sel: S },
-      { name: `${s.key} grid`, sel: `${S} > div` },
-      { name: `${s.key} title`, sel: `${S} h2` },
-      { name: `${s.key} details`, sel: `${S} > div > div` },
-      ...d.paragraphs.map((p, k) => ({ name: `${s.key} paragraph ${k + 1}`, sel: `${S} > div > div > p:nth-of-type(${k + 1})` })),
-      { name: `${s.key} list`, sel: `${S} ul` },
-      ...d.list.flatMap((_, k) => [
-        { name: `${s.key} item ${k + 1}`, sel: `${S} li:nth-child(${k + 1})` },
-        { name: `${s.key} item ${k + 1} number`, sel: `${S} li:nth-child(${k + 1})`, pseudo: "::before" as const },
-      ]),
-      ...(d.after ? [{ name: `${s.key} closing paragraph`, sel: `${S} > div > div > p:nth-of-type(${n + 1})` }] : []),
-    ];
-  }),
+  // UI Update 18 redesigned the seven service sections as alternating text-and-picture panels
+  // (REDESIGNED.servicesDetails, tested in services-details.spec.ts); their text, Word paragraph
+  // numbers and addresses are still checked below.
   // UI Update 17 redesigned the closing call to action as a dark banner (REDESIGNED.servicesClose,
   // tested in services-cta.spec.ts); everything above it is still compared.
 ];
@@ -65,7 +50,7 @@ const revealTrace = (m: string) => / section · transition-property: static "non
 async function compare(staticPage: Page, nextPage: Page, label: string) {
   const out = differences(await measure(staticPage, PARTS), await measure(nextPage, PARTS), label)
     .filter((m) => !revealTrace(m))
-    // main ends with the redesigned closing banner (UI Update 17), which has its own height.
+    // main holds the redesigned service sections (UI Update 18) and closing banner (UI Update 17).
     .filter((m) => !/ · main · (height|box height): /.test(m));
   for (const { name, sel } of TEXTS) {
     const [la, lb] = [await lines(staticPage, sel), await lines(nextPage, sel)];
@@ -73,10 +58,10 @@ async function compare(staticPage: Page, nextPage: Page, label: string) {
     const [ta, tb] = [await staticPage.locator(sel).innerText(), await nextPage.locator(sel).innerText()];
     if (ta !== tb) out.push(`${label} · ${name} text: static "${ta}" vs migrated "${tb}"`);
   }
-  // The page height is compared down to the closing section (UI Update 17 changed its height).
-  const height = (p: Page) => p.locator(CLOSE).evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
+  // The page height is compared down to the first service (UI Updates 17 and 18 changed the rest).
+  const height = (p: Page) => p.locator(sec(2)).evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
   const [ha, hb] = [await height(staticPage), await height(nextPage)];
-  if (ha !== hb) out.push(`${label} · page height above the closing section: static ${ha} vs migrated ${hb}`);
+  if (ha !== hb) out.push(`${label} · page height above the services: static ${ha} vs migrated ${hb}`);
   return out;
 }
 
@@ -146,7 +131,7 @@ test.describe("Services page: content, links and navigation", () => {
       const d = SERVICE_DETAILS[i]!;
       await expect(S.locator("h2")).toHaveText(s.heading);
       await expect(S.locator("h2")).toHaveAttribute("data-source", String(s.source));
-      const ps = S.locator("> div > div > p");
+      const ps = S.locator("h2 ~ p"); // the paragraphs below the heading (UI Update 18 layout)
       await expect(ps).toHaveText([...d.paragraphs, ...(d.after ? [d.after] : [])].map((p) => p.text.trim()));
       for (const [k, p] of [...d.paragraphs, ...(d.after ? [d.after] : [])].entries()) {
         expect(await ps.nth(k).textContent()).toBe(p.text); // exact, including spaces
@@ -158,7 +143,7 @@ test.describe("Services page: content, links and navigation", () => {
     expect(problems).toEqual([]);
   });
 
-  test("direct service addresses open at their section, where the static page puts it", async ({ page, browser }) => {
+  test("direct service addresses open at their section, placed below the header as on the static page", async ({ page, browser }) => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await staticPage.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await applyApprovedChanges(staticPage); // e.g. the taller desktop header (UI Update 05)
@@ -179,8 +164,13 @@ test.describe("Services page: content, links and navigation", () => {
       const fresh = await page.context().newPage();
       await fresh.goto(`/services/#${s.key}`);
       await fresh.evaluate(() => document.fonts.ready);
-      const [a, b] = [await settle(staticPage), await settle(fresh)];
-      if (Math.abs(a - b) > 1) mismatches.push(`${s.key}: static scrolls to ${a}px, migrated ${b}px`);
+      await settle(staticPage);
+      await settle(fresh);
+      // Where the section's top lands in the window (UI Update 18 changed the sections' heights, so
+      // the scroll distance differs from the static page; the landing place below the header does not).
+      const top = (p: Page, sel: string) => p.locator(sel).evaluate((e) => Math.round(e.getBoundingClientRect().top));
+      const [a, b] = [await top(staticPage, `#svc-${s.key}`), await top(fresh, `#${s.key}`)];
+      if (Math.abs(a - b) > 1) mismatches.push(`${s.key}: the section starts ${a}px from the top of the window on the static site, ${b}px migrated`);
       await expect(fresh.locator(`#${s.key} h2`)).toBeInViewport();
       await fresh.close();
     }
@@ -258,9 +248,10 @@ test.describe("Services page: content, links and navigation", () => {
     // The static page holds one more element: the hidden accent line in the banner (display:none).
     const theirs = (await scan(staticPage)).filter((e, i, all) => !(e.tag === "DIV" && e.text === "" && all[i - 1]?.tag === "DIV"));
     await staticPage.close();
-    // Element by element down to the closing section, which UI Update 17 redesigned (its own
-    // elements: section, wrap, text, marker, button and arrow, checked in services-cta.spec.ts).
-    const above = (list: typeof mine) => list.slice(0, list.findLastIndex((e) => e.tag === "SECTION"));
+    // Element by element through the banner header, down to the first service: the service sections
+    // (UI Update 18) and the closing banner (UI Update 17) are redesigned and checked in
+    // services-details.spec.ts and services-cta.spec.ts.
+    const above = (list: typeof mine) => list.slice(0, list.findIndex((e, i) => i > 0 && e.tag === "SECTION"));
     expect(above(mine).map((e) => `${e.tag} ${e.over}`)).toEqual(above(theirs).map((e) => `${e.tag} ${e.over}`));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });

@@ -19,7 +19,14 @@ export default function ServicesPage() {
     <main id="main" tabIndex={-1} data-page="services">
       <PageHero banner="services" title={SERVICES_HERO.title} paragraphs={[SERVICES_HERO.lede]} />
       {SERVICES.map((service, i) => (
-        <ServiceDetail key={service.key} detail={detailFor(service.key)} heading={{ source: service.source, text: service.heading }} soft={i % 2 === 1} />
+        <ServiceDetail
+          key={service.key}
+          detail={detailFor(service.key)}
+          heading={{ source: service.source, text: service.heading }}
+          flip={i % 2 === 1}
+          first={i === 0}
+          last={i === SERVICES.length - 1}
+        />
       ))}
       <ServicesClose />
     </main>

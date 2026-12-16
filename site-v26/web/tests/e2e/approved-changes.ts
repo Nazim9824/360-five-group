@@ -251,6 +251,13 @@ export const REDESIGNED = {
    * static site.
    */
   servicesClose: "UI Update 17: Services closing banner with a scroll-drawn red marker",
+  /**
+   * UI Update 18: the seven Services page sections are white panels with the text beside a 4:3
+   * picture (a grey placeholder until pictures are approved), alternating sides, with plain bullet
+   * points; tested in services-details.spec.ts. Their approved text is still checked in
+   * services-page.spec.ts and integration.spec.ts.
+   */
+  servicesDetails: "UI Update 18: alternating Services text-and-picture panels",
 } as const;
 
 /** Pictures an approved change added to a page (file and alt text), with the approved file. */
