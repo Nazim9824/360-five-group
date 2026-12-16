@@ -1,13 +1,14 @@
 /*
- * UI Update 18: each service is a white panel with a thin border, text and picture side by side,
- * the picture alternating right and left; the panels follow one another with a small gap. On
- * screens of 900px and narrower the panel is one column, the picture below the text.
+ * UI Update 18: each service has its text and picture side by side, the picture alternating right
+ * and left. UI Update 19: no box around each service; the text and picture line up with the page
+ * container, and the services are a little further apart. On screens of 900px and narrower the
+ * service is one column, the picture below the text.
  */
-.section { padding-block:12px; background:var(--hx-surface); }
+.section { padding-block:clamp(24px, 3vw, 40px); background:var(--hx-surface); }
 .first { padding-top:var(--section-y); }
 .last { padding-bottom:var(--section-y); }
 
-.panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px, 4vw, 56px); align-items:center; padding:clamp(20px, 2.6vw, 36px); border:var(--border-line); border-radius:var(--radius-card); background:var(--hx-surface); }
+.panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px, 4vw, 56px); align-items:center; }
 .flip .media { order:-1; }
 
 .title { margin:0 0 20px; }

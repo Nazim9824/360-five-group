@@ -6,10 +6,11 @@ import { watchPage } from "./helpers";
 
 /*
  * UI Update 18: the seven service sections of the Services page (REDESIGNED.servicesDetails).
- * Each is a white panel with a thin border: the text (heading, paragraphs, the service points as a
- * plain bullet list, any closing paragraph) beside a 4:3 picture frame, a light-grey placeholder
+ * Each has the text (heading, paragraphs, the service points as a plain bullet list, any closing
+ * paragraph) beside a 4:3 picture frame, a light-grey placeholder
  * until the pictures are approved. The picture is on the right for services 1, 3, 5 and 7 and on
- * the left for 2, 4 and 6; at 900px and narrower the picture goes below the text. These tests run
+ * the left for 2, 4 and 6; at 900px and narrower the picture goes below the text. UI Update 19:
+ * the headings show the service name only (no number) and there is no box around each service. These tests run
  * in their own windows, so they do not depend on the project.
  */
 const M = 'main[data-page="services"]';
@@ -56,7 +57,9 @@ test.describe("UI Update 18: alternating text-and-picture service panels", () =>
     for (const [i, s] of SERVICES.entries()) {
       const d = SERVICE_DETAILS[i]!;
       const S = page.locator(`#${s.key}`);
-      expect(await S.locator("h2").textContent()).toBe(s.heading);
+      // UI Update 19: the service name only ("Market Entry & Business Expansion"), no "1." before it.
+      expect(await S.locator("h2").textContent()).toBe(s.name);
+      expect(s.heading).toBe(`${i + 1}. ${s.name}`); // the same words as the approved numbered heading
       await expect(S.locator("h2")).toHaveAttribute("data-source", String(s.source));
       const paras = [...d.paragraphs, ...(d.after ? [d.after] : [])];
       expect(await S.locator("h2 ~ p").evaluateAll((els) => els.map((e) => [e.textContent, e.getAttribute("data-source")]))).toEqual(paras.map((p) => [p.text, String(p.source)]));
@@ -74,7 +77,7 @@ test.describe("UI Update 18: alternating text-and-picture service panels", () =>
     await context.close();
   });
 
-  test("panel look: white, thin border, rounded; text on the left of the panel, small round red markers", async ({ browser }) => {
+  test("look: white page, no box around a service, text and picture lined up with the page container; small round red markers", async ({ browser }) => {
     const { context, page } = await openAt(browser, 1440);
     const look = await page.locator("#market-entry").evaluate((section) => {
       const panel = section.querySelector("h2")!.parentElement!.parentElement!;
@@ -85,9 +88,12 @@ test.describe("UI Update 18: alternating text-and-picture service panels", () =>
         section: getComputedStyle(section).backgroundColor, panel: cs.backgroundColor, border: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, radius: cs.borderTopLeftRadius, shadow: cs.boxShadow,
         align: getComputedStyle(section.querySelector("h2")!.parentElement!).textAlign, marker: { w: before.width, h: before.height, radius: before.borderRadius, colour: before.backgroundColor },
         headingFont: getComputedStyle(section.querySelector("h2")!).fontFamily,
+        edges: (() => { const p = panel.getBoundingClientRect(), w = panel.parentElement!.getBoundingClientRect(); return [Math.round(p.left - w.left), Math.round(p.right - w.right)]; })(),
+        textEdge: Math.round(section.querySelector("h2")!.getBoundingClientRect().left - panel.getBoundingClientRect().left),
       };
     });
-    expect(look).toMatchObject({ section: "rgb(255, 255, 255)", panel: "rgb(255, 255, 255)", border: "1px solid rgb(228, 225, 219)", radius: "12px", shadow: "none", align: "start" });
+    expect(look).toMatchObject({ section: "rgb(255, 255, 255)", panel: "rgba(0, 0, 0, 0)", radius: "0px", shadow: "none", align: "start", edges: [0, 0], textEdge: 0 });
+    expect(look.border).toMatch(/^0px none /);
     expect(look.marker).toEqual({ w: "6px", h: "6px", radius: "50%", colour: "rgb(215, 25, 32)" });
     expect(look.headingFont).toMatch(/^"Inter Display"/);
     await context.close();

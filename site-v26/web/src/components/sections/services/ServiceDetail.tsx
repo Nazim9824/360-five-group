@@ -7,7 +7,10 @@ import styles from "./ServiceDetail.module.css";
 
 type Props = {
   detail: Detail;
-  /** The service heading and its Word paragraph number (content/services.ts). */
+  /**
+   * The service heading and its Word paragraph number (content/services.ts). Since UI Update 19 the
+   * heading shows the service name only, without its number ("Market Entry & Business Expansion").
+   */
   heading: { source: number; text: string };
   /** Picture on the left and text on the right (every second service, on two-column screens). */
   flip: boolean;
@@ -17,8 +20,8 @@ type Props = {
 };
 
 /**
- * One service on the Services page (UI Update 18): a white panel with a thin border, the text in
- * one half (heading, paragraphs, the service points as a plain bullet list and, for one service, a
+ * One service on the Services page (UI Update 18; UI Update 19 removed the box around it): the text
+ * in one half (heading, paragraphs, the service points as a plain bullet list and, for one service, a
  * closing paragraph) and the service's picture in the other, alternating sides from one service
  * to the next. On narrower screens the picture goes below the text. The section id is the service
  * key, the address used by the menus and service cards (/services/#market-entry).

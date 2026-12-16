@@ -354,7 +354,18 @@ test.describe("content and assets: nothing approved is lost", () => {
       await page.goto(PAGE_OF[route]!);
       await page.evaluate(() => document.fonts.ready);
       const mine = await read(page);
-      expect(mine.text).toBe(theirs.text);
+      // UI Update 19: on the Services page each service heading shows the name only, without its
+      // number ("1. Market Entry & Business Expansion" → "Market Entry & Business Expansion"). Exactly
+      // those seven lines are expected without the number; every other word is the static page's.
+      let expectedText = theirs.text;
+      if (route === "services") {
+        for (const s of SERVICES) {
+          const line = `\n${s.heading}\n`;
+          expect(expectedText.split(line).length - 1, s.heading).toBe(1);
+          expectedText = expectedText.replace(line, `\n${s.name}\n`);
+        }
+      }
+      expect(mine.text).toBe(expectedText);
       expect(mine.sources).toEqual(theirs.sources);
       const addedImages = ADDED_IMAGES[route] ?? [];
       const isAddedImage = (i: { file: string; alt: string }) => addedImages.some((a) => a.file === i.file && a.alt === i.alt);

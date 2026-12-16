@@ -52,16 +52,24 @@ test.describe("UI Update 16: footer curtain reveal", () => {
       const { footer, max, height } = await metrics(page);
       const pinned = { footerTop: 900 - footer, footerBottom: 900 };
       // Before: the footer waits behind the page; a click there reaches the page, not the footer.
-      expect(await stateAt(page, max - footer - 100)).toEqual({ ...pinned, mainBottom: 1000, hit: "main" });
+      // (The page's lower edge is 100px below the window, give or take 1px: section heights can have
+      // fractions of a pixel, e.g. the Services page since UI Update 19, and positions are rounded.)
+      const coveredBy100 = (s: State) => {
+        expect(s).toMatchObject({ ...pinned, hit: "main" });
+        expect(Math.abs(s.mainBottom - 1000)).toBeLessThanOrEqual(1);
+      };
+      coveredBy100(await stateAt(page, max - footer - 100));
       // Partly revealed: the footer has not moved; the page's lower edge has moved up over it.
       const partial = await stateAt(page, max - Math.round(footer / 2));
       expect(partial).toMatchObject(pinned);
       expect(partial.mainBottom).toBeGreaterThan(pinned.footerTop);
       expect(partial.mainBottom).toBeLessThan(900);
-      // Fully revealed at the end: the page ends exactly where the footer starts.
-      expect(await stateAt(page, max)).toEqual({ ...pinned, mainBottom: pinned.footerTop, hit: "footer" });
+      // Fully revealed at the end: the page ends where the footer starts (within the same 1px rounding).
+      const full = await stateAt(page, max);
+      expect(full).toMatchObject({ ...pinned, hit: "footer" });
+      expect(Math.abs(full.mainBottom - pinned.footerTop)).toBeLessThanOrEqual(1);
       // Scrolling back up covers it again.
-      expect(await stateAt(page, max - footer - 100)).toEqual({ ...pinned, mainBottom: 1000, hit: "main" });
+      coveredBy100(await stateAt(page, max - footer - 100));
       // The same page length as with the normal footer: no space added below it.
       const normalHeight = await page.evaluate(() => {
         document.documentElement.removeAttribute("data-footer-reveal");

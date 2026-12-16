@@ -129,7 +129,7 @@ test.describe("Services page: content, links and navigation", () => {
     for (const [i, s] of SERVICES.entries()) {
       const S = page.locator(sec(i + 2));
       const d = SERVICE_DETAILS[i]!;
-      await expect(S.locator("h2")).toHaveText(s.heading);
+      await expect(S.locator("h2")).toHaveText(s.name); // UI Update 19: the name, without its number
       await expect(S.locator("h2")).toHaveAttribute("data-source", String(s.source));
       const ps = S.locator("h2 ~ p"); // the paragraphs below the heading (UI Update 18 layout)
       await expect(ps).toHaveText([...d.paragraphs, ...(d.after ? [d.after] : [])].map((p) => p.text.trim()));

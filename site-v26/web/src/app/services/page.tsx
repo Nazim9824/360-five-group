@@ -22,7 +22,7 @@ export default function ServicesPage() {
         <ServiceDetail
           key={service.key}
           detail={detailFor(service.key)}
-          heading={{ source: service.source, text: service.heading }}
+          heading={{ source: service.source, text: service.name }}
           flip={i % 2 === 1}
           first={i === 0}
           last={i === SERVICES.length - 1}
