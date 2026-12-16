@@ -1,0 +1,40 @@
+/*
+ * UI Update 17: the Services closing call to action as a full-width near-black editorial banner.
+ * Square edges, no picture, no shadow; the approved sentence large and centred in white, one phrase
+ * marked in brand red, and the red Contact Us button below it.
+ */
+.banner { padding-block:clamp(80px, 10vw, 160px); color:var(--color-white); background:var(--color-ink-strong); text-align:center; }
+.lead { max-width:1080px; margin:0 auto 48px; color:var(--color-white); font-family:var(--font-display); font-size:clamp(20px, 2.25vw, 34px); font-weight:500; line-height:1.4; letter-spacing:-.01em; text-wrap:balance; }
+
+/* The red marker: a solid brand-red background behind the words, square, close around them. It is
+   a background image so it can be drawn from left to right (background-size) without moving the
+   text; across a line break it continues on the next line, as a marker would. Complete by default. */
+.mark { padding:0 .08em; color:var(--color-white); background-color:transparent; background-image:linear-gradient(var(--color-red), var(--color-red)); background-repeat:no-repeat; background-position:0 0; background-size:100% 100%; }
+
+/* Desktop with a mouse: the marker is drawn as the banner scrolls into view (see HighlightMark.tsx
+   for the same range in browsers without scroll-driven animations). */
+@supports (animation-timeline: view()) {
+  @media (hover:hover) {
+    .banner { view-timeline:--services-cta block; }
+    .mark { animation:draw linear both; animation-timeline:--services-cta; animation-range:entry 55% entry 100%; }
+  }
+  @media (max-width:1023px) {
+    .mark { animation:none; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .mark { animation:none; }
+  }
+}
+@keyframes draw {
+  from { background-size:0% 100%; }
+  to { background-size:100% 100%; }
+}
+
+/* The brand-red button (UI Update 12) on the dark banner: a deeper red on hover (its usual black
+   would disappear into the banner) and the white focus ring used on dark backgrounds. */
+.banner .action:hover { background:var(--color-red-deep); border-color:var(--color-red-deep); }
+.banner .action:focus-visible { outline:var(--focus-ring-on-image); outline-offset:var(--focus-offset); }
+
+@media (max-width:760px) {
+  .lead { margin-bottom:40px; }
+}

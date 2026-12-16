@@ -666,9 +666,11 @@ test.describe("shared header, menus and footer: accessibility and layout", () =>
     const home = `${H} nav > a[href="/"]`;
     await page.locator(home).hover();
     await expect.poll(() => style(home, "color")).toBe(RED);
-    // The rest of the site keeps its accent colour (the Services page closing button).
-    await page.goto("/services/");
-    expect(await style('main a[class*="_accent"]', "backgroundColor")).toBe("rgb(61, 90, 115)");
+    // The rest of the site keeps its accent colour. The Services page closing button was the
+    // website's last accent button until UI Update 17 made it brand red, so the accent button on the
+    // design-system reference page is checked instead (the same component and styles).
+    await page.goto("/design-system/");
+    expect(await style('[data-sample="button-accent"] a', "backgroundColor")).toBe("rgb(61, 90, 115)");
   });
 
   test("UI Update 12: the Email and header Contact Us buttons fade to black on hover", async ({ page }) => {

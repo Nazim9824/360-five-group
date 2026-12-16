@@ -41,12 +41,8 @@ const PARTS: Part[] = [
       ...(d.after ? [{ name: `${s.key} closing paragraph`, sel: `${S} > div > div > p:nth-of-type(${n + 1})` }] : []),
     ];
   }),
-  { name: "close section", sel: CLOSE },
-  { name: "close wrap", sel: `${CLOSE} > div` },
-  { name: "close panel", sel: `${CLOSE} > div > div` },
-  { name: "close text", sel: `${CLOSE} p` },
-  { name: "close button", sel: `${CLOSE} a` },
-  { name: "close button arrow", sel: `${CLOSE} a svg` },
+  // UI Update 17 redesigned the closing call to action as a dark banner (REDESIGNED.servicesClose,
+  // tested in services-cta.spec.ts); everything above it is still compared.
 ];
 const TEXTS = PARTS.filter((p) => !p.pseudo && /title|text|paragraph|item \d+$|button$/.test(p.name));
 
@@ -67,16 +63,20 @@ const lines = (page: Page, sel: string) =>
 const revealTrace = (m: string) => / section · transition-property: static "none" vs migrated "all"$/.test(m);
 
 async function compare(staticPage: Page, nextPage: Page, label: string) {
-  const out = differences(await measure(staticPage, PARTS), await measure(nextPage, PARTS), label).filter((m) => !revealTrace(m));
+  const out = differences(await measure(staticPage, PARTS), await measure(nextPage, PARTS), label)
+    .filter((m) => !revealTrace(m))
+    // main ends with the redesigned closing banner (UI Update 17), which has its own height.
+    .filter((m) => !/ · main · (height|box height): /.test(m));
   for (const { name, sel } of TEXTS) {
     const [la, lb] = [await lines(staticPage, sel), await lines(nextPage, sel)];
     if (la !== lb) out.push(`${label} · ${name}: ${la} lines on the static site vs ${lb} migrated`);
     const [ta, tb] = [await staticPage.locator(sel).innerText(), await nextPage.locator(sel).innerText()];
     if (ta !== tb) out.push(`${label} · ${name} text: static "${ta}" vs migrated "${tb}"`);
   }
-  const height = (p: Page) => p.evaluate(() => document.documentElement.scrollHeight);
+  // The page height is compared down to the closing section (UI Update 17 changed its height).
+  const height = (p: Page) => p.locator(CLOSE).evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
   const [ha, hb] = [await height(staticPage), await height(nextPage)];
-  if (ha !== hb) out.push(`${label} · page height: static ${ha} vs migrated ${hb}`);
+  if (ha !== hb) out.push(`${label} · page height above the closing section: static ${ha} vs migrated ${hb}`);
   return out;
 }
 
@@ -110,28 +110,9 @@ test.describe("Services page matches the approved static Services page", () => {
     expect(mismatches).toEqual([]);
   });
 
-  for (const mode of ["hover", "keyboard focus"] as const) {
-    test(`Contact Us button: ${mode} state`, async ({ page, browser }) => {
-      const staticPage = await browser.newPage({ viewport: page.viewportSize() });
-      await openStatic(staticPage, "services");
-      await openNext(page, "services");
-      const props = mode === "hover" ? ["background-color", "border-top-color", "color", "box-shadow", "transform"] : ["outline-style", "outline-width", "outline-color", "outline-offset", "box-shadow"];
-      const read = async (p: Page) => {
-        const el = p.locator(`${CLOSE} a`);
-        await el.scrollIntoViewIfNeeded();
-        if (mode === "hover") await el.hover();
-        else {
-          await p.keyboard.press("Shift");
-          await el.focus();
-        }
-        await p.waitForTimeout(250);
-        return el.evaluate((n, list) => Object.fromEntries(list.map((k) => [k, getComputedStyle(n).getPropertyValue(k)])), props);
-      };
-      const [a, b] = [await read(staticPage), await read(page)];
-      await staticPage.close();
-      expect(b).toEqual(a);
-    });
-  }
+  // The Contact Us button's hover and focus states were compared with the static button here; since
+  // UI Update 17 it is the brand-red button on the dark banner (deeper red on hover, white focus
+  // ring), checked in services-cta.spec.ts.
 
   test("the same pictures, keyboard order and section addresses", async ({ page, browser }) => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
@@ -271,13 +252,16 @@ test.describe("Services page: content, links and navigation", () => {
         }),
       );
     const mine = await scan(page);
-    expect(mine.filter((e) => e.hidden).map((e) => e.text)).toEqual([]);
+    expect(mine.filter((e) => e.hidden).map((e) => e.text)).toEqual([]); // the whole page, closing banner included
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "services");
     // The static page holds one more element: the hidden accent line in the banner (display:none).
     const theirs = (await scan(staticPage)).filter((e, i, all) => !(e.tag === "DIV" && e.text === "" && all[i - 1]?.tag === "DIV"));
     await staticPage.close();
-    expect(mine.map((e) => `${e.tag} ${e.over}`)).toEqual(theirs.map((e) => `${e.tag} ${e.over}`));
+    // Element by element down to the closing section, which UI Update 17 redesigned (its own
+    // elements: section, wrap, text, marker, button and arrow, checked in services-cta.spec.ts).
+    const above = (list: typeof mine) => list.slice(0, list.findLastIndex((e) => e.tag === "SECTION"));
+    expect(above(mine).map((e) => `${e.tag} ${e.over}`)).toEqual(above(theirs).map((e) => `${e.tag} ${e.over}`));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });

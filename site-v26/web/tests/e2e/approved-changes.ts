@@ -244,6 +244,13 @@ export const REDESIGNED = {
    * The section's title and paragraphs are still compared with the static site.
    */
   teamPartners: "UI Update 13: Associate Partners portrait grid",
+  /**
+   * UI Update 17: the Services closing call to action is a near-black banner with the approved
+   * sentence large and centred, a red marker drawn with the scroll and a red Contact Us button;
+   * tested in services-cta.spec.ts. Every Services section above it is still compared with the
+   * static site.
+   */
+  servicesClose: "UI Update 17: Services closing banner with a scroll-drawn red marker",
 } as const;
 
 /** Pictures an approved change added to a page (file and alt text), with the approved file. */

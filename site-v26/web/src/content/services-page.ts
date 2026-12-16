@@ -140,6 +140,8 @@ export const SERVICES_CLOSE = {
   lead: {
     source: 89,
     text: "Our services are delivered directly or through appropriately qualified and authorised local professionals, depending on the nature of the engagement and the regulatory requirements of each jurisdiction.",
+    /** UI Update 17: the words shown with the red marker highlight (part of the text above, unchanged). */
+    highlight: "qualified and authorised local professionals",
   },
   action: { label: "Contact Us", href: "/contact/" },
 } as const;
