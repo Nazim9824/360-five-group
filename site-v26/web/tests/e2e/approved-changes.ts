@@ -138,6 +138,15 @@ const CHANGES: Change[] = [
       '@media (hover:hover) { main[data-page="contact"] .contact-addresses .tile { transition:background-color .22s ease; } main[data-page="contact"] .contact-addresses .tile:hover { background:#D71920; } }' +
       '@media (max-width:760px) { main[data-page="contact"] .contact-addresses .tile, main[data-page="contact"] .contact-addresses .tile:first-child { padding:28px 24px; } }',
   },
+  {
+    // UI Update 22: the Regional Presence fluid hover wave. With a mouse, each country card holds the
+    // wave layer clipped to its corners, behind its text and arrow: the card becomes the layer's
+    // stacking box (position, isolation, overflow) and its contents sit above it. Sizes, places and
+    // colours are unchanged; the wave itself is checked in presence-wave.spec.ts.
+    name: "UI Update 22: Regional Presence fluid hover wave",
+    remove: [],
+    css: "@media (hover:hover) { .hx-node { position:relative; isolation:isolate; overflow:hidden; } .hx-node > * { position:relative; } }",
+  },
 ];
 
 /** Applies every approved change to a static-site page. Call before the page's first goto. */
