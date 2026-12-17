@@ -31,7 +31,8 @@ const BOX = ["box x", "box y", "box width", "box height", "background-color", "b
  * UI Update 10 redesigned the Vision and Mission cards (REDESIGNED.homeBelief), which made that
  * section taller (each card gained a 48px icon and its 24px gap): its height is tested in
  * home-belief-values.spec.ts, so it is left out here, and Core Values, the footer and the page
- * height are measured from the top of Core Values.
+ * height are measured from the top of Core Values. UI Update 21 gave it the owner's red pixel
+ * background and staggered cards; its background and padding are tested there too.
  */
 async function pageShape(page: Page) {
   const keepBox = (all: Awaited<ReturnType<typeof measure>>) =>
@@ -40,6 +41,9 @@ async function pageShape(page: Page) {
   delete top.main!["box height"];
   const middle = keepBox(await measure(page, PARTS.filter((p) => ["section 3", "section 4", "section 5"].includes(p.name)), undefined, section(3)));
   delete middle["section 5"]!["box height"];
+  // UI Update 21: the Vision and Mission background is the owner's red pixel picture (checked in
+  // home-belief-values.spec.ts); its place and width are still compared.
+  for (const p of ["background-color", "background-image", "padding-top", "padding-bottom"]) delete middle["section 5"]![p];
   // UI Update 16: the footer is measured at its place in the page (where it ends up once uncovered);
   // its pinned position during the curtain reveal is checked in footer-reveal.spec.ts.
   const reveal = await page.evaluate(() => { const on = document.documentElement.hasAttribute("data-footer-reveal"); document.documentElement.removeAttribute("data-footer-reveal"); return on; });

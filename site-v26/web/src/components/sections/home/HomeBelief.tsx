@@ -1,42 +1,42 @@
-import Grid from "@/components/layout/Grid";
-import Section from "@/components/layout/Section";
 import Card from "@/components/ui/Card";
 import Heading from "@/components/ui/Heading";
 import Text from "@/components/ui/Text";
 import { MissionIcon, VisionIcon } from "@/components/ui/icons";
-import { cx } from "@/lib/cx";
 import { HOME_BELIEF } from "@/content/home";
+import BeliefReveal from "./BeliefReveal";
 import styles from "./HomeBelief.module.css";
 
 /**
  * Homepage Our Vision and Our Mission (static: <section class="hx-section hx-belief">): two <article>
- * cards, each with a title and a paragraph, in the static order and words.
+ * cards, each with the owner's red icon, a title and a paragraph, in the static order and words.
  *
- * UI Update 10 (Red Accent Split Cards): Vision is a solid brand-red card with a white icon, title
- * and text; Mission is a soft off-white card with a red icon, a dark title and dark-grey text. Each
- * card starts with the owner's icon (decorative, hidden from screen readers). The cards stay equal
- * in width and height side by side, and stack on narrow screens as before.
+ * UI Update 21: the section is full width on the owner's red pixel background (static, cover), and
+ * the two cards are equal white cards in a staggered composition: Vision upper left, Mission lower
+ * right, inside the page container. On desktop with a mouse, the cards are revealed one after the
+ * other, tied to the scroll (Vision, then Mission; reversed when scrolling up): CSS scroll-driven
+ * animations, with BeliefReveal.tsx doing the same where those are not supported. Phones, tablets,
+ * touch screens, reduced motion and no JavaScript: both cards are always shown, stacked below 1024px.
  */
 export default function HomeBelief() {
   return (
-    <Section tone="surface">
-      <Grid layout="cards-2" className="wrap">
+    <section className={styles.section} data-belief>
+      <div className={`wrap ${styles.layout}`}>
         {HOME_BELIEF.cards.map((c) => {
-          const vision = c.key === "vision";
-          const Icon = vision ? VisionIcon : MissionIcon;
+          const Icon = c.key === "vision" ? VisionIcon : MissionIcon;
           return (
-            <Card key={c.key} variant="panel" tone={c.tone}>
-              <Icon className={cx(styles.icon, vision ? styles.iconOnRed : styles.iconRed)} />
-              <Heading level={2} variant="card" tone={vision ? "white" : "ink"} className={styles.title}>
+            <Card key={c.key} variant="panel" tone="white" className={`${styles.card} ${styles[c.key]}`}>
+              <Icon className={styles.icon} />
+              <Heading level={2} variant="card" tone="ink" className={styles.title}>
                 {c.title}
               </Heading>
-              <Text variant="large" tone={vision ? "white" : "body"} data-source={c.text.source} className={cx(styles.text, vision && styles.statement)}>
+              <Text variant="large" tone="body" data-source={c.text.source} className={styles.text}>
                 {c.text.text}
               </Text>
             </Card>
           );
         })}
-      </Grid>
-    </Section>
+      </div>
+      <BeliefReveal />
+    </section>
   );
 }

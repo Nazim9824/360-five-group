@@ -233,11 +233,12 @@ export const REDESIGNED = {
    */
   phoneMenu: "UI Update 09: floating phone menu",
   /**
-   * UI Update 10: the homepage Vision and Mission cards are Red Accent Split Cards (brand-red Vision,
-   * off-white Mission, the owner's icons); tested in home-belief-values.spec.ts. Their words and text
-   * lines, and the Core Values section below, are still compared with the static site.
+   * UI Update 10, then UI Update 21: the homepage Vision and Mission section is full width on the
+   * owner's red pixel background, with two white staggered cards (the owner's icons) revealed with the
+   * scroll on desktop; tested in home-belief-values.spec.ts. Their words, and the Core Values section
+   * below, are still compared with the static site.
    */
-  homeBelief: "UI Update 10: Vision and Mission red accent cards",
+  homeBelief: "UI Update 21: Vision and Mission staggered cards on the red pixel background",
   /**
    * UI Update 13: the Our Team Associate Partners list is a portrait grid with a hover reveal and a
    * red circle that follows the pointer (desktop with a mouse); tested in team-partners.spec.ts.
@@ -277,6 +278,8 @@ export const ADDED_IMAGES: Record<string, { file: string; alt: string; staticPat
 /** Background images an approved change added to a page, and the approved file each one is. */
 export const ADDED_BACKGROUNDS: Record<string, { file: string; staticPath: string }[]> = {
   team: [{ file: "contact-banner.webp", staticPath: "/assets/banners/contact-banner.webp" }], // UI Update 02
+  // UI Update 21: the owner's red pixel background for Vision and Mission (new; no static file).
+  home: [{ file: "belief-pixels.webp", staticPath: "" }],
 };
 
 /**

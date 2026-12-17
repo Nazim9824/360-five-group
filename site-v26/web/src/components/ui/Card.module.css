@@ -14,6 +14,8 @@
 /* UI Update 10: the homepage Vision (brand red) and Mission (soft off-white) cards. */
 .red { background:var(--color-red); }
 .mist { background:var(--mist); }
+/* UI Update 21: the homepage Vision and Mission cards, white on the red pixel background. */
+.white { background:var(--color-white); }
 .tile.sky { border-color:var(--color-tile-sky-border); }
 
 @media (max-width:480px) { .tile { padding:22px; } }

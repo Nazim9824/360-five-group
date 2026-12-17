@@ -410,6 +410,7 @@ test.describe("content and assets: nothing approved is lost", () => {
       const staticFiles = files([...theirs.imageUrls, ...theirs.backgroundUrls, ...added.map((a) => STATIC_URL + a.staticPath)]);
       for (const [file, url] of files([...mine.imageUrls, ...mine.backgroundUrls])) {
         if (addedImages.some((a) => a.file === file)) continue; // new owner-supplied picture: no static file to compare
+        if (added.some((a) => a.file === file && !a.staticPath)) continue; // new owner-supplied background (UI Update 21): checked in home-belief-values.spec.ts
         const [a, b] = [await request.get(url), await request.get(staticFiles.get(file)!)];
         expect(a.status(), file).toBe(200);
         expect(Buffer.compare(await a.body(), await b.body()), `${file} differs from the approved file`).toBe(0);

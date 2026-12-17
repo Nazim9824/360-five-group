@@ -82,8 +82,9 @@ test("Vision and Mission: titles and texts match the static section exactly", ()
     `<article class="hx-card hx-card-mission">\n      <h2>${mission.title}</h2>\n      <p data-source="${mission.text.source}">${mission.text.text}</p>\n    </article>`,
   );
   expect(section.match(/<article/g)?.length).toBe(2);
-  // UI Update 10: Vision is brand red and Mission soft off-white (static: light blue, light green).
-  expect([vision.tone, mission.tone]).toEqual(["red", "mist"]);
+  // UI Update 21: both cards are white on the red pixel background (the colours are checked in
+  // home-belief-values.spec.ts); the content file holds only their text, in the static order.
+  expect(HOME_BELIEF.cards.map((c) => c.key)).toEqual(["vision", "mission"]);
 });
 
 test("Core Values: title and the three values (illustrations, titles, texts, order) match the static section exactly", () => {
