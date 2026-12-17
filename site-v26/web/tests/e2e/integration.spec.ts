@@ -376,6 +376,19 @@ test.describe("content and assets: nothing approved is lost", () => {
           expectedText = expectedText.replace(line, `\n${s.name}\n`);
         }
       }
+      if (route === "home") {
+        // UI Update 23 redesigned the Expansion Roadmap (REDESIGNED.homeRoadmap): the six country names
+        // are now shown below the paragraph, so they come after it in the text. Same words, same lines.
+        const names = HOME_PRESENCE.roadmap.countries;
+        const start = expectedText.indexOf(`\n${names[0]}\n`);
+        const end = expectedText.indexOf(`\n${names.at(-1)}\n`, start) + names.at(-1)!.length + 1;
+        expect(start).toBeGreaterThan(0);
+        const block = expectedText.slice(start, end);
+        expect(block.trim().split(/\n+/)).toEqual([...names]);
+        expectedText = expectedText.slice(0, start) + expectedText.slice(end);
+        const after = expectedText.indexOf(HOME_PRESENCE.roadmap.text.text) + HOME_PRESENCE.roadmap.text.text.length;
+        expectedText = expectedText.slice(0, after) + block + expectedText.slice(after);
+      }
       let expectedSources = theirs.sources;
       let expectedEmails = theirs.emails;
       if (route === "contact") {
@@ -389,7 +402,10 @@ test.describe("content and assets: nothing approved is lost", () => {
         expectedSources = [...theirs.sources.filter((s) => s !== "148" && s !== "149"), "148", "149", "6"];
         expectedEmails = [theirs.emails[0]!, ...theirs.emails];
       }
-      expect(mine.text).toBe(expectedText);
+      // UI Update 23: the roadmap names now follow the paragraph, so the blank lines around them differ
+      // on the homepage; every line of text, and their order, are still compared exactly.
+      const lines = (t: string) => (route === "home" ? t.replace(/\n{2,}/g, "\n") : t);
+      expect(lines(mine.text)).toBe(lines(expectedText));
       expect(mine.sources).toEqual(expectedSources);
       const addedImages = ADDED_IMAGES[route] ?? [];
       const isAddedImage = (i: { file: string; alt: string }) => addedImages.some((a) => a.file === i.file && a.alt === i.alt);

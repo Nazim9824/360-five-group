@@ -40,13 +40,15 @@ const PARTS: Part[] = [
   ...HOME_PRESENCE.roadmap.countries.map((c, i) => ({ name: `chip ${c}`, sel: `${ROADMAP} ul > li:nth-child(${i + 1})` })),
   { name: "roadmap text", sel: `${ROADMAP} > p` },
 ];
-const TEXTS = PARTS.filter((p) => ["title", "introduction", "roadmap text"].includes(p.name) || p.name.endsWith(" name"));
+const TEXTS = PARTS.filter((p) => ["title", "introduction"].includes(p.name) || p.name.endsWith(" name"));
 /*
  * UI Update 06: the selected address moved from a card below the country cards to the left column
  * (tested in presence-address.spec.ts). Still compared with the static site: the heading, the
  * introduction and the three country cards (unchanged), in every state, and the roadmap while no
  * country is selected (a selected address no longer adds height below the cards).
  */
+// UI Update 23 redesigned the Expansion Roadmap (REDESIGNED.homeRoadmap, tested in
+// roadmap-names.spec.ts), which also changes the section's height: it is left out in every state.
 const WITHOUT_ROADMAP = PARTS.filter((p) => !["section", "wrap"].includes(p.name) && !p.name.startsWith("roadmap") && !p.name.startsWith("chip "));
 // The cards' wrapper is new (UI Update 06): on narrow screens its 32px space above the cards is a margin
 // instead of the static grid's gap (the cards are at the same place, compared by their boxes).
@@ -60,7 +62,7 @@ const lines = (page: Page, sel: string) =>
     return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
   });
 
-async function compare(staticPage: Page, nextPage: Page, label: string, parts: Part[] = PARTS) {
+async function compare(staticPage: Page, nextPage: Page, label: string, parts: Part[] = WITHOUT_ROADMAP) {
   // Positions are measured from the section's own top: About Us above it was redesigned (UI Update 04).
   const out = differences(await measure(staticPage, parts, undefined, PARTS[0]!.sel), await measure(nextPage, parts, undefined, PARTS[0]!.sel), label).filter((d) => !NEW_WRAPPER.test(d));
   for (const { name, sel } of TEXTS.filter((t) => parts.includes(t))) {
@@ -112,7 +114,7 @@ test.describe("homepage Regional Presence matches the approved static site", () 
     const staticPage = await browser.newPage();
     await openStatic(staticPage, "home");
     await openNext(page, "home");
-    // Nothing selected, so the roadmap is compared too (the address has its own tests).
+    // Nothing selected (the address has its own tests; the roadmap, redesigned in UI Update 23, too).
     const mismatches: string[] = [];
     // Columns stack at 900; cards get smaller at 900 and 430; chips at 430; gutters change at 1080, 760, 430, 370.
     const widths = [1920, 1081, 1080, 1079, 901, 900, 899, 761, 760, 759, 431, 430, 429, 371, 370, 369, 320];
@@ -189,8 +191,10 @@ test.describe("homepage Regional Presence: behaviour, content and accessibility"
     }
     const chips = page.getByRole("list", { name: HOME_PRESENCE.roadmap.label }).locator("li");
     await expect(chips).toHaveText([...HOME_PRESENCE.roadmap.countries]);
-    await expect(page.locator(`${ROADMAP} > div > p`)).toHaveText(HOME_PRESENCE.roadmap.eyebrow);
-    await expect(page.locator(`${ROADMAP} > p`)).toHaveText(HOME_PRESENCE.roadmap.text.text);
+    // UI Update 23: the eyebrow and the paragraph sit in a two-column grid above the country names.
+    await expect(page.locator(`${ROADMAP} > div:first-child > div > p`)).toHaveText(HOME_PRESENCE.roadmap.eyebrow);
+    await expect(page.locator(`${ROADMAP} > div:first-child > p`)).toHaveText(HOME_PRESENCE.roadmap.text.text);
+    await expect(page.locator(`${ROADMAP} > div:first-child > p`)).toHaveAttribute("data-source", String(HOME_PRESENCE.roadmap.text.source));
     expect(await page.locator("main > section").nth(3).getAttribute("id")).toBe(HOME_PRESENCE.id);
     expect(problems).toEqual([]); // includes React hydration errors, which are logged to the console
   });
@@ -243,6 +247,8 @@ test.describe("homepage Regional Presence: behaviour, content and accessibility"
   });
 
   test("no accessibility violations (with and without a selection), nothing clipped, no overflow", async ({ page }) => {
+    // The roadmap names move into place with the scroll (UI Update 23): checked once in place.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openNext(page, "home");
     const axe = () =>
       new AxeBuilder({ page }).include(S).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ADDED_IMAGES } from "./approved-changes";
+import { HOME_PRESENCE } from "../../src/content/home";
 import { revealFooter, watchPage } from "./helpers";
 import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
 
@@ -39,7 +40,12 @@ async function pageShape(page: Page) {
     Object.fromEntries(Object.entries(all).map(([k, row]) => [k, Object.fromEntries(Object.entries(row).filter(([p]) => BOX.includes(p) || p === "element"))]));
   const top = keepBox(await measure(page, PARTS.filter((p) => p.name === "main" || p.name === "section 1")));
   delete top.main!["box height"];
-  const middle = keepBox(await measure(page, PARTS.filter((p) => ["section 3", "section 4", "section 5"].includes(p.name)), undefined, section(3)));
+  const middle = keepBox(await measure(page, PARTS.filter((p) => ["section 3", "section 4"].includes(p.name)), undefined, section(3)));
+  // UI Update 23 redesigned the Expansion Roadmap (REDESIGNED.homeRoadmap), which made Regional
+  // Presence taller (tested in roadmap-names.spec.ts): its height is left out, and Vision and Mission
+  // is measured from its own top.
+  delete middle["section 4"]!["box height"];
+  Object.assign(middle, keepBox(await measure(page, PARTS.filter((p) => p.name === "section 5"), undefined, section(5))));
   delete middle["section 5"]!["box height"];
   // UI Update 21: the Vision and Mission background is the owner's red pixel picture (checked in
   // home-belief-values.spec.ts); its place and width are still compared.
@@ -114,7 +120,14 @@ test.describe("complete homepage matches the approved static homepage", () => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "home");
     await openNext(page, "home");
-    expect(await sectionTexts(page)).toEqual(await sectionTexts(staticPage));
+    // UI Update 23: the six roadmap country names are now shown below the roadmap paragraph, so in
+    // Regional Presence (section 4) they come after it; every word is the same.
+    const names = HOME_PRESENCE.roadmap.countries.join(" ");
+    const expected = (await sectionTexts(staticPage)).map((t, i) =>
+      i === 3 ? t.replace(` ${names}`, "").replace(HOME_PRESENCE.roadmap.text.text, `${HOME_PRESENCE.roadmap.text.text} ${names}`) : t,
+    );
+    expect((await sectionTexts(staticPage))[3]).toContain(names);
+    expect(await sectionTexts(page)).toEqual(expected);
     const mine = await pictures(page);
     const theirs = await pictures(staticPage);
     const added = ADDED_IMAGES.home!;
