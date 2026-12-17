@@ -1,0 +1,225 @@
+/*
+ * Design tokens: one place for colour, type, spacing and layout values.
+ *
+ * Values are copied unchanged from the approved static site (frontend/tests/reference/static-site/styles.css,
+ * its two :root blocks) so that migrated components render identically. Only
+ * --font-display differs (see the comment beside it).
+ *
+ * Footer-only values (--footer-*) stay scoped to .site-footer and move here when the
+ * footer is migrated. Consolidating the two token sets (base and --hx-*) is a later,
+ * screenshot-verified step: do not rename tokens during the migration.
+ */
+
+/* Base tokens (static site: first :root block) */
+:root {
+  color-scheme: light;
+  --type-h1: 3.125rem;
+  --type-h2: 2.125rem;
+  --type-h3: 1.4375rem;
+  --type-h4: 1.1875rem;
+  --type-body: 1rem;
+  --type-support: .875rem;
+  --type-label: .75rem;
+  --leading-title: 1.1;
+  --leading-heading: 1.22;
+  --leading-body: 1.6;
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --section-space: var(--space-8);
+  --tap-size: 44px;
+  --ink: #171719;
+  --ink-2: #29292c;
+  --muted: #68686b;
+  --line: #dedee0;
+  --line-dark: rgba(255,255,255,.16);
+  --paper: #fff;
+  --mist: #f4f4f2;
+  --mist-2: #e9e9e7;
+  --charcoal: #202023;
+  --black: #111113;
+  --accent: #545457;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --shadow: 0 20px 50px rgba(12,12,14,.09);
+  --content: 1240px;
+  --gutter: clamp(20px, 5vw, 72px);
+}
+
+/* Homepage redesign tokens (static site: second :root block) */
+:root {
+  /* Changed for the migration: "Inter Display" now comes from the self-hosted files in
+     public/fonts/ (see fonts.css). The system-font names "InterDisplay" and "Inter" are
+     removed so the site never depends on fonts installed on the visitor's computer. */
+  --font-display: "Inter Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --hx-bg: #fbfaf7;
+  --hx-surface: #ffffff;
+  --hx-sand: #f3efe8;
+  --hx-sage: #e9eee9;
+  --hx-sky: #e8eef3;
+  --hx-ink: #1d232a;
+  --hx-text: #4a515a;
+  --hx-muted: #6c737b;
+  --hx-line: #e4e1db;
+  --hx-accent: #3d5a73;
+  --hx-accent-hover: #2f4a61;
+  --hx-accent-soft: #dbe4ec;
+  --hx-sage-ink: #4f6b57;
+  --hx-radius: 16px;
+  --hx-content: var(--content);
+  --hx-section: clamp(64px, 8vw, 120px);
+}
+
+/* Responsive overrides of the base tokens (static site: the :root rules inside its
+   @media blocks at 1080, 760, 430 and 370 px), copied unchanged. They resize the page
+   gutter and the base type scale exactly as the approved site does. */
+@media(max-width:1080px) {
+  :root {
+    --type-h1: 2.5rem;
+    --type-h2: 1.875rem;
+    --type-h3: 1.3125rem;
+    --section-space: var(--space-7);
+  }
+  :root { --gutter:32px; }
+}
+@media(max-width:760px) {
+  :root {
+    --type-h1: 2rem;
+    --type-h2: 1.625rem;
+    --type-h3: 1.1875rem;
+    --type-h4: 1.125rem;
+    --section-space: var(--space-6);
+  }
+  :root { --gutter:22px; }
+}
+@media(max-width:430px) {
+  :root { --gutter:17px; }
+}
+@media(max-width:370px) {
+  :root { --gutter:15px; }
+}
+
+/*
+ * Design-system tokens (Phase 04).
+ *
+ * The approved static site writes many values directly inside its rules (for example
+ * #111111 or clamp(28px, 4vw, 56px)). Each token below gives one of those values a
+ * name, so components can share it. Every value is copied character for character from
+ * frontend/tests/reference/static-site/styles.css; nothing here is new. tests/unit/design-tokens.spec.ts
+ * fails if a colour or size appears in the design system that the static site does
+ * not use.
+ *
+ * The tokens above keep their original names (renaming them is a later,
+ * screenshot-verified step).
+ */
+:root {
+  /* Colour: neutrals written directly in the approved home and inner-page rules */
+  --color-white: #ffffff;
+  --color-ink-strong: #111111;          /* service cards, chips, info panel, focus rings */
+  --color-grey-text: #666666;           /* regional presence text, roadmap */
+  --color-border-soft: #e5e5e5;         /* chips, info panel, roadmap rule */
+  --color-card: #F5F5F3;                /* home service cards */
+  --color-card-hover: #efefec;
+  --color-hover-light: #f0f0f0;         /* hover on white buttons and arrow pills */
+  --color-band: #080808;                /* Core Values band */
+  --color-on-dark-muted: #b3b3b3;       /* text on the Core Values band */
+  --color-on-image-soft: #fafafa;       /* softest white that keeps 4.5:1 on the hero reds */
+  --color-tile-sky-border: #d3dde6;     /* first contact address tile */
+
+  /* Colour: brand reds (footer frame, banners, presence cards) */
+  --color-red: #D71920;
+  --color-red-deep: #A80D16;
+  --color-red-bright: #EF5B62;
+  --color-pink: #FFB7BB;
+  --color-pink-pale: #FCE0EA;
+  --color-hero-fallback: #9d0205;       /* shown until the hero photo loads */
+  --color-presence-fallback: #d91f1f;
+  --color-banner-services-fallback: #d8331f;
+  --color-banner-contact-fallback: #d40000;
+  --color-banner-team-fallback: #d40000;
+
+  /* Images used as backgrounds (absolute paths: the CSS is served from /_next/) */
+  --image-hero: url("/assets/hero/hero-red-curves.webp");
+  --image-presence-card: url("/assets/presence/presence-card-gradient.webp");
+  --image-banner-services: url("/assets/banners/services-banner.webp");
+  --image-banner-contact: url("/assets/banners/contact-banner.webp");
+  /* UI Update 02: the owner supplied the Our Team banner image; it is byte-for-byte the Contact Us
+     banner file, so the same file is used (downloaded once, shared by both pages). */
+  --image-banner-team: url("/assets/banners/contact-banner.webp");
+
+  /* Gradients */
+  --gradient-banner-shade: linear-gradient(90deg, rgba(70,6,0,.42) 0%, rgba(70,6,0,.30) 45%, rgba(70,6,0,.06) 80%, rgba(70,6,0,0) 100%);
+  --gradient-banner-shade-narrow: linear-gradient(rgba(70,6,0,.36), rgba(70,6,0,.36));
+  --gradient-photo-overlay: linear-gradient(180deg, rgba(0,0,0,.58) 0%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.42) 100%);
+  --gradient-photo-overlay-hover: linear-gradient(180deg, rgba(0,0,0,.66) 0%, rgba(0,0,0,.38) 55%, rgba(0,0,0,.52) 100%);
+  --gradient-footer-mesh:
+    radial-gradient(420px 210px at 74% 0%, rgba(252,224,234,.95) 0%, rgba(252,224,234,0) 100%),
+    radial-gradient(640px 300px at 52% 0%, rgba(255,183,187,.9) 0%, rgba(255,183,187,0) 100%),
+    radial-gradient(520px 320px at 100% 12%, rgba(239,91,98,.95) 0%, rgba(239,91,98,0) 100%),
+    radial-gradient(560px 340px at 0% 0%, rgba(168,13,22,.85) 0%, rgba(168,13,22,0) 100%),
+    radial-gradient(900px 700px at 0% 100%, rgba(168,13,22,.9) 0%, rgba(168,13,22,0) 100%),
+    radial-gradient(700px 600px at 100% 100%, rgba(239,91,98,.85) 0%, rgba(239,91,98,0) 100%),
+    var(--color-red);
+  --gradient-footer-mesh-narrow:
+    radial-gradient(260px 120px at 76% 0%, rgba(252,224,234,.95) 0%, rgba(252,224,234,0) 100%),
+    radial-gradient(360px 150px at 54% 0%, rgba(255,183,187,.85) 0%, rgba(255,183,187,0) 100%),
+    radial-gradient(300px 200px at 100% 10%, rgba(239,91,98,.95) 0%, rgba(239,91,98,0) 100%),
+    radial-gradient(360px 220px at 0% 0%, rgba(168,13,22,.85) 0%, rgba(168,13,22,0) 100%),
+    radial-gradient(600px 600px at 0% 100%, rgba(168,13,22,.9) 0%, rgba(168,13,22,0) 100%),
+    radial-gradient(500px 500px at 100% 100%, rgba(239,91,98,.85) 0%, rgba(239,91,98,0) 100%),
+    var(--color-red);
+
+  /* Borders */
+  --border-soft: 1px solid var(--color-border-soft);
+  --border-line: 1px solid var(--hx-line);
+
+  /* Shadows (the approved design is almost shadow-free) */
+  --shadow-menu: 0 12px 32px rgba(17,17,17,.08);
+
+  /* Radii */
+  --radius-pill: 999px;
+  --radius-card: 12px;                  /* service cards, associate-partner cards */
+  --radius-panel: var(--hx-radius);     /* 16px: colour cards, tiles, presence cards */
+  --radius-photo: 6px;                  /* Services menu photo cards */
+
+  /* Focus rings (keyboard) */
+  --focus-ring: 3px solid #77777a;      /* default for every link and button */
+  --focus-offset: 3px;
+  --focus-halo: 0 0 0 3px #fff;
+  --focus-ring-card: 2px solid #111111; /* service cards */
+  --focus-ring-on-image: 2px solid #ffffff;
+  --focus-ring-strong: 3px solid #111111; /* presence cards, offset 4px */
+
+  /* Typography: Inter Display sizes written directly in the approved rules */
+  --text-display: clamp(2rem, 1.5rem + 2.222vw, 3.5rem);  /* home hero title: 32px at 360 → 56px at 1440 */
+  --text-page-title: clamp(38px, 5vw, 72px);
+  --text-section-title: clamp(30px, 3.4vw, 48px);         /* home section titles */
+  --text-section-title-inner: clamp(28px, 3vw, 44px);     /* Services, Our Team, Contact Us section titles */
+  --text-card-title: clamp(28px, 2.8vw, 40px);
+  --text-service-title: clamp(26px, 2.6vw, 38px);
+  --text-promise: clamp(22px, 2.1vw, 30px);
+  --text-cta-lead: clamp(19px, 1.6vw, 22px);
+  --text-lede: clamp(17px, 1.3vw, 19px);
+  --text-card-name: clamp(17px, 1.35vw, 19px);
+  --text-presence-name: clamp(32px, 3vw, 44px);
+  --tracking-display: -.03em;
+  --tracking-page-title: -.04em;
+  --tracking-eyebrow: .14em;
+  --font-optical: "opsz" 32;
+
+  /* Spacing written directly in the approved rules */
+  --section-y: var(--hx-section);                 /* clamp(64px, 8vw, 120px) */
+  --section-y-band: clamp(56px, 6.1vw, 88px);     /* Core Values band */
+  --pad-card-lg: clamp(28px, 4vw, 56px);          /* Vision / Mission cards, closing call to action */
+  --pad-card-md: clamp(28px, 3.4vw, 44px);        /* About promise card */
+  --pad-card-sm: clamp(20px, 1.8vw, 26px);        /* service cards */
+
+  /* Motion */
+  --duration-fast: .15s;
+}

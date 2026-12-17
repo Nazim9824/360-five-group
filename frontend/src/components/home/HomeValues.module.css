@@ -1,0 +1,12 @@
+/* Copied unchanged from frontend/tests/reference/static-site/styles.css. */
+/* main[data-page="home"] .hx-values h2 */
+.title { margin:0 0 clamp(32px, 3.4vw, 48px); }
+/* main[data-page="home"] .hx-value h3 */
+.name { margin:0 0 12px; }
+/* .hx-value p */
+.text { max-width:32ch; margin:0 auto; }
+/* .hx-value-motif */
+.motif { display:block; width:100px; height:100px; margin:0 auto 24px; }
+@media (max-width:760px) {
+  .motif { width:80px; height:80px; }
+}

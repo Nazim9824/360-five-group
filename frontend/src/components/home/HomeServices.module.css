@@ -1,0 +1,3 @@
+/* Services title spacing no design-system component covers, copied unchanged from
+   frontend/tests/reference/static-site/styles.css (line 729). */
+.title { margin:0 0 clamp(32px, 3.4vw, 48px); }

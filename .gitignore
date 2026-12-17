@@ -155,3 +155,15 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# 360 Five Group: generated output and local files (see AGENTS.md)
+playwright-report/
+test-results/
+blob-report/
+preview-snapshot/
+next-env.d.ts
+.DS_Store
+Thumbs.db
+*.swp
+.preview/
+frontend/scripts/services-3d/out/

@@ -1,0 +1,211 @@
+/*
+ * Shared header, main navigation, Services mega menu and phone menu.
+ * Copied from the approved static site (frontend/tests/reference/static-site/styles.css), in the same order,
+ * so the cascade resolves exactly as it does there. Source lines are noted per block.
+ * Rules for elements the approved markup no longer has (.mega-links, .mega-item) are not copied.
+ *
+ * Name mapping (static → here): .site-header → .header · .nav → .bar · nav → .links ·
+ * .menu, .logo, .mobile, .btn keep their names · .mega-* → .mega* (camel case).
+ * Every static `nav` selector becomes `.links`; this raises all of them by the same step,
+ * so their order against each other and against the class-only rules is unchanged.
+ *
+ * The "Contact Us" button is the design system's <Button variant="accent" size="compact">,
+ * which matches the static `.site-header nav .btn` (lines 77–79, 590–591). Only its
+ * phone-menu width (line 247) is set here.
+ *
+ * Mega-menu photos stay disabled, as on the static site (lines 612–620): the cards show
+ * the dark fallback colour. --mega-photo is never set.
+ */
+
+/* Lines 50–57 */
+.header { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.96); border-bottom:1px solid rgba(20,20,23,.08); backdrop-filter:blur(16px); }
+.bar { position:relative; min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:28px; }
+.logo { display:inline-flex; flex:0 0 auto; align-items:center; gap:9px; letter-spacing:.18em; }
+/* UI Update 05: logo scaled to the reference's visual height (artwork about 61px tall on desktop,
+   48px on tablets and phones); same file, same proportions (object-fit: contain). */
+.logo img { width:78px; height:64px; display:block; object-fit:contain; }
+/* Desktop: a taller header gives the larger logo room above and below, as on the reference. */
+.bar { min-height:94px; }
+@media (max-width:1023px) {
+  .logo img { width:61px; height:50px; }
+  .bar { min-height:78px; }
+}
+.links { display:flex; align-items:center; gap:clamp(17px,2.25vw,32px); font-size:var(--type-support); font-weight:600; }
+.links > a:not(.btn),.menu summary { color:#252528; transition:color .18s ease,background .18s ease; }
+.links > a:not(.btn):hover,.menu summary:hover,.links a[aria-current="page"]:not(.btn),.menu summary[aria-current="page"] { color:#656569; }
+.links > a[aria-current="page"]:not(.btn) { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:7px; }
+
+/* Lines 59–70, 75–76, 80 */
+.menu summary { min-height:var(--tap-size); display:flex; align-items:center; list-style:none; cursor:pointer; white-space:nowrap; }
+.menu summary::-webkit-details-marker { display:none; }
+.menu summary::after { content:""; width:7px; height:7px; margin:-4px 0 0 9px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); transition:transform .2s ease,margin .2s ease; }
+.menu[open] summary::after { margin-top:4px; transform:rotate(225deg); }
+.mega { position:absolute; top:100%; left:50%; width:min(850px,100%); transform:translateX(-50%); display:grid; grid-template-columns:minmax(225px,.72fr) minmax(0,1.65fr); gap:0; padding:8px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-md); background:#fff; box-shadow:0 24px 64px rgba(12,12,14,.15); }
+.mobile { display:none; }
+
+/* The phone-menu icons (UI Update 09) show only in the phone menu. */
+.navIcon { display:none; }
+
+/* Lines 237–256: phones (header bar, logo and menu button unchanged).
+   UI Update 09: the menu is a compact floating panel anchored below the menu button, aligned to
+   the right edge of the content. It floats over the page, so opening it never changes the header's
+   height or moves the page; it scrolls inside itself when it is taller than the screen. It fades
+   and slides in and out over .18s (instant when reduced motion is asked for, base.css). */
+@media(max-width:760px) {
+  .bar { min-height:68px; flex-wrap:wrap; gap:8px; padding:9px 0; }
+  .logo { gap:7px; }
+  .mobile { width:var(--tap-size); height:var(--tap-size); display:inline-grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; }
+  .links {
+    display:none;
+    position:absolute;
+    top:calc(100% + 8px);
+    right:0;
+    z-index:1;
+    width:min(280px, 100%);
+    max-height:calc(100dvh - 96px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    flex-direction:column;
+    align-items:stretch;
+    gap:2px;
+    padding:8px;
+    border:1px solid #e9e9eb;
+    border-radius:var(--radius-md);
+    background:#ffffff;
+    box-shadow:var(--shadow);
+    opacity:0;
+    transform:translateY(-4px);
+  }
+  /* The fade and slide, from opening until closed (MainNav: not on a change of screen width). */
+  .links.animated { transition:opacity .18s ease, transform .18s ease, display .18s allow-discrete; }
+  .links.open { display:flex; opacity:1; transform:none; }
+  @starting-style { .links.open { opacity:0; transform:translateY(-4px); } }
+  .links > * { flex-shrink:0; }
+  .navIcon { display:block; flex:none; width:22px; height:22px; }
+  .menu { width:100%; }
+  .mega { position:static; width:100%; transform:none; display:block; }
+}
+/* Lines 295–296 */
+@media(max-width:370px) {
+  .bar { min-height:64px; }
+}
+
+/* Lines 306–307: the Home page has a slightly shorter header and tighter link spacing */
+:global(body:has(main[data-page="home"])) .bar { min-height:66px; }
+:global(body:has(main[data-page="home"])) .bar { min-height:88px; } /* UI Update 05: desktop */
+@media (max-width:1023px) { :global(body:has(main[data-page="home"])) .bar { min-height:66px; } }
+:global(body:has(main[data-page="home"])) .links { gap:clamp(12px,2vw,26px); }
+
+/* Lines 584–604: header (shared) */
+.header { background:rgba(251,250,247,.96); border-bottom-color:var(--hx-line); }
+.header, .header .mega { font-family:var(--font-display); }
+.header .links { font-size:15px; font-weight:500; }
+.header .links > a:not(.btn), .header .menu summary { color:var(--hx-ink); transition:color .15s ease; }
+.header .links > a:not(.btn):hover, .header .menu summary:hover,
+.header .links a[aria-current="page"]:not(.btn) { color:var(--color-red); }
+/* UI Update 11: the header accent is the brand red (the active page, its underline and hover above;
+   the Contact Us button here), the red of the footer and banners. Header only: the rest of the
+   site keeps its accent colour. */
+.header .links .btn { background:var(--color-red); border-color:var(--color-red); transition:background .2s ease, border-color .2s ease; }
+/* UI Update 12: black on hover, fading like the Contact page Email button. */
+.header .links .btn:hover { background:var(--color-ink-strong); border-color:var(--color-ink-strong); }
+.header .mega { border-color:var(--hx-line); }
+.header .mobile { color:var(--hx-ink); }
+.mobileIcon { grid-area:1 / 1; width:24px; height:24px; }
+.mobileIconOpen { fill:currentColor; }
+.mobileIconClose { display:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; }
+.mobile[aria-expanded="true"] .mobileIconOpen { display:none; }
+.mobile[aria-expanded="true"] .mobileIconClose { display:block; }
+@media (hover:hover) { .header .mobile:hover { background:#f0f0f0; } }
+
+/* Lines 622–679: Services mega menu, seven cards aligned to the content container */
+.header .mega {
+  left:0;
+  right:0;
+  width:auto;
+  transform:none;
+  display:block;
+  max-height:calc(100dvh - 96px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:16px;
+  border:1px solid #e5e5e5;
+  border-radius:12px;
+  background:#ffffff;
+  box-shadow:var(--shadow-menu);
+}
+.megaCards { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; }
+.megaCard {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:12px;
+  aspect-ratio:16 / 10;
+  min-width:0;
+  padding:16px;
+  overflow:hidden;
+  border-radius:6px;
+  color:#ffffff;
+  background:#2a2a2a var(--mega-photo, none) center / cover no-repeat;
+  font-family:var(--font-display);
+}
+/* Subtle dark overlay, a little stronger at the top where the name sits */
+.megaCard::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--gradient-photo-overlay); }
+@media (hover:hover) { .megaCard:hover::before { background:var(--gradient-photo-overlay-hover); } }
+.megaCardName { max-width:24ch; font-size:18px; font-weight:500; line-height:1.25; letter-spacing:-.01em; overflow-wrap:break-word; text-wrap:balance; }
+.megaCardArrow { align-self:flex-end; flex:none; width:20px; height:20px; }
+.megaCardArrow svg { display:block; width:100%; height:100%; fill:#ffffff; }
+.header .mega .megaCard:focus-visible { outline:2px solid #111111; outline-offset:2px; box-shadow:none; }
+
+/* Tablet: two columns; the panel scrolls inside itself if taller than the screen */
+@media (min-width:761px) and (max-width:1023px) {
+  .megaCards { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phone menu rows (UI Update 09): icon and label, light-grey rounded background for the current
+   page (and on hover with a mouse). The Contact Us button becomes a row like the others. */
+@media (max-width:760px) {
+  .header .links > a:not(.btn), .header .menu summary, .header .links .btn {
+    width:100%;
+    min-height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:12px;
+    padding:12px;
+    margin:0;
+    border:0;
+    border-radius:var(--radius-sm);
+    color:var(--hx-ink);
+    background:transparent;
+    font-size:16px;
+    font-weight:500;
+    line-height:1.35;
+    text-decoration:none;
+  }
+  /* The same row spacing on every page (the Home page's wider desktop link gap is not used here). */
+  .header .bar .links { gap:2px; }
+  .header .menu summary::after { margin-left:auto; margin-right:4px; }
+  /* Text stays charcoal after a tap (touch screens keep the desktop hover colour otherwise). */
+  .header .links > a:not(.btn):hover, .header .menu summary:hover { color:var(--hx-ink); }
+  .header .links .btn:hover { background:transparent; }
+  @media (hover:hover) {
+    .header .links > a:not(.btn):hover, .header .menu summary:hover, .header .links .btn:hover { color:var(--hx-ink); background:var(--mist); }
+  }
+  .header .links > a[aria-current="page"]:not(.btn), .header .menu summary[aria-current="page"], .header .links .btn[aria-current="page"] { color:var(--hx-ink); background:#f0f0f0; }
+
+  /* Services expanded: the seven services as text rows; no photos (the intro card was removed in
+     UI Update 01). UI Update 14: no vertical guide line, and the names start where the menu icons
+     start (both rows have 12px inner padding). */
+  .header .mega { max-height:none; overflow:visible; margin:2px 0 4px; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+  .megaCards { grid-template-columns:minmax(0, 1fr); gap:2px; }
+  .megaCard { flex-direction:row; align-items:center; aspect-ratio:auto; min-height:44px; padding:10px 12px; border-radius:var(--radius-sm); color:var(--hx-ink); background:transparent; }
+  .megaCard::before { display:none; }
+  .megaCardName { max-width:none; font-size:15px; font-weight:400; line-height:1.35; }
+  .megaCardArrow { align-self:center; width:14px; height:14px; color:#777777; }
+  .megaCardArrow svg { fill:currentColor; }
+  @media (hover:hover) { .megaCard:hover { background:var(--mist); } }
+  .header .mega .megaCard[aria-current="page"] { background:#f0f0f0; }
+}

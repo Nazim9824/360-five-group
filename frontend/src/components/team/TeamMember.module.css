@@ -1,0 +1,18 @@
+/* Copied unchanged from frontend/tests/reference/static-site/styles.css (.bio, .portrait and main:not([data-page="home"]) .bio …). */
+/* .bio */
+.bio { padding:clamp(32px, 4vw, 56px) 0; border-top:var(--border-line); }
+/* .portrait (an approved placeholder: light blue with two outline circles, no photo) */
+.portrait { position:relative; min-height:280px; display:grid; place-items:center; overflow:hidden; margin-bottom:20px; border-radius:var(--radius-panel); color:#6b6b6e; background:var(--hx-sky); font-size:var(--type-label); font-weight:700; letter-spacing:.05em; }
+.portrait::before, .portrait::after { content:""; position:absolute; border:1px solid rgba(61,90,115,.18); border-radius:50%; }
+.portrait::before { width:230px; height:230px; right:-48px; bottom:-135px; }
+.portrait::after { width:160px; height:160px; right:-13px; bottom:-104px; }
+/* .bio h3 */
+.name { margin:0 0 6px; }
+/* .bio h3 + p: the role (the last paragraph of its column, so no bottom margin) */
+.role { margin:0; color:var(--hx-accent); font-family:var(--font-display); font-size:15px; font-weight:600; line-height:1.7; white-space:pre-line; }
+/* p, p:last-child */
+.para { margin:0 0 17px; }
+.para:last-child { margin-bottom:0; }
+@media (max-width:760px) {
+  .portrait { min-height:220px; }
+}
