@@ -340,6 +340,12 @@ test.describe("content and assets: nothing approved is lost", () => {
           // text whole for screen readers. The list is compared by that approved text, one partner per
           // line, on both sites (static: the numbered list).
           let text = document.body.innerText;
+          // Carousel chrome (approved existing label and decorative cursor) is separate from the Word content.
+          const carousel = document.querySelector("[data-services-carousel]");
+          if (carousel instanceof HTMLElement) {
+            const approved = [...carousel.querySelectorAll<HTMLElement>("[data-service-card]")].map(card => card.innerText).join("\n");
+            text = text.replace(carousel.innerText, approved);
+          }
           const list = document.querySelector("[data-partner-grid]") ?? document.querySelector('main[data-page="team"] ol.details');
           if (list instanceof HTMLElement) {
             const approved = [...list.querySelectorAll("li")].map((li) => (li.querySelector("[data-source]") ?? li).textContent!.trim()).join("\n");
@@ -404,7 +410,7 @@ test.describe("content and assets: nothing approved is lost", () => {
       }
       // UI Update 23: the roadmap names now follow the paragraph, so the blank lines around them differ
       // on the homepage; every line of text, and their order, are still compared exactly.
-      const lines = (t: string) => (route === "home" ? t.replace(/\n{2,}/g, "\n") : t);
+      const lines = (t: string) => ((route === "home" || route === "services") ? t.replace(/\n{2,}/g, "\n") : t);
       expect(lines(mine.text)).toBe(lines(expectedText));
       expect(mine.sources).toEqual(expectedSources);
       const addedImages = ADDED_IMAGES[route] ?? [];

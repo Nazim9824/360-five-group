@@ -1,31 +1,24 @@
-/*
- * UI Update 18: each service has its text and picture side by side, the picture alternating right
- * and left. UI Update 19: no box around each service; the text and picture line up with the page
- * container, and the services are a little further apart. On screens of 900px and narrower the
- * service is one column, the picture below the text.
- */
-.section { padding-block:clamp(24px, 3vw, 40px); background:var(--hx-surface); }
-.first { padding-top:var(--section-y); }
-.last { padding-bottom:var(--section-y); }
-
-.panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px, 4vw, 56px); align-items:center; }
-.flip .media { order:-1; }
-
-.title { margin:0 0 20px; }
-/* p (the site-wide paragraph spacing) */
+/* Cards stretch to the tallest service: no clipping, internal scroll or fixed text height. */
+.card {
+  flex:0 0 var(--service-card-width);
+  min-width:0;
+  padding:var(--pad-card-lg);
+  border-radius:var(--radius-card);
+  background:var(--color-on-dark-muted);
+  scroll-snap-align:center;
+  scroll-snap-stop:always;
+  transition:background .3s ease;
+  overflow-wrap:break-word;
+}
+.card.active { background:var(--color-white); }
+.title { margin:0 0 var(--space-4); text-wrap:pretty; }
 .para { margin:0 0 17px; }
 .para:last-child { margin-bottom:0; }
-.after { margin-top:24px; }
-
-/* The service points: a plain list with small round brand-red markers, no numbers or lines. */
-.list { display:grid; gap:10px; margin:24px 0 0; padding:0; list-style:none; }
-.list li { display:grid; grid-template-columns:6px minmax(0,1fr); column-gap:12px; color:var(--hx-ink); font-family:var(--font-display); font-size:17px; line-height:1.5; }
+.after { margin-top:var(--space-4); }
+.list { display:grid; gap:10px; margin:var(--space-4) 0 0; padding:0; list-style:none; }
+.list li { display:grid; grid-template-columns:6px minmax(0,1fr); column-gap:var(--space-2); color:var(--hx-ink); font-size:17px; line-height:1.5; }
 .list li::before { content:""; width:6px; height:6px; margin-top:10px; border-radius:50%; background:var(--color-red); }
-
-@media (max-width:900px) {
-  .panel { grid-template-columns:minmax(0,1fr); }
-  .flip .media { order:0; }
-}
 @media (max-width:760px) {
+  .card { padding:var(--pad-card-sm); }
   .list li { font-size:16px; }
 }

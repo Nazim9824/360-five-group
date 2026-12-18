@@ -91,3 +91,16 @@ export with no server code). Not planned without approval.
 
 The full release checklist, with the final audit results and launch-only tasks, is in
 [`release-checklist.md`](release-checklist.md).
+
+## 8. Approved Services carousel — pending testing
+
+The owner approved the seven-service carousel on 18 December 2026. TypeScript, lint, the
+Next.js production build and 15 targeted content/navigation unit tests passed. The actual
+private build was checked interactively for desktop mouse dragging, snap centering, pagination,
+keyboard navigation and service deep links. Responsive card sizing and content fit were checked
+at 1440, 1024, 768, 390 and 320 px iframe widths without clipping or page overflow.
+
+The updated Playwright end-to-end specifications are included but the automated browser suite
+was not run successfully: Chromium installation was blocked by the environment. Native touch
+swipe on a physical mobile device and automated end-to-end/accessibility verification remain
+pending. Do not treat these as completed tests.

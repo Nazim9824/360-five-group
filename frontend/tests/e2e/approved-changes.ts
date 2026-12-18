@@ -267,7 +267,7 @@ export const REDESIGNED = {
    * points; tested in services-details.spec.ts. Their approved text is still checked in
    * services-page.spec.ts and integration.spec.ts.
    */
-  servicesDetails: "UI Update 18: alternating Services text-and-picture panels",
+  servicesDetails: "Services carousel: seven complete centered cards, drag/swipe, pagination and stable anchors",
   /**
    * UI Update 20: the Contact Us content below the banner is an editorial layout on white (company
    * name with the Email button, four contact columns, the approved homepage statement in two tones,

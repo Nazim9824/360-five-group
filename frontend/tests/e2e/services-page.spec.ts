@@ -16,7 +16,8 @@ import { differences, measure, openNext, openStatic, STATIC_URL, type Part } fro
 const M = 'main[data-page="services"]';
 const sec = (n: number) => `${M} > section:nth-of-type(${n})`;
 const HERO = sec(1);
-const CLOSE = sec(SERVICES.length + 2);
+const CLOSE = sec(3);
+const card = (key: string) => `[data-service-card]#${key}`;
 const PARTS: Part[] = [
   { name: "main", sel: M },
   { name: "hero", sel: HERO },
@@ -70,7 +71,7 @@ test.describe("Services page matches the approved static Services page", () => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "services");
     await openNext(page, "services");
-    await expect(page.locator(`${M} > section`)).toHaveCount(SERVICES.length + 2);
+    await expect(page.locator(`${M} > section`)).toHaveCount(3);
     await expect(page.locator(`${M} > :not(section)`)).toHaveCount(0); // no placeholder left
     const mismatches = await compare(staticPage, page, `${page.viewportSize()!.width}px`);
     await staticPage.close();
@@ -107,12 +108,12 @@ test.describe("Services page matches the approved static Services page", () => {
     expect(await bg(page)).toBe(await bg(staticPage));
     expect(await bg(page)).toContain("/assets/banners/services-banner.webp");
     const order = (p: Page) =>
-      p.locator(`${M} a[href], ${M} button`).evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => `${e.tagName} ${(e as HTMLElement).innerText.trim()}`));
+      p.locator(`${M} a[href]`).evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => `${e.tagName} ${(e as HTMLElement).innerText.trim()}`));
     expect(await order(page)).toEqual(await order(staticPage));
     // Section ids: the static page used svc-<key> internally; addresses were #<key>, now /services/#<key>.
     for (const [i, s] of SERVICES.entries()) {
       expect(await staticPage.locator(sec(i + 2)).getAttribute("id")).toBe(`svc-${s.key}`);
-      expect(await page.locator(sec(i + 2)).getAttribute("id")).toBe(s.key);
+      expect(await page.locator(card(s.key)).getAttribute("id")).toBe(s.key);
     }
     await staticPage.close();
   });
@@ -127,11 +128,11 @@ test.describe("Services page: content, links and navigation", () => {
     await expect(page.locator("h1")).toHaveText(SERVICES_HERO.title.text);
     await expect(page.locator(`${HERO} p`)).toHaveText(SERVICES_HERO.lede.text);
     for (const [i, s] of SERVICES.entries()) {
-      const S = page.locator(sec(i + 2));
+      const S = page.locator(card(s.key));
       const d = SERVICE_DETAILS[i]!;
-      await expect(S.locator("h2")).toHaveText(s.name); // UI Update 19: the name, without its number
-      await expect(S.locator("h2")).toHaveAttribute("data-source", String(s.source));
-      const ps = S.locator("h2 ~ p"); // the paragraphs below the heading (UI Update 18 layout)
+      await expect(S.locator("h3")).toHaveText(s.name); // UI Update 19: the name, without its number
+      await expect(S.locator("h3")).toHaveAttribute("data-source", String(s.source));
+      const ps = S.locator("h3 ~ p"); // the paragraphs below the heading (UI Update 18 layout)
       await expect(ps).toHaveText([...d.paragraphs, ...(d.after ? [d.after] : [])].map((p) => p.text.trim()));
       for (const [k, p] of [...d.paragraphs, ...(d.after ? [d.after] : [])].entries()) {
         expect(await ps.nth(k).textContent()).toBe(p.text); // exact, including spaces
@@ -171,7 +172,8 @@ test.describe("Services page: content, links and navigation", () => {
       const top = (p: Page, sel: string) => p.locator(sel).evaluate((e) => Math.round(e.getBoundingClientRect().top));
       const [a, b] = [await top(staticPage, `#svc-${s.key}`), await top(fresh, `#${s.key}`)];
       if (Math.abs(a - b) > 1) mismatches.push(`${s.key}: the section starts ${a}px from the top of the window on the static site, ${b}px migrated`);
-      await expect(fresh.locator(`#${s.key} h2`)).toBeInViewport();
+      await expect(fresh.locator(`#${s.key} h3`)).toBeInViewport();
+      await expect(fresh.locator(card(s.key))).toHaveAttribute("data-active", "true");
       await fresh.close();
     }
     await staticPage.close();
@@ -184,7 +186,8 @@ test.describe("Services page: content, links and navigation", () => {
       await page.waitForLoadState("networkidle");
       await page.locator(`#home-services a[href="/services/#${s.key}"]`).click();
       await page.waitForURL((u) => u.pathname === "/services/" && u.hash === `#${s.key}`);
-      await expect(page.locator(`#${s.key} h2`)).toBeInViewport({ timeout: 10_000 });
+      await expect(page.locator(`#${s.key} h3`)).toBeInViewport({ timeout: 10_000 });
+      await expect(page.locator(card(s.key))).toHaveAttribute("data-active", "true");
     }
   });
 
@@ -197,14 +200,14 @@ test.describe("Services page: content, links and navigation", () => {
     await nav.locator("summary").click();
     await nav.locator('details a[href="/services/#gateway-to-india"]').click();
     await page.waitForURL((u) => u.pathname === "/services/" && u.hash === "#gateway-to-india");
-    await expect(page.locator("#gateway-to-india h2")).toBeInViewport({ timeout: 10_000 });
+    await expect(page.locator("#gateway-to-india h3")).toBeInViewport({ timeout: 10_000 });
     // Same page: from one service to another, and back up to the first.
     for (const key of ["management-consulting", "market-entry"]) {
       await nav.locator("summary").click();
       await nav.locator(`details a[href="/services/#${key}"]`).click();
       await page.waitForURL((u) => u.hash === `#${key}`);
       await expect
-        .poll(() => page.locator(`#${key} h2`).evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), { timeout: 15_000 })
+        .poll(() => page.locator(`#${key} h3`).evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }), { timeout: 15_000 })
         .toBe(true);
     }
     expect(problems).toEqual([]);
@@ -234,7 +237,7 @@ test.describe("Services page: content, links and navigation", () => {
     const result = await new AxeBuilder({ page }).include(M).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     const scan = (p: Page) =>
-      p.locator(`${M} *`).evaluateAll((els) =>
+      p.locator(`${M} *:not([data-service-track])`).evaluateAll((els) =>
         els.map((e) => {
           const cs = getComputedStyle(e);
           const over = e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;

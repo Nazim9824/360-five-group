@@ -1,0 +1,46 @@
+.section { background:var(--color-band); padding-block:var(--section-y); }
+.section h2 { text-align:left; }
+.area { position:relative; isolation:isolate; overflow:clip; container-type:inline-size; margin-top:var(--space-6); }
+.track {
+  --service-card-width:min(62cqw, 960px);
+  display:flex;
+  align-items:stretch;
+  gap:var(--space-3);
+  padding-inline:calc((100% - var(--service-card-width)) / 2);
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  overscroll-behavior-x:contain;
+  cursor:grab;
+}
+.track::-webkit-scrollbar { display:none; }
+.track:focus-visible { outline:var(--focus-ring-on-image); outline-offset:-3px; }
+.track[data-dragging] { scroll-snap-type:none; cursor:grabbing; user-select:none; }
+.dragCursor {
+  display:grid; place-items:center;
+  color:var(--color-white);
+  font-family:var(--font-display);
+  font-size:var(--type-label);
+  font-weight:600;
+  mix-blend-mode:normal;
+  z-index:2;
+  /* Keep the Team circle's scaling/appearance on enter, but hide immediately on leave. */
+  transition-property:transform;
+}
+.pagination { display:flex; justify-content:center; gap:var(--space-1); margin:var(--space-4) auto 0; width:min(calc(100% - 2 * var(--gutter)), 420px); }
+.indicator { flex:1 1 0; min-width:0; height:var(--tap-size); background:none; border:0; padding:0; display:grid; align-items:center; }
+.indicator::before { content:""; width:100%; height:6px; border-radius:var(--radius-pill); background:var(--accent); transition:background .3s ease; }
+.indicator[aria-current="true"]::before { background:var(--color-white); }
+.indicator:focus-visible { outline:var(--focus-ring-on-image); outline-offset:0; box-shadow:none; }
+@media (max-width:1023px) {
+  .track { --service-card-width:78cqw; }
+}
+@media (max-width:760px) {
+  .area { margin-top:var(--space-5); }
+  .track { --service-card-width:90cqw; gap:var(--space-2); cursor:auto; }
+  .pagination { gap:var(--space-1); }
+}
+@media (hover:none), (pointer:coarse), (max-width:1023px), (prefers-reduced-motion:reduce) {
+  .dragCursor { display:none; }
+}
