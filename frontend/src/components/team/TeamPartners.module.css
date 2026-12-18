@@ -1,0 +1,10 @@
+.section.section { background-color:var(--color-band); }
+.section > :global(.wrap) > :is(h2,p) { color:var(--color-white); }
+.section[data-scroll-tone="start"] { background-color:var(--hx-bg); }
+.section[data-scroll-tone="start"] > :global(.wrap) > h2 { color:var(--hx-ink); }
+.section[data-scroll-tone="start"] > :global(.wrap) > p { color:var(--hx-text); }
+.section[data-scroll-tone="light"], .section[data-scroll-tone="dark"] {
+ background-color:color-mix(in srgb,var(--hx-bg),var(--color-band) var(--tone-progress));
+}
+.section[data-scroll-tone="light"] > :global(.wrap) > h2 { color:color-mix(in srgb,var(--hx-ink),black var(--tone-darken)); }
+.section[data-scroll-tone="light"] > :global(.wrap) > p { color:color-mix(in srgb,var(--hx-text),black var(--tone-darken)); }

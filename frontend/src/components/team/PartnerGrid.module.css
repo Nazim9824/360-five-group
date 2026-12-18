@@ -11,14 +11,16 @@
 /* The approved text, whole, for screen readers. */
 .srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
-/* Country over name, at the top of the card (over the photo when there is one). Phones and tablets: the name only. */
-.info { position:absolute; inset:0 0 auto; z-index:1; display:grid; gap:4px; padding:10% 8% 0; }
+/* Country over name in the clear upper area of the card. Phones and tablets: the name only. */
+.info { position:absolute; inset:0 0 auto; z-index:1; display:grid; gap:4px; padding:10% 5% 0; }
 .place { display:none; color:var(--hx-text); font-size:13px; line-height:1.35; }
 .name { color:var(--hx-ink); font-size:16px; font-weight:500; line-height:1.3; overflow-wrap:anywhere; }
 
-/* The photograph, when supplied: fills the whole card, grayscale, anchored to the bottom. Until then the
-   card is just its light-grey background (no inner box). */
-.photo { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; object-position:center bottom; filter:grayscale(1); }
+/* The upper 20% is reserved for the existing label, expanding only when a name wraps.
+   The portrait fills the remaining height proportionally and stays bottom aligned. */
+.card:has(.photo) { display:grid; grid-template-rows:minmax(20%, auto) minmax(0, 1fr); }
+.card:has(.photo) .info { position:relative; inset:auto; align-self:start; grid-row:1; }
+.photo { display:block; grid-row:2; width:100%; height:100%; min-height:0; align-self:end; object-fit:contain; object-position:center bottom; filter:grayscale(1); }
 
 /* Desktop with a mouse (set by PartnerGrid): the details appear on hover or keyboard focus. */
 .interactive .place { display:block; }
@@ -41,3 +43,4 @@
   .grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .name { font-size:15px; }
 }
+

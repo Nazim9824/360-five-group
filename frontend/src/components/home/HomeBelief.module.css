@@ -10,9 +10,10 @@
 .mission { margin-top:clamp(80px, 10vw, 160px); }
 
 /* Equal white cards (Card tone "white"), 16px corners, no border or shadow. */
-.title { margin:0 0 20px; }
-.text { max-width:48ch; }
-.icon { display:block; width:48px; height:48px; margin:0 0 24px; color:var(--color-red); }
+.card { display:grid; grid-template-columns:minmax(0,1fr) 48px; grid-template-rows:auto 1fr; column-gap:16px; align-content:start; align-items:start; }
+.title { margin:0 0 20px; grid-column:1; grid-row:1; align-self:center; }
+.text { max-width:48ch; grid-column:1 / -1; grid-row:2; padding-bottom:calc(24px + 1.08 * var(--text-card-title)); }
+.icon { display:block; width:48px; height:48px; margin:0 0 20px; color:var(--color-red); grid-column:2; grid-row:1; justify-self:end; }
 
 /* Desktop with a mouse: Vision, then Mission, revealed with the scroll as the section comes in
    (opacity and a 32px rise only). BeliefReveal.tsx does the same where this is not supported. */

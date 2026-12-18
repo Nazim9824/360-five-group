@@ -1,3 +1,5 @@
+import ScrollSectionTone from "@/components/layout/ScrollSectionTone";
+import transition from "./TeamPartners.module.css";
 import Section from "@/components/layout/Section";
 import Heading from "@/components/ui/Heading";
 import Text from "@/components/ui/Text";
@@ -14,7 +16,8 @@ import styles from "./TeamSections.module.css";
 export default function TeamPartners() {
   const { title, intro, partners, closing } = TEAM_PARTNERS;
   return (
-    <Section tone="bg">
+    <Section tone="bg" className={transition.section}>
+      <ScrollSectionTone />
       <div className="wrap">
         <Heading level={2} variant="section-inner" data-source={title.source} className={styles.title}>
           {title.text}

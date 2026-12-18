@@ -17,13 +17,13 @@
 .value { margin:0; color:var(--hx-ink); font-size:16px; line-height:1.6; overflow-wrap:anywhere; }
 
 /* 3. The approved statement, large, two tones. */
-.statement { max-width:none; margin:clamp(64px, 8vw, 120px) 0 clamp(40px, 5vw, 72px); font-family:var(--font-display); font-size:clamp(28px, 3.4vw, 48px); font-weight:500; line-height:1.15; letter-spacing:-.025em; font-variation-settings:var(--font-optical); text-wrap:pretty; }
+.statement { max-width:none; margin:0 0 clamp(40px, 5vw, 72px); font-family:var(--font-display); font-size:clamp(28px, 3.4vw, 48px); font-weight:500; line-height:1.15; letter-spacing:-.025em; font-variation-settings:var(--font-optical); text-wrap:pretty; }
 .strong { color:var(--hx-ink); }
 .soft { color:var(--hx-muted); }
 
 /* 4. Three square picture places, square corners, small gaps. */
 .pictures { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
-.picture { aspect-ratio:1 / 1; background:#f0f0f0; }
+
 
 @media (max-width:1023px) {
   .columns { grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -33,4 +33,22 @@
   .top { flex-direction:column; align-items:flex-start; }
   .columns { grid-template-columns:minmax(0, 1fr); gap:32px; }
   .pictures { grid-template-columns:minmax(0, 1fr); }
+}
+
+/* Keep the original total gap; its first 60% stays white above the straight full-width transition boundary. */
+.details.details { padding-bottom:clamp(38.4px, 4.8vw, 72px); }
+.statementSection { background:var(--hx-surface); padding-top:clamp(25.6px, 3.2vw, 48px); padding-bottom:var(--section-y); }
+.statementSection[data-scroll-tone="light"], .statementSection[data-scroll-tone="dark"] {
+  background-color:color-mix(in srgb,var(--hx-surface),var(--color-band) var(--tone-progress));
+}
+.statementSection[data-scroll-tone="end"] { background-color:var(--color-band); }
+.statementSection[data-scroll-tone="light"] .strong { color:color-mix(in srgb,var(--hx-ink),black var(--tone-darken)); }
+.statementSection[data-scroll-tone="light"] .soft { color:color-mix(in srgb,var(--hx-muted),black var(--tone-darken)); }
+.statementSection[data-scroll-tone="dark"] .strong, .statementSection[data-scroll-tone="end"] .strong { color:var(--color-white); }
+.statementSection[data-scroll-tone="dark"] .soft { color:color-mix(in srgb,var(--color-white),var(--color-on-dark-muted) var(--tone-soften)); }
+.statementSection[data-scroll-tone="end"] .soft { color:var(--color-on-dark-muted); }
+@media (prefers-reduced-motion:reduce) {
+  .statementSection { background-color:var(--color-band); }
+  .statementSection .strong { color:var(--color-white); }
+  .statementSection .soft { color:var(--color-on-dark-muted); }
 }

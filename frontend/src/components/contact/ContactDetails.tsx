@@ -1,3 +1,5 @@
+import ScrollSectionTone from "@/components/layout/ScrollSectionTone";
+import ContactPhotoBox from "./ContactPhotoBox";
 import Section from "@/components/layout/Section";
 import Button from "@/components/ui/Button";
 import Heading from "@/components/ui/Heading";
@@ -22,7 +24,8 @@ const SPLIT = STATEMENT.text.indexOf(", ") + 2;
 export default function ContactDetails() {
   const { company, offices, inquiry, email, website, action } = CONTACT_DETAILS;
   return (
-    <Section tone="surface">
+    <>
+    <Section tone="surface" className={styles.details}>
       <div className="wrap">
         <div className={styles.top}>
           <Heading level={2} variant="section" data-source={company.source} className={styles.title}>
@@ -64,17 +67,43 @@ export default function ContactDetails() {
           </div>
         </div>
 
+      </div>
+    </Section>
+    <section className={styles.statementSection} aria-label="Business expansion">
+      <ScrollSectionTone crossover={0.56} />
+      <div className="wrap">
         <p className={styles.statement} data-source={STATEMENT.source}>
           <span className={styles.strong}>{STATEMENT.text.slice(0, SPLIT)}</span>
           <span className={styles.soft}>{STATEMENT.text.slice(SPLIT)}</span>
         </p>
 
-        <div className={styles.pictures} aria-hidden="true">
-          {offices.map((office) => (
-            <div key={office.place} className={styles.picture} data-contact-picture={office.place} />
-          ))}
+        <div className={styles.pictures}>
+          <ContactPhotoBox
+            country="Singapore"
+            photos={[
+              "/assets/contact/singapore/aerial-city.webp",
+              "/assets/contact/singapore/art-science.webp",
+              "/assets/contact/singapore/marina-bay.webp",
+            ]}
+          />
+          <ContactPhotoBox
+            country="India"
+            photos={[
+              "/assets/contact/india/heritage-gateway.webp",
+              "/assets/contact/india/gateway-of-india.webp",
+              "/assets/contact/india/amber-fort.webp",
+            ]}
+          />
+          <ContactPhotoBox
+            country="Cambodia"
+            photos={[
+              "/assets/contact/cambodia/temple-visitor.webp",
+              "/assets/contact/cambodia/angkor-wat.webp",
+            ]}
+          />
         </div>
       </div>
-    </Section>
+    </section>
+    </>
   );
 }

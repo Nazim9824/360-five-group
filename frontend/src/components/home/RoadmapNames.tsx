@@ -12,7 +12,7 @@ const PIXELS: ReadonlyArray<readonly [number, number, "pink" | "pale" | "soft"]>
  * names (the middle row set in a little), alternating near-black and brand red, each after a small
  * solid red square, with decorative pink pixel squares on the right. Not interactive.
  *
- * Desktop with a mouse: the squares are there from the start and the names appear beside them one
+ * Desktop with a mouse: the squares fade with their names, which appear one
  * after the other as the list scrolls into view (opacity and a small move; reversed going up), with CSS
  * scroll-driven animations. Elsewhere, with reduced motion or in browsers without them: all shown.
  */
@@ -21,9 +21,9 @@ export default function RoadmapNames({ label, countries }: { label: string; coun
     <div className={styles.composition}>
       <ul className={styles.names} aria-label={label}>
         {countries.map((country, i) => (
-          <li key={country} className={styles.item} data-row={Math.floor(i / 2) + 1}>
+          <li key={country} className={styles.item} data-row={Math.floor(i / 2) + 1} style={{ ["--i" as string]: i }}>
             <span className={styles.dot} aria-hidden="true" />
-            <span className={`${styles.name} ${i % 2 ? styles.red : styles.ink}`} style={{ ["--i" as string]: i }}>
+            <span className={`${styles.name} ${i % 2 ? styles.red : styles.ink}`}>
               {country}
             </span>
           </li>

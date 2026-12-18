@@ -104,3 +104,10 @@ The updated Playwright end-to-end specifications are included but the automated 
 was not run successfully: Chromium installation was blocked by the environment. Native touch
 swipe on a physical mobile device and automated end-to-end/accessibility verification remain
 pending. Do not treat these as completed tests.
+
+
+## 9. Temporary associate-partner portraits and pending photo checks
+
+The eleven images in `frontend/public/assets/team-temporary/` are AI-generated placeholders for private design review. They are not verified likenesses of the named partners. Replace each with a client-approved photograph and publication permission before any public release.
+
+The Contact Us country-photo boxes were checked for desktop hover cycling, independent operation, pointer-leave reset and square dimensions. Mobile tap-to-toggle and physical-device touch behaviour have not been verified; keep those checks pending.
