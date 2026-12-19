@@ -2,6 +2,7 @@ import { ADDED_BACKGROUNDS, ADDED_ICONS, ADDED_IMAGES, ADDED_PAGE_ICONS, applyAp
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PRESENCE } from "../../src/data/home";
 import { SERVICES } from "../../src/data/services";
+import { TEAM_LEADERSHIP, TEAM_LEADERSHIP_BANNERS, TEAM_PARTNERS } from "../../src/data/team-page";
 import { CONTACT_DETAILS } from "../../src/data/contact-page";
 import { revealFooter, ROUTES, topOf, watchPage } from "./helpers";
 import { STATIC_URL, openStatic } from "./static-compare";
@@ -397,6 +398,15 @@ test.describe("content and assets: nothing approved is lost", () => {
       }
       let expectedSources = theirs.sources;
       let expectedEmails = theirs.emails;
+      if (route === "team") {
+        const start = expectedText.indexOf(TEAM_LEADERSHIP.title.text) + TEAM_LEADERSHIP.title.text.length;
+        const end = expectedText.indexOf(TEAM_PARTNERS.title.text, start);
+        expect(end).toBeGreaterThan(start);
+        const display = TEAM_LEADERSHIP_BANNERS.flatMap((m) => [m.name.text, m.role.text]).join("\n");
+        expectedText = expectedText.slice(0, start) + "\n" + display + "\n" + expectedText.slice(end);
+        const bios = new Set(TEAM_LEADERSHIP.members.flatMap((m) => m.bio.map((p) => String(p.source))));
+        expectedSources = expectedSources.filter((source) => source === null || !bios.has(source));
+      }
       if (route === "contact") {
         // UI Update 20 redesigned the Contact Us content (REDESIGNED.contactDetails): its text is
         // contact-details.spec.ts's to check, line by line. Here: every other word is the static
@@ -410,7 +420,7 @@ test.describe("content and assets: nothing approved is lost", () => {
       }
       // UI Update 23: the roadmap names now follow the paragraph, so the blank lines around them differ
       // on the homepage; every line of text, and their order, are still compared exactly.
-      const lines = (t: string) => ((route === "home" || route === "services") ? t.replace(/\n{2,}/g, "\n") : t);
+      const lines = (t: string) => ((route === "home" || route === "services" || route === "team") ? t.replace(/\n{2,}/g, "\n") : t);
       expect(lines(mine.text)).toBe(lines(expectedText));
       expect(mine.sources).toEqual(expectedSources);
       const addedImages = ADDED_IMAGES[route] ?? [];

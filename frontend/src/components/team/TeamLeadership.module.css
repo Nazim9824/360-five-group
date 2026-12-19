@@ -1,0 +1,59 @@
+/* Approved full-width artwork, retained at its natural proportions. No gap between the banners. */
+.banners {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  margin-top: clamp(30px, 4.5vw, 58px);
+}
+.banner {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 2048 / 988;
+  overflow: hidden;
+  color: white;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+.michele { background-color: black; background-image: url("/assets/team/leadership-michele.webp"); }
+.babulal { background-color: #d71920; background-image: url("/assets/team/leadership-babulal.webp"); }
+.copy {
+  position: absolute;
+  top: 50%;
+  left: 6.4%;
+  width: 46%;
+  transform: translateY(-50%);
+}
+.babulal .copy { left: 51.5%; width: 41%; }
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3.05vw, 54px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -.035em;
+  color: white;
+}
+.role {
+  margin: clamp(8px, 1.1vw, 16px) 0 0;
+  color: white;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.15vw, 19px);
+  line-height: 1.4;
+}
+@media (max-width: 800px) {
+  .name { font-size: clamp(18px, 5.15vw, 28px); }
+  .role { font-size: clamp(11px, 3.2vw, 14px); margin-top: 7px; }
+}
+/* A gentle scroll reveal keeps the banner backgrounds connected throughout. */
+@keyframes leadership-reveal {
+  from { filter: brightness(.82); }
+  to { filter: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .banner { animation: leadership-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 48%; }
+    .babulal { animation-range: entry 12% entry 60%; }
+  }
+}

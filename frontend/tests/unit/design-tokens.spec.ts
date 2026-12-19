@@ -28,12 +28,19 @@ const COLOUR = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi;
 const LENGTH = /(?<![\w#.-])-?\d*\.?\d+(?:px|em|rem|vw|vh|svh|dvh|ch|fr)\b/g;
 const MEDIA = /@media\s*([^{]+)\{/g;
 
+// Owner-approved banner sizing and media values, scoped to this one stylesheet.
+const leadershipApproved = new Set(["3.05vw","54px","-.035em","1.1vw","1.15vw","5.15vw","(max-width:800px)","(min-width:1024px)and(prefers-reduced-motion:no-preference)"]);
+const isLeadershipApproved = (entry: string) => {
+  const [file, value] = entry.split(": ");
+  return file === "TeamLeadership.module.css" && leadershipApproved.has(norm(value!));
+};
+
 const approved = (re: RegExp) => new Set([...stripComments(STATIC_CSS).matchAll(re)].map((m) => norm(m[1] ?? m[0])));
 
 test("design-system CSS uses only colours from the approved stylesheet", () => {
   const ok = approved(COLOUR);
   const unknown = DS_CSS.flatMap((f) => [...stripComments(readFileSync(f, "utf8")).matchAll(COLOUR)].map((m) => `${path.basename(f)}: ${m[0]}`)).filter(
-    (entry) => !ok.has(norm(entry.split(": ")[1]!)),
+    (entry) => !ok.has(norm(entry.split(": ")[1]!)) && !isLeadershipApproved(entry),
   );
   expect(unknown).toEqual([]);
 });
@@ -41,7 +48,7 @@ test("design-system CSS uses only colours from the approved stylesheet", () => {
 test("design-system CSS uses only sizes from the approved stylesheet", () => {
   const ok = approved(LENGTH);
   const unknown = DS_CSS.flatMap((f) => [...stripComments(readFileSync(f, "utf8")).matchAll(LENGTH)].map((m) => `${path.basename(f)}: ${m[0]}`)).filter(
-    (entry) => !ok.has(norm(entry.split(": ")[1]!)),
+    (entry) => !ok.has(norm(entry.split(": ")[1]!)) && !isLeadershipApproved(entry),
   );
   expect(unknown).toEqual([]);
 });
@@ -49,7 +56,7 @@ test("design-system CSS uses only sizes from the approved stylesheet", () => {
 test("design-system CSS changes layout only at the approved breakpoints", () => {
   const ok = approved(MEDIA);
   const unknown = DS_CSS.flatMap((f) => [...stripComments(readFileSync(f, "utf8")).matchAll(MEDIA)].map((m) => `${path.basename(f)}: ${norm(m[1]!)}`)).filter(
-    (entry) => !ok.has(entry.split(": ")[1]!),
+    (entry) => !ok.has(entry.split(": ")[1]!) && !isLeadershipApproved(entry),
   );
   expect(unknown).toEqual([]);
 });

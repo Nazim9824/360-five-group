@@ -229,6 +229,7 @@ export async function applyApprovedChanges(page: Page) {
  */
 export const REDESIGNED = {
   teamHeader: "UI Update 02: Our Team header banner",
+  teamLeadership: "Approved connected full-width leadership portrait banners",
   /**
    * UI Update 04: the homepage About Us section is a scroll-driven picture reveal, with the promise
    * statement below it (no side card); tested in about-scroll.spec.ts. The sections below it are
@@ -298,7 +299,11 @@ export const ADDED_IMAGES: Record<string, { file: string; alt: string; staticPat
 
 /** Background images an approved change added to a page, and the approved file each one is. */
 export const ADDED_BACKGROUNDS: Record<string, { file: string; staticPath: string }[]> = {
-  team: [{ file: "contact-banner.webp", staticPath: "/assets/banners/contact-banner.webp" }], // UI Update 02
+  team: [
+    { file: "contact-banner.webp", staticPath: "/assets/banners/contact-banner.webp" },
+    { file: "leadership-michele.webp", staticPath: "" },
+    { file: "leadership-babulal.webp", staticPath: "" },
+  ], // UI Update 02
   // UI Update 21: the owner's red pixel background for Vision and Mission (new; no static file).
   home: [{ file: "belief-pixels.webp", staticPath: "" }],
 };

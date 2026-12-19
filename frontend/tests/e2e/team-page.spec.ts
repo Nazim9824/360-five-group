@@ -1,43 +1,25 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { TEAM_HERO, TEAM_LEADERSHIP, TEAM_PARTNERS } from "../../src/data/team-page";
+import { TEAM_HERO, TEAM_LEADERSHIP, TEAM_LEADERSHIP_BANNERS, TEAM_PARTNERS } from "../../src/data/team-page";
 import { watchPage } from "./helpers";
 import { differences, measure, openNext, openStatic, type Part } from "./static-compare";
 
 /*
  * The complete Our Team page (Phase 08), compared with the approved static page
- * (<template id="page-team">): the plain header, Core Leadership Team (two biographies with their
- * portrait placeholders) and Associate Partners & Regional Network (text and eleven numbered cards).
+ * (<template id="page-team">): the approved leadership banner redesign has its own assertions;
+ * the Associate Partners & Regional Network text is still compared to the static reference.
  * Both sites use the same element structure, so one selector finds the element on each.
  * Compared: computed styles, each element's position and size, the text and its lines.
  */
 const M = 'main[data-page="team"]';
 const sec = (n: number) => `${M} > section:nth-of-type(${n})`;
 const [HERO, LEAD, PARTNERS] = [sec(1), sec(2), sec(3)];
-const art = (n: number) => `${LEAD} article:nth-of-type(${n})`;
 const PARTS: Part[] = [
   { name: "main", sel: M },
   // The header (title, accent line, paragraphs) was redesigned in UI Update 02 and is no longer
   // compared with the static site: see approved-changes.ts (REDESIGNED) and team-banner.spec.ts.
-  { name: "leadership section", sel: LEAD },
-  { name: "leadership wrap", sel: `${LEAD} > div` },
-  { name: "leadership title", sel: `${LEAD} h2` },
-  ...TEAM_LEADERSHIP.members.flatMap((m, i) => {
-    const A = art(i + 1);
-    const who = m.name.text;
-    return [
-      { name: `${who} article`, sel: A },
-      { name: `${who} grid`, sel: `${A} > div` },
-      { name: `${who} left column`, sel: `${A} > div > div:first-child` },
-      { name: `${who} portrait`, sel: `${A} > div > div:first-child > div` },
-      { name: `${who} portrait circle 1`, sel: `${A} > div > div:first-child > div`, pseudo: "::before" as const },
-      { name: `${who} portrait circle 2`, sel: `${A} > div > div:first-child > div`, pseudo: "::after" as const },
-      { name: `${who} name`, sel: `${A} h3` },
-      { name: `${who} role text`, sel: `${A} h3 + p` },
-      { name: `${who} biography column`, sel: `${A} > div > div:nth-child(2)` },
-      ...m.bio.map((_, k) => ({ name: `${who} paragraph ${k + 1}`, sel: `${A} > div > div:nth-child(2) > p:nth-of-type(${k + 1})` })),
-    ];
-  }),
+  // The approved leadership banners have their own geometry and content checks below.
   { name: "partners section", sel: PARTNERS },
   { name: "partners wrap", sel: `${PARTNERS} > div` },
   { name: "partners title", sel: `${PARTNERS} h2` },
@@ -61,9 +43,8 @@ const lines = (page: Page, sel: string) =>
   });
 
 async function compare(staticPage: Page, nextPage: Page, label: string) {
-  // Positions are measured from the top of the leadership section: the redesigned header above it
-  // (UI Update 02) has its own height. For the same reason main's own height is not compared.
-  const out = differences(await measure(staticPage, PARTS, undefined, LEAD), await measure(nextPage, PARTS, undefined, LEAD), label)
+  // The connected leadership banners change the height above the partners section.
+  const out = differences(await measure(staticPage, PARTS, undefined, PARTNERS), await measure(nextPage, PARTS, undefined, PARTNERS), label)
     .filter((m) => !revealTrace(m))
     .filter((m) => !/ · main · (height|box y|box height): /.test(m))
     // The partners section and its container are taller with the portrait grid (UI Update 13).
@@ -83,13 +64,43 @@ async function compare(staticPage: Page, nextPage: Page, label: string) {
   return out;
 }
 
+async function checkLeadership(page: Page) {
+  const cards = page.locator("[data-leadership-banner]");
+  await expect(cards).toHaveCount(2);
+  const boxes = await cards.evaluateAll((els) => els.map((el) => {
+    const b = el.getBoundingClientRect();
+    const copy = el.firstElementChild!.getBoundingClientRect();
+    return { x: b.x, right: b.right, top: b.top, bottom: b.bottom,
+      viewport: document.documentElement.clientWidth, background: getComputedStyle(el).backgroundImage,
+      size: getComputedStyle(el).backgroundSize,
+      contained: copy.left >= b.left && copy.right <= b.right && copy.top >= b.top && copy.bottom <= b.bottom };
+  }));
+  for (const [i, box] of boxes.entries()) {
+    expect(Math.abs(box.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.right - box.viewport)).toBeLessThanOrEqual(1);
+    expect(box.contained).toBe(true);
+    expect(box.size).toBe("cover");
+    expect(box.background).toContain(i === 0 ? "leadership-michele.webp" : "leadership-babulal.webp");
+  }
+  expect(Math.abs(boxes[0]!.bottom - boxes[1]!.top)).toBeLessThanOrEqual(1);
+}
+
 test.describe("Our Team page matches the approved static Our Team page", () => {
-  test("computed styles, positions, sizes, text and lines of every part", async ({ page, browser }) => {
+  test("computed styles, positions, sizes, text and lines of every part", async ({ page, browser, request }) => {
     const staticPage = await browser.newPage({ viewport: page.viewportSize() });
     await openStatic(staticPage, "team");
     await openNext(page, "team");
     await expect(page.locator(`${M} > section`)).toHaveCount(3);
     await expect(page.locator(`${M} > :not(section)`)).toHaveCount(0); // no placeholder left
+    await checkLeadership(page);
+    for (const [name, sha] of [
+      ["leadership-michele.webp", "dfab20ab16fc3939f6f01239cb759997c44f51014bfd08697db5fe667f4fb4ce"],
+      ["leadership-babulal.webp", "796694c75e32f33d73d1b3df2fcf3308310206e3e483a6956f71a512f73fc685"],
+    ] as const) {
+      const image = await request.get("/assets/team/" + name);
+      expect(image.ok()).toBe(true);
+      expect(createHash("sha256").update(await image.body()).digest("hex")).toBe(sha);
+    }
     const mismatches = await compare(staticPage, page, `${page.viewportSize()!.width}px`);
     await staticPage.close();
     expect(mismatches).toEqual([]);
@@ -107,6 +118,7 @@ test.describe("Our Team page matches the approved static Our Team page", () => {
     for (const width of widths) {
       await staticPage.setViewportSize({ width, height: 900 });
       await page.setViewportSize({ width, height: 900 });
+      await checkLeadership(page);
       mismatches.push(...(await compare(staticPage, page, `${width}px`)));
     }
     await staticPage.close();
@@ -131,10 +143,8 @@ test.describe("Our Team page: content and accessibility", () => {
     };
     await exact(`${HERO} p`, TEAM_HERO.paragraphs);
     await exact(`${LEAD} h2`, [TEAM_LEADERSHIP.title]);
-    await exact(`${LEAD} h3`, TEAM_LEADERSHIP.members.map((m) => m.name));
-    await exact(`${LEAD} h3 + p`, TEAM_LEADERSHIP.members.map((m) => m.role));
-    for (const [i, m] of TEAM_LEADERSHIP.members.entries()) await exact(`${art(i + 1)} > div > div:nth-child(2) > p`, m.bio);
-    await expect(page.locator(`${LEAD} article > div > div:first-child > div[aria-hidden="true"]`)).toHaveCount(2); // decorative portrait placeholders
+    await exact(`${LEAD} h3`, TEAM_LEADERSHIP_BANNERS.map((m) => m.name));
+    await exact(`${LEAD} h3 + p`, TEAM_LEADERSHIP_BANNERS.map((m) => m.role));
     await exact(`${PARTNERS} h2`, [TEAM_PARTNERS.title]);
     await exact(`${PARTNERS} > div > p`, [...TEAM_PARTNERS.intro, TEAM_PARTNERS.closing]);
     // UI Update 13: each partner card keeps the approved text whole (for screen readers), with its source.
@@ -149,7 +159,7 @@ test.describe("Our Team page: content and accessibility", () => {
     // The redesigned header (UI Update 02) is checked in team-banner.spec.ts; the rest is compared.
     // The partner portrait grid (UI Update 13) has its own checks in team-partners.spec.ts (its
     // screen-reader text is clipped on purpose); the static numbered list is left out to match.
-    const scan = (p: Page, sel = `${M} > section:not(:first-child) *:not([data-partner-grid], [data-partner-grid] *, ol.details, ol.details *)`) =>
+    const scan = (p: Page, sel = `${PARTNERS} *:not([data-partner-grid], [data-partner-grid] *, ol.details, ol.details *)`) =>
       p.locator(sel).evaluateAll((els) =>
         els.map((e) => {
           const cs = getComputedStyle(e);

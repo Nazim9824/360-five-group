@@ -50,6 +50,12 @@ export const TEAM_LEADERSHIP: { readonly title: Para; readonly members: readonly
   ],
 };
 
+// Owner-approved display copy for the two portrait banners. Original Word biographies remain above.
+export const TEAM_LEADERSHIP_BANNERS = [
+  { name: { source: 97, text: "Michele Koah" }, role: { source: 98, text: "Director | Singapore" } },
+  { name: { source: 108, text: "Babulal" }, role: { source: 109, text: "Director | Singapore & Cambodia" } },
+] as const;
+
 export const TEAM_PARTNERS = {
   title: { source: 114, text: "Associate Partners & Regional Network" },
   intro: [

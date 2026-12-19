@@ -19,12 +19,13 @@ Proposed replacement, built only from existing components and existing approved 
 Alternatives: keep only the title and the Home button (no new sentence), or ask the client for
 wording. Once approved, `foundation.css` can be deleted.
 
-## 2. Leadership portraits are missing
+## 2. Leadership portraits require launch confirmation
 
-The Our Team page shows the approved light-blue placeholder (two outline circles, no photo) for
-**MR. MICHAEL KOH** and **MR. BABULAL PARIHAR**, as on the static site. Needed from the client: one
-portrait for each, with permission to publish. The placeholder area is 280 px tall (220 px on phones)
-and as wide as its column; a WebP photo of at least 800 × 800 px would cover every screen size.
+The owner approved the two connected full-width profile banners for Michele Koah and Babulal,
+using the original supplied black and red design artwork. The artwork is saved under
+`frontend/public/assets/team/` and is approved for private review. Confirm the pictured people
+and permission to publish, and replace any temporary portraits with final client-approved photos
+before launch. Original Word biographies remain in `src/data/team-page.ts`.
 
 ## 3. "Unknown" associate partner placeholders
 
