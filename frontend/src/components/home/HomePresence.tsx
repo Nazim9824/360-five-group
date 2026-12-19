@@ -10,16 +10,14 @@ import styles from "./HomePresence.module.css";
 
 /**
  * Homepage Our Regional Presence and Our Expansion Roadmap (static: <section class="hx-section
- * hx-presence" id="regional-stage">). UI Update 06: the selected address moved to the left column,
- * below the introduction (CountrySelector, which runs in the browser).
- * UI Update 23: the roadmap countries are a large typography composition below the roadmap heading
- * and paragraph (RoadmapNames), in place of the chips.
+ * hx-presence" id="regional-stage">). The selected address and introduction stay on the light
+ * background; the roadmap is a separate full-width black band.
  */
 export default function HomePresence() {
   const { id, title, intro, groupLabel, infoId, countries, roadmap } = HOME_PRESENCE;
   return (
-    <Section tone="surface" id={id}>
-      <div className="wrap">
+    <Section tone="surface" id={id} className={styles.presence}>
+      <div className={`${styles.regionalContent} wrap`}>
         <CountrySelector
           groupLabel={groupLabel}
           infoId={infoId}
@@ -35,10 +33,12 @@ export default function HomePresence() {
             </>
           }
         />
-        <div className={styles.roadmap}>
+      </div>
+      <div className={styles.roadmap}>
+        <div className="wrap">
           <Grid layout="split-45-55-center">
             <div>
-              <Eyebrow tone="grey">{roadmap.eyebrow}</Eyebrow>
+              <Eyebrow tone="on-image" className={styles.roadmapEyebrow}>{roadmap.eyebrow}</Eyebrow>
             </div>
             <Text variant="regular" tone="grey" className={styles.roadmapText} data-source={roadmap.text.source}>
               {roadmap.text.text}
