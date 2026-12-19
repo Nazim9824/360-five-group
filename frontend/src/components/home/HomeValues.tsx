@@ -3,6 +3,7 @@ import Section from "@/components/layout/Section";
 import Heading from "@/components/ui/Heading";
 import Text from "@/components/ui/Text";
 import { HOME_VALUES } from "@/data/home";
+import CoreValueIcon from "./CoreValueIcon";
 import styles from "./HomeValues.module.css";
 
 /**
@@ -20,8 +21,7 @@ export default function HomeValues() {
         <Grid layout="columns-3">
           {values.map((v) => (
             <article key={v.source} data-source={v.source}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- static export: the original SVG, as on the static site */}
-              <img className={styles.motif} src={v.motif} alt="" width={100} height={100} />
+              <CoreValueIcon kind={v.source === 20 ? "reliability" : v.source === 21 ? "professionalism" : "competitiveness"} className={styles.motif} />
               <Heading level={3} variant="item" tone="white" className={styles.name}>
                 {v.title}
               </Heading>

@@ -1,0 +1,43 @@
+.icon {
+  display: block;
+  view-timeline: --cv-motif block;
+}
+
+.centre,
+.rise {
+  transform-box: fill-box;
+}
+
+.centre { transform-origin: 50% 50%; }
+.rise { transform-origin: 50% 100%; }
+
+@keyframes cv-grow {
+  from { transform: scale(0); }
+  to { transform: none; }
+}
+
+@keyframes cv-rise {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .icon .centre,
+    .icon .rise {
+      animation: cv-grow linear both;
+      animation-timing-function: cubic-bezier(.2, .7, .3, 1);
+      animation-timeline: --cv-motif;
+      animation-range: cover calc(4% + var(--i) * 30% / var(--n)) cover calc(16% + (var(--i) + 1) * 30% / var(--n));
+    }
+    .icon .rise { animation-name: cv-rise; }
+  }
+
+  .icon[data-grow="ready"] .centre { transform: scale(0); }
+  .icon[data-grow="ready"] .rise { transform: scaleY(0); }
+  .icon[data-grow="play"] .centre,
+  .icon[data-grow="play"] .rise {
+    animation: cv-grow 520ms cubic-bezier(.2, .7, .3, 1) calc(var(--i) * 160ms) both;
+  }
+  .icon[data-grow="play"] .rise { animation-name: cv-rise; }
+}

@@ -249,6 +249,11 @@ export const REDESIGNED = {
    */
   homeBelief: "UI Update 21: Vision and Mission staggered cards on the red pixel background",
   /**
+   * The three Core Values illustrations use the supplied scroll-growing SVG animation; the section
+   * content, dimensions, order and spacing remain unchanged. Tested in home-belief-values.spec.ts.
+   */
+  homeValues: "Core Values scroll-growing illustrations",
+  /**
    * UI Update 13: the Our Team Associate Partners list is a portrait grid with a hover reveal and a
    * red circle that follows the pointer (desktop with a mouse); tested in team-partners.spec.ts.
    * The section's title and paragraphs are still compared with the static site.

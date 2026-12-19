@@ -33,7 +33,6 @@ const PARTS: Part[] = [
   { name: "values grid", sel: `${V} > div > div` },
   ...HOME_VALUES.values.flatMap((v, i) => [
     { name: `${v.title} column`, sel: value(i + 1) },
-    { name: `${v.title} illustration`, sel: `${value(i + 1)} > img` },
     { name: `${v.title} title`, sel: `${value(i + 1)} > h3` },
     { name: `${v.title} text`, sel: `${value(i + 1)} > p` },
   ]),
@@ -108,23 +107,34 @@ test.describe("homepage Vision, Mission and Core Values: content, illustrations 
       await expect(page.locator(value(i + 1))).toHaveAttribute("data-source", String(v.source));
       await expect(page.locator(`${value(i + 1)} > h3`)).toHaveText(v.title);
       await expect(page.locator(`${value(i + 1)} > p`)).toHaveText(v.text);
-      await expect(page.locator(`${value(i + 1)} > img`)).toHaveAttribute("alt", ""); // decorative, as on the static site
+      await expect(page.locator(`${value(i + 1)} > svg`)).toHaveAttribute("aria-hidden", "true"); // decorative
     }
     expect(problems).toEqual([]);
   });
 
-  test("the three illustrations are the original files and are shown", async ({ page }) => {
-    for (const v of HOME_VALUES.values) {
-      const served = await page.request.get(v.motif);
-      expect(served.status()).toBe(200);
-      const original = readFileSync(path.resolve(__dirname, "../reference/static-site", v.motif.slice(1)));
-      expect(Buffer.from(await served.body()).equals(original), v.motif).toBe(true);
-    }
+  test("the three Core Values icons use the supplied shapes and remain in their original slots", async ({ page }) => {
     await openNext(page, "home");
-    const imgs = page.locator(`${V} img`);
-    await imgs.first().scrollIntoViewIfNeeded();
-    const loaded = await imgs.evaluateAll((els) => Promise.all((els as HTMLImageElement[]).map((i) => i.decode().then(() => i.naturalWidth > 0))));
-    expect(loaded).toEqual([true, true, true]);
+    const icons = page.locator(`${V} article > svg`);
+    await expect(icons).toHaveCount(3);
+    const details = await icons.evaluateAll((els) => els.map((el) => ({
+      viewBox: el.getAttribute("viewBox"),
+      hidden: el.getAttribute("aria-hidden"),
+      rects: [...el.querySelectorAll("rect")].map((rect) => ({
+        x: rect.getAttribute("x"), y: rect.getAttribute("y"), width: rect.getAttribute("width"),
+        height: rect.getAttribute("height"), fill: rect.getAttribute("fill"),
+      })),
+    })));
+    expect(details.map((item) => item.viewBox)).toEqual(["0 0 100 100", "0 0 100 100", "0 0 100 100"]);
+    expect(details.map((item) => item.hidden)).toEqual(["true", "true", "true"]);
+    expect(details.map((item) => item.rects.length)).toEqual([3, 4, 3]);
+    expect(details[0]!.rects.map((item) => item.fill)).toEqual(["#D71920", "#EF5B62", "#FFF0F0"]);
+    expect(details[1]!.rects.map((item) => item.fill)).toEqual(["url(#cv-professionalism-red)", "url(#cv-professionalism-pink)", "#FFB7BB", "url(#cv-professionalism-red)"]);
+    expect(details[2]!.rects.map((item) => item.fill)).toEqual(["#D71920", "#EF5B62", "#FFB7BB"]);
+    for (const [width, expected] of [[1440, 100], [760, 80], [390, 80]] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      const sizes = await icons.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+      expect(sizes, `${width}px icon widths`).toEqual([expected, expected, expected]);
+    }
   });
 
   test("no accessibility violations; nothing clipped (Core Values as on the static site); no overflow", async ({ page, browser }) => {
