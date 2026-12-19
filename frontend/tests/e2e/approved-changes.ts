@@ -277,13 +277,12 @@ export const REDESIGNED = {
    */
   contactDetails: "UI Update 20: Contact Us editorial layout",
   /**
-   * UI Update 23: the homepage Expansion Roadmap shows the six country names as large type in three
-   * offset rows, each after a red square, with decorative pink squares on the right; on desktop the
-   * names appear one by one with the scroll. Tested in roadmap-names.spec.ts. The eyebrow, the
-   * divider and the paragraph keep their approved text; the rest of Regional Presence is still
-   * compared with the static site.
+   * UI Update 23 and the approved roadmap refinement: six outlined circles retain their approved
+   * country names and responsive layout; each circle has an independent solid red fill on hover,
+   * keyboard focus and touch toggle. Tested in roadmap-names.spec.ts. The heading and objective
+   * paragraph remain unchanged; the rest of Regional Presence is still compared with the static site.
    */
-  homeRoadmap: "UI Update 23: Expansion Roadmap typography reveal",
+  homeRoadmap: "Approved Expansion Roadmap country circles with independent solid fill",
 } as const;
 
 /** Pictures an approved change added to a page (file and alt text), with the approved file. */
