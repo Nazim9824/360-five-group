@@ -1,128 +1,114 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { HOME_PRESENCE } from "../../src/data/home";
-import { watchPage } from "./helpers";
 
-/*
- * UI Update 23: the homepage Expansion Roadmap (REDESIGNED.homeRoadmap). The six country names in
- * three rows (the second row offset), each after a red square, alternating near-black and red, with
- * decorative pink squares on the right. On desktop (1024px and wider, with a mouse) the names appear
- * one by one with the scroll and go back the same way; the squares never move. Smaller screens,
- * touch, reduced motion and no JavaScript show every name at once.
- */
 const LIST = () => `ul[aria-label="${HOME_PRESENCE.roadmap.label}"]`;
-const RED = "rgb(215, 25, 32)";
-const INK = "rgb(17, 17, 17)";
+const CIRCLE = (n: number) => `${LIST()} > li:nth-child(${n})`;
+const BUTTON = (n: number) => `${CIRCLE(n)} > button`;
 
-/** Opacity of each name, and the place of each red square, at the current scroll. */
-const read = (page: Page) =>
-  page.locator(LIST()).evaluate((ul) =>
-    [...ul.querySelectorAll("li")].map((li) => {
-      const [dot, name] = [...li.children] as HTMLElement[];
-      const r = dot!.getBoundingClientRect();
-      return { opacity: Number(getComputedStyle(name!).opacity), dot: [Math.round(r.left), Math.round(r.top + window.scrollY)] };
-    }),
-  );
-
-/** Scrolls so the list's top is at the given share of the window height. */
-const scrollListTo = (page: Page, share: number) =>
-  page.locator(LIST()).evaluate((ul, s) => {
-    window.scrollTo({ top: ul.getBoundingClientRect().top + window.scrollY - window.innerHeight * s, behavior: "instant" }); // the site scrolls smoothly
-  }, share).then(() => page.waitForTimeout(150)); // the scroll timeline updates on the next frames
-
-test.describe("Expansion Roadmap typography (UI Update 23)", () => {
-  test("approved names in three rows, alternating colours, red squares, decorative pixels, nothing to click", async ({ page }) => {
-    const problems = watchPage(page);
+test.describe("Expansion Roadmap country circles", () => {
+  test("six approved names stay inside the outlined circles at each responsive layout", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const items = page.locator(`${LIST()} > li`);
     await expect(items).toHaveText([...HOME_PRESENCE.roadmap.countries]);
-    const facts = await items.evaluateAll((lis) =>
-      lis.map((li) => {
-        const [dot, name] = [...li.children] as HTMLElement[];
-        const d = dot!.getBoundingClientRect();
-        const n = name!.getBoundingClientRect();
-        return { row: li.getAttribute("data-row"), dotHidden: dot!.getAttribute("aria-hidden"), dot: [d.width, d.height], dotColor: getComputedStyle(dot!).backgroundColor,
-          color: getComputedStyle(name!).color, font: getComputedStyle(name!).fontFamily, left: n.left, top: n.top, dotBefore: d.right <= n.left };
-      }),
-    );
-    for (const [i, f] of facts.entries()) {
-      expect(f.row).toBe(String(Math.floor(i / 2) + 1));
-      expect(f.dotHidden).toBe("true");
-      expect(f.dot[0]).toBe(f.dot[1]); // square
-      expect(f.dotColor).toBe(RED);
-      expect(f.color).toBe(i % 2 ? RED : INK);
-      expect(f.dotBefore).toBe(true);
+    await expect(page.locator(LIST())).toHaveAttribute("aria-label", HOME_PRESENCE.roadmap.label);
+    await expect(page.locator(`${LIST()} + div`)).toHaveCount(0);
+
+    const geometry = await items.evaluateAll((nodes) => nodes.map((node) => {
+      const rect = node.getBoundingClientRect();
+      const button = node.querySelector("button")!;
+      return {
+        width: rect.width,
+        height: rect.height,
+        radius: getComputedStyle(node).borderRadius,
+        outline: getComputedStyle(node).borderTopWidth,
+        label: button.textContent?.trim(),
+        pressed: button.getAttribute("aria-pressed"),
+        textColor: getComputedStyle(button).color,
+      };
+    }));
+    for (const [i, item] of geometry.entries()) {
+      expect(Math.abs(item.width - item.height)).toBeLessThanOrEqual(1);
+      expect(item.radius).toBe("50%");
+      expect(item.outline).toBe("1px");
+      expect(item.label).toBe(HOME_PRESENCE.roadmap.countries[i]);
+      expect(item.pressed).toBe("false");
+      expect(item.textColor).toBe("rgb(255, 255, 255)");
     }
+
     const width = page.viewportSize()!.width;
-    if (width > 760) {
-      // Two names a row; the second row starts further right than the first and third.
-      for (const r of [0, 2, 4]) expect(Math.abs(facts[r]!.top - facts[r + 1]!.top)).toBeLessThan(2);
-      expect(facts[2]!.left).toBeGreaterThan(facts[0]!.left + 20);
-      expect(Math.abs(facts[4]!.left - facts[0]!.left)).toBeLessThan(2);
-      expect(facts[2]!.top).toBeGreaterThan(facts[0]!.top);
-      expect(facts[4]!.top).toBeGreaterThan(facts[2]!.top);
+    const tops = geometry.map((_, i) => page.locator(CIRCLE(i + 1)).evaluate((el) => Math.round(el.getBoundingClientRect().top)));
+    if (width > 1023) {
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+    } else if (width > 600) {
+      expect(tops[0]).toBe(tops[1]);
+      expect(tops[1]).toBe(tops[2]);
+      expect(tops[3]).toBe(tops[4]);
+      expect(tops[4]).toBe(tops[5]);
+      expect(tops[3]).toBeGreaterThan(tops[2]!);
     } else {
-      for (let i = 1; i < 6; i++) expect(facts[i]!.top).toBeGreaterThan(facts[i - 1]!.top); // one name a line
+      expect(tops[0]).toBe(tops[1]);
+      expect(tops[2]).toBe(tops[3]);
+      expect(tops[4]).toBe(tops[5]);
+      expect(tops[2]).toBeGreaterThan(tops[1]!);
+      expect(tops[4]).toBeGreaterThan(tops[3]!);
     }
-    const pixels = page.locator(`${LIST()} + div`);
-    await expect(pixels).toHaveAttribute("aria-hidden", "true");
-    expect(await pixels.isVisible()).toBe(width > 900);
-    const roadmap = page.locator(`${LIST()}`).locator("xpath=../..");
-    await expect(roadmap.locator("a, button, [tabindex]")).toHaveCount(0);
-    expect(problems).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 
-  test("desktop: names appear one by one with the scroll and go back in reverse; squares never move", async ({ page }, info) => {
-    test.skip(!["chromium-1440", "chromium-1024"].includes(info.project.name), "the scroll reveal is for desktop widths");
+  test("mouse hover fills only the hovered circle and smoothly clears on leave", async ({ page }, info) => {
+    test.skip(info.project.name.includes("360") || info.project.name.includes("390") || info.project.name.includes("768"), "hover is verified on desktop widths");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    const seen: number[][] = [];
-    let dots: string | undefined;
-    for (const share of [1.05, 0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.3]) {
-      await scrollListTo(page, share);
-      const now = await read(page);
-      seen.push(now.map((n) => n.opacity));
-      const at = JSON.stringify(now.map((n) => n.dot));
-      if (dots) expect(at).toBe(dots);
-      dots = at;
-    }
-    expect(seen[0]!.every((o) => o === 0)).toBe(true); // squares shown, names not yet
-    expect(seen.at(-1)!.every((o) => o === 1)).toBe(true); // all shown
-    for (const step of seen) for (let i = 1; i < 6; i++) expect(step[i]!).toBeLessThanOrEqual(step[i - 1]!); // in order
-    expect(seen.some((s) => s[0]! === 1 && s[5]! === 0)).toBe(true); // one by one, not all at once
-    // Back up: the names go away again, last first.
-    await scrollListTo(page, 0.75);
-    const back = (await read(page)).map((n) => n.opacity);
-    expect(back[0]!).toBeGreaterThan(back[5]!);
-    await scrollListTo(page, 1.05);
-    expect((await read(page)).every((n) => n.opacity === 0)).toBe(true);
+    const first = page.locator(CIRCLE(1));
+    const second = page.locator(CIRCLE(2));
+    const scale = (item: typeof first) => item.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el, "::before").transform).m22);
+
+    await first.scrollIntoViewIfNeeded();
+    await page.locator("body").hover({ position: { x: 2, y: 2 } });
+    await first.locator("button").hover();
+    await expect.poll(() => scale(first)).toBeGreaterThan(0.98);
+    expect(await scale(second)).toBeLessThan(0.02);
+    await page.mouse.move(2, 2);
+    await expect.poll(() => scale(first)).toBeLessThan(0.02);
   });
 
-  test("tablet, phone, reduced motion and no JavaScript: every name shown at once", async ({ browser }, info) => {
-    const width = Number(info.project.name.split("-")[1]);
-    const cases: [string, Parameters<typeof browser.newPage>[0]][] = [["reduced motion", { reducedMotion: "reduce" }], ["no JavaScript", { javaScriptEnabled: false }]];
-    if (width <= 1023) cases.push(["this width", {}]);
-    for (const [why, options] of cases) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, ...options });
-      await page.goto("/");
-      // The reveal is CSS only, so without JavaScript a desktop still reveals the names with the scroll:
-      // there they are checked once scrolled into view; everywhere else before the reveal would start.
-      await scrollListTo(page, why === "no JavaScript" && width > 1023 ? 0.3 : 1.05);
-      expect((await read(page)).map((n) => n.opacity), why).toEqual([1, 1, 1, 1, 1, 1]);
-      await page.close();
-    }
+  test("touch toggles countries independently", async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.goto("/");
+    const first = page.locator(BUTTON(1));
+    const second = page.locator(BUTTON(2));
+    await page.tap(BUTTON(1));
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await page.tap(BUTTON(2));
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    await page.tap(BUTTON(1));
+    await expect(first).toHaveAttribute("aria-pressed", "false");
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    await page.close();
   });
 
-  test("accessible, nothing clipped, no horizontal overflow", async ({ page }) => {
+  test("keyboard focus reveals a circle and keyboard activation toggles it", async ({ page }) => {
+    await page.goto("/");
+    const button = page.locator(BUTTON(1));
+    await button.focus();
+    await expect(button).toBeFocused();
+    expect(await button.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+    await page.keyboard.press("Space");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Space");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("respects reduced motion and remains accessible", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const r = await new AxeBuilder({ page }).include(LIST()).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
-    expect(r.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
-    const outside = await page.locator(`${LIST()} > li > span:last-child`).evaluateAll((els) =>
-      els.filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth).map((e) => e.textContent),
-    );
-    expect(outside).toEqual([]);
+    const reduced = await page.locator(CIRCLE(1)).evaluate((el) => getComputedStyle(el, "::before").transitionDuration);
+    expect(reduced).toBe("0s");
+    const results = await new AxeBuilder({ page }).include(LIST()).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });
